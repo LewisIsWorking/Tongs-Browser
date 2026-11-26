@@ -11,6 +11,8 @@ export interface TouchBinderOptions {
   readonly target: Document;
   readonly exclusions: ExclusionZones;
   readonly onInput: (input: GestureInput) => void;
+  /** A hidden page may never deliver touchend, so let the gesture owner release held state. */
+  readonly onHidden?: () => void;
   /** Reject real touch derived pointer events so Foundry never sees both them and ours. */
   readonly suppressNativeTouch: () => boolean;
   readonly now: () => number;
@@ -61,6 +63,7 @@ export class TouchBinder {
         toListenerOptions(spec, signal)
       );
     }
+    this.options.target.addEventListener('visibilitychange', this.onVisibilityChange);
   }
 
   public unbind(): void {
@@ -68,12 +71,23 @@ export class TouchBinder {
       return;
     }
     this.abortController.abort();
+    this.options.target.removeEventListener('visibilitychange', this.onVisibilityChange);
     this.bound = false;
   }
 
   public isBound(): boolean {
     return this.bound;
   }
+
+  /**
+   * A hidden page may never deliver the touchend that would finish a gesture. Reset through its
+   * owner so a held drag becomes pointercancel rather than staying attached to the pointer.
+   */
+  private readonly onVisibilityChange = (): void => {
+    if (this.options.target.hidden) {
+      this.options.onHidden?.();
+    }
+  };
 
   /**
    * Swallow the browser's own contextmenu, which Foundry treats as "cancel the drag".
