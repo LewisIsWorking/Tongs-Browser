@@ -17,6 +17,9 @@ Owner: Tongs Browser
 - [ ] Cover the phone exclusion zones in real-browser tests: chat, sidebar, sheets and text selection (TB-BROWSER-01)
 - [ ] Verify the published module manifest and zip URLs after a release (TB-RELEASE-01)
 - [ ] Refresh the README and manual-testing evidence for the current release and Foundry build (TB-DOC-01)
+- [ ] Add a repeatable release-asset checker script with mocked tests (TB-RELEASE-02)
+- [ ] Guard README manifest/download URLs against module.json (TB-DOC-02)
+- [ ] Document `check:routes` in README development commands (TB-DOC-03)
 
 ## Later
 
