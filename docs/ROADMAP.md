@@ -46,6 +46,7 @@ Owner: Tongs Browser
 - [ ] Cover release asset checker versioned manifest fetch failure reporting in releaseAssets tests (TB-RELEASE-14)
 - [ ] Cover release asset checker manifest body-missing failure reporting in releaseAssets tests (TB-RELEASE-15)
 - [ ] Cover release asset checker versioned manifest body-missing failure reporting in releaseAssets tests (TB-RELEASE-16)
+- [ ] Add DOM behavior test for textarea exclusion in exclusionZones tests (TB-INPUT-12)
 
 ## Later
 
