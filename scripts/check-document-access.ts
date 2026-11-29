@@ -42,6 +42,12 @@ if (process.argv.includes('--self-test')) {
  * breath, and never render an unfiltered result.
  */
 const BOUNDARY: readonly string[] = [
+  /*
+   * ⚠️ Added 2026-11-29 with resource tracking. It lists the world's characters only in a GM's browser,
+   * failing closed, to send the changes players' browsers kept on them; it shows nothing but a name in a
+   * warning to that GM.
+   */
+  'src/resources/startResourceLog.ts',
   'src/foundry/FoundryActions.ts',
   /*
    * ⚠️ Added 2026-09-02 with the party pickers. It is the boundary this guard was written FOR, ahead
