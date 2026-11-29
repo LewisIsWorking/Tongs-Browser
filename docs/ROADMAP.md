@@ -38,6 +38,7 @@ Owner: Tongs Browser
 - [ ] Cover repoFromPackage SSH GitHub URL normalization in releaseAssets tests (TB-RELEASE-09)
 - [ ] Add DOM behavior test for descendants of data-tongs-browser ignore regions (TB-INPUT-09)
 - [ ] Cover check-release-assets -h alias in CLI smoke test (TB-RELEASE-10)
+- [ ] Add DOM behavior test for contenteditable false descendant inside excluded contenteditable (TB-INPUT-10)
 
 ## Later
 
