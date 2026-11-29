@@ -43,6 +43,7 @@ Owner: Tongs Browser
 - [ ] Add DOM behavior test for text-node targets not being excluded (TB-INPUT-11)
 - [ ] Cover release asset checker manifest fetch failure reporting in releaseAssets tests (TB-RELEASE-12)
 - [ ] Cover checkReleaseAssets without sealed manifest text in releaseAssets tests (TB-RELEASE-13)
+- [ ] Cover release asset checker versioned manifest fetch failure reporting in releaseAssets tests (TB-RELEASE-14)
 
 ## Later
 
