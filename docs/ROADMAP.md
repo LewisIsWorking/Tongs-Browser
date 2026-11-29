@@ -29,6 +29,9 @@ Owner: Tongs Browser
 - [ ] Add `--help` usage to the release asset checker CLI (TB-RELEASE-05)
 - [ ] Add a unit test locking exclusion-zone default selectors for application windows (TB-INPUT-04)
 - [ ] Record release-asset checker command in scripts README/docs index (TB-DOC-06)
+- [ ] Add DOM behavior tests excluding V2 `.application` and legacy `.window-app` elements (TB-INPUT-05)
+- [ ] Add a smoke test for `check-release-assets --help` (TB-RELEASE-06)
+- [ ] Document release-asset checker env overrides in scripts README (TB-DOC-07)
 
 ## Later
 
