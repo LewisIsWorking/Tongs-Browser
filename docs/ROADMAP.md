@@ -52,6 +52,7 @@ Owner: Tongs Browser
 - [ ] Add DOM behavior test for contenteditable plaintext-only exclusion (TB-INPUT-15)
 - [ ] Add DOM behavior test for native pointer opt-out attribute in ExclusionZones (TB-INPUT-16)
 - [ ] Add DOM behavior test for native pointer opt-out descendants in ExclusionZones (TB-INPUT-17)
+- [ ] Add DOM behavior test for text-node targets in needsNativePointerEvents (TB-INPUT-18)
 
 ## Later
 
