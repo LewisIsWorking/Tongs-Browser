@@ -54,6 +54,13 @@ async function postResourceChange(
   if (response.status === 404) {
     return 'not-deployed';
   }
+  /* ⚠️ A 400 for this change will be a 400 every time, but a bad campaign code is the party's fault, not its. */
+  if (response.status === 400) {
+    const refusal = (await response.json().catch(() => null)) as { error?: unknown } | null;
+    return typeof refusal?.error === 'string' && refusal.error.includes('CAMPAIGN')
+      ? 'failed'
+      : 'refused';
+  }
   if (response.status !== 200) {
     return 'failed';
   }

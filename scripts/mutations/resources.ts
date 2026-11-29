@@ -16,9 +16,10 @@ export const RESOURCE_MUTATIONS: readonly RecordedMutation[] = [
   },
   {
     file: 'src/resources/ResourceSender.ts',
-    find: "        if (outcome !== 'sent') {",
-    replace: "        if (outcome === 'signed-out') {",
-    defect: 'a change COO refused, or could not keep yet, is removed from the character and lost',
+    find: "        } else if (outcome !== 'sent') {",
+    replace: "        } else if (outcome === 'signed-out') {",
+    defect:
+      'a change COO could not keep yet (a failure, or COO not updated) is removed from the character and lost',
     tests: ['tests/unit/resourceLogWiring.test.ts', 'tests/unit/resourceLogEdges.test.ts'],
   },
   {

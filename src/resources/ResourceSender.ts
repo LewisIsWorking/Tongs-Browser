@@ -10,9 +10,12 @@ import { waitingChanges } from './resourceLedger.js';
  *    only once COO said it was recorded.
  * ⚠️ ANYTHING BUT "recorded" STOPS THE RUN AND KEEPS EVERY CHANGE: signed out, COO not updated yet, or a failure.
  *    They are tried again at the next launch or the next change, with the time they happened, not a new one.
+ * ⚠️ EXCEPT A REFUSAL (400): that change is removed and the GM is told what it was, since it would be refused
+ *    at every launch and hold up every change behind it. Found by COO's side of this, 2026-11-29.
  * ⚠️ A character in no campaign, or in two, keeps its changes and the GM is told once; the others still go.
  */
-export type SendOutcome = 'sent' | 'signed-out' | 'failed' | 'not-deployed';
+/** `refused`: COO answered that this change is not valid, so sending it again cannot help. */
+export type SendOutcome = 'sent' | 'refused' | 'signed-out' | 'failed' | 'not-deployed';
 
 export interface SenderPorts {
   readonly isDesignatedGm: () => boolean;
@@ -34,6 +37,10 @@ function problem(name: string, choice: Exclude<CampaignChoice, { kind: 'one' }>)
     ? `Tongs Browser is keeping ${name}'s resource changes: their parties are in ${choice.codes.join(' and ')}, so it cannot tell which campaign they belong to.`
     : `Tongs Browser is keeping ${name}'s resource changes: no party with a Path Wars campaign lists them.`;
 }
+
+const refusedText = (change: ResourceChange): string =>
+  `ComeOnOverUno refused ${change.name}'s ${change.label} change (${String(change.before)} to ` +
+  `${String(change.after)}, ${change.at}), so Tongs Browser removed it from the character.`;
 
 export class ResourceSender {
   private readonly ports: SenderPorts;
@@ -71,7 +78,9 @@ export class ResourceSender {
         const outcome = await this.ports
           .post(choice.code, change)
           .catch((): SendOutcome => 'failed');
-        if (outcome !== 'sent') {
+        if (outcome === 'refused') {
+          this.ports.warn(refusedText(change));
+        } else if (outcome !== 'sent') {
           this.stopped(outcome, change);
           return;
         }
@@ -82,7 +91,7 @@ export class ResourceSender {
   }
 
   /** Signed out is the band reporter's to say: one sign-in serves them all, and one warning is enough. */
-  private stopped(outcome: Exclude<SendOutcome, 'sent'>, change: ResourceChange): void {
+  private stopped(outcome: Exclude<SendOutcome, 'sent' | 'refused'>, change: ResourceChange): void {
     if (outcome === 'not-deployed') {
       this.warnOnce('not-deployed', NOT_DEPLOYED);
     } else if (outcome === 'failed') {
