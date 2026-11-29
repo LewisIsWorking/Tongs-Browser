@@ -54,6 +54,7 @@ Owner: Tongs Browser
 - [ ] Add DOM behavior test for native pointer opt-out descendants in ExclusionZones (TB-INPUT-17)
 - [ ] Add DOM behavior test for text-node targets in needsNativePointerEvents (TB-INPUT-18)
 - [ ] Cover repoFromPackage missing repository URL error in releaseAssets tests (TB-RELEASE-17)
+- [ ] Cover repoFromPackage malformed GitHub repository URL errors in releaseAssets tests (TB-RELEASE-18)
 
 ## Later
 
