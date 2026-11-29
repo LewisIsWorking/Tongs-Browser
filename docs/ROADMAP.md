@@ -34,6 +34,7 @@ Owner: Tongs Browser
 - [ ] Document release-asset checker env overrides in scripts README (TB-DOC-07)
 - [ ] Add DOM behavior tests for `.scrollable` and `.window-content` exclusion zones (TB-INPUT-06)
 - [ ] Add DOM behavior tests for sidebar and chat-message exclusion selectors (TB-INPUT-07)
+- [ ] Add DOM behavior tests for chat-scroll, select and option exclusion selectors (TB-INPUT-08)
 
 ## Later
 
