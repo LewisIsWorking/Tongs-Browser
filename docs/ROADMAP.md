@@ -47,6 +47,7 @@ Owner: Tongs Browser
 - [ ] Cover release asset checker manifest body-missing failure reporting in releaseAssets tests (TB-RELEASE-15)
 - [ ] Cover release asset checker versioned manifest body-missing failure reporting in releaseAssets tests (TB-RELEASE-16)
 - [ ] Add DOM behavior test that data-tongs-browser values other than ignore are not excluded (TB-INPUT-12)
+- [ ] Add DOM behavior test for .chat-log class exclusion selector (TB-INPUT-13)
 
 ## Later
 
