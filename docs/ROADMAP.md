@@ -42,6 +42,7 @@ Owner: Tongs Browser
 - [ ] Cover release asset checker zip fetch failure reporting in releaseAssets tests (TB-RELEASE-11)
 - [ ] Add DOM behavior test for text-node targets not being excluded (TB-INPUT-11)
 - [ ] Cover release asset checker manifest fetch failure reporting in releaseAssets tests (TB-RELEASE-12)
+- [ ] Cover checkReleaseAssets without sealed manifest text in releaseAssets tests (TB-RELEASE-13)
 
 ## Later
 
