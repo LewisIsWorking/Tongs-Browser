@@ -26,6 +26,9 @@ Owner: Tongs Browser
 - [ ] Mention `check:release-assets` in the release checklist verification steps (TB-DOC-05)
 - [ ] Cover legacy `.window-app` application selectors in exclusion-zone tests (TB-INPUT-03)
 - [ ] Add releaseAssets tests for repo URL normalization edge cases (TB-RELEASE-04)
+- [ ] Add `--help` usage to the release asset checker CLI (TB-RELEASE-05)
+- [ ] Add a unit test locking exclusion-zone default selectors for application windows (TB-INPUT-04)
+- [ ] Record release-asset checker command in scripts README/docs index (TB-DOC-06)
 
 ## Later
 
