@@ -41,6 +41,8 @@ import { facingApi, startTokenFacing } from './facing/startTokenFacing.js';
 import type { FacingGlobals } from './facing/startTokenFacing.js';
 import { pendingLevelApi, startPendingLevels } from './levels/startPendingLevels.js';
 import type { LevelGlobals } from './levels/startPendingLevels.js';
+import { startResourceLog } from './resources/startResourceLog.js';
+import type { ResourceGlobals } from './resources/startResourceLog.js';
 
 /**
  * Starting everything that waits for `ready`. Extracted from main.ts 2026-09-20, when adding world
@@ -102,6 +104,8 @@ export function startFeatures(parts: FeatureParts): void {
   startTokenFacing(hooks, settings, globals as FacingGlobals);
   /* Pending levels (2026-11-14): a level a script left on an actor, applied by one GM. See src/levels. */
   startPendingLevels(hooks, globals as LevelGlobals);
+  /* Spell slots, Focus and Hero Points (2026-11-29): kept on the character, sent by a GM. See src/resources. */
+  startResourceLog(hooks, globals as ResourceGlobals, client);
   /* Idle GM sign-out: frees the world whether or not COO is signed in, so it starts before that check. */
   const idleSeconds = startAfkGuard(settings, globals, {
     target: parts.document,
