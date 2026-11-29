@@ -1,6 +1,6 @@
 # Tongs Browser Roadmap
 
-Owner: Tongs Browser · Status: active · Updated: 2026-11-26
+Owner: Tongs Browser · Status: active · Updated: 2026-11-29
 
 ## Goal
 
@@ -20,6 +20,9 @@ Owner: Tongs Browser
 - [ ] Add a repeatable release-asset checker script with mocked tests (TB-RELEASE-02)
 - [ ] Guard README manifest/download URLs against module.json (TB-DOC-02)
 - [ ] Document `check:routes` in README development commands (TB-DOC-03)
+- [ ] Guard module.json manifest and download fields as HTTPS same-repo release URLs (TB-RELEASE-03)
+- [ ] Add release-asset checker command to README development docs (TB-DOC-04)
+- [ ] Cover Foundry V2 application window selectors in exclusion-zone tests (TB-INPUT-02)
 
 ## Later
 
