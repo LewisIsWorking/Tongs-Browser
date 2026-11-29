@@ -23,6 +23,9 @@ Owner: Tongs Browser
 - [ ] Guard module.json manifest and download fields as HTTPS same-repo release URLs (TB-RELEASE-03)
 - [ ] Add release-asset checker command to README development docs (TB-DOC-04)
 - [ ] Cover Foundry V2 application window selectors in exclusion-zone tests (TB-INPUT-02)
+- [ ] Mention `check:release-assets` in the release checklist verification steps (TB-DOC-05)
+- [ ] Cover legacy `.window-app` application selectors in exclusion-zone tests (TB-INPUT-03)
+- [ ] Add releaseAssets tests for repo URL normalization edge cases (TB-RELEASE-04)
 
 ## Later
 
