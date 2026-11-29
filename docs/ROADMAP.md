@@ -50,6 +50,7 @@ Owner: Tongs Browser
 - [ ] Add DOM behavior test for .chat-log class exclusion selector (TB-INPUT-13)
 - [ ] Add DOM behavior test for bare contenteditable attribute exclusion (TB-INPUT-14)
 - [ ] Add DOM behavior test for contenteditable plaintext-only exclusion (TB-INPUT-15)
+- [ ] Add DOM behavior test for native pointer opt-out attribute in ExclusionZones (TB-INPUT-16)
 
 ## Later
 
