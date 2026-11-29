@@ -35,6 +35,7 @@ Owner: Tongs Browser
 - [ ] Add DOM behavior tests for `.scrollable` and `.window-content` exclusion zones (TB-INPUT-06)
 - [ ] Add DOM behavior tests for sidebar and chat-message exclusion selectors (TB-INPUT-07)
 - [ ] Add DOM behavior tests for chat-scroll, select and option exclusion selectors (TB-INPUT-08)
+- [ ] Cover repoFromPackage SSH GitHub URL normalization in releaseAssets tests (TB-RELEASE-09)
 
 ## Later
 
