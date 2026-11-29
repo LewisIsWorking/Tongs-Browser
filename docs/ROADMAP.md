@@ -40,6 +40,7 @@ Owner: Tongs Browser
 - [ ] Cover check-release-assets -h alias in CLI smoke test (TB-RELEASE-10)
 - [ ] Add DOM behavior test for contenteditable false descendant inside excluded contenteditable (TB-INPUT-10)
 - [ ] Cover release asset checker zip fetch failure reporting in releaseAssets tests (TB-RELEASE-11)
+- [ ] Add DOM behavior test for text-node targets not being excluded (TB-INPUT-11)
 
 ## Later
 
