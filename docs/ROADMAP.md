@@ -58,6 +58,7 @@ Owner: Tongs Browser
 - [ ] Cover invalid sealed manifest JSON reporting in releaseAssets tests (TB-RELEASE-19)
 - [ ] Cover non-object sealed manifest JSON reporting in releaseAssets tests (TB-RELEASE-20)
 - [ ] Cover invalid published manifest JSON reporting in releaseAssets tests (TB-RELEASE-21)
+- [ ] Cover non-object published manifest JSON reporting in releaseAssets tests (TB-RELEASE-22)
 
 ## Later
 
