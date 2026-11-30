@@ -67,6 +67,7 @@ Owner: Tongs Browser
 - [ ] Cover versioned manifest version mismatch reporting in releaseAssets tests (TB-RELEASE-28)
 - [ ] Cover repoFromPackage rejecting GitHub URLs with extra path segments in releaseAssets tests (TB-RELEASE-29)
 - [ ] Allow repoFromPackage to parse GitHub repo names containing dots (TB-RELEASE-30)
+- [ ] Cover repoFromPackage parsing git+https URLs without .git suffix in releaseAssets tests (TB-RELEASE-31)
 
 ## Later
 
