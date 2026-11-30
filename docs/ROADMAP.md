@@ -65,6 +65,7 @@ Owner: Tongs Browser
 - [ ] Cover missing sealed manifest version field reporting in releaseAssets tests (TB-RELEASE-26)
 - [ ] Cover empty or non-string sealed manifest version field reporting in releaseAssets tests (TB-RELEASE-27)
 - [ ] Cover versioned manifest version mismatch reporting in releaseAssets tests (TB-RELEASE-28)
+- [ ] Report version field as number in published manifest in releaseAssets tests (TB-RELEASE-33)
 - [ ] Cover repoFromPackage rejecting GitHub URLs with extra path segments in releaseAssets tests (TB-RELEASE-29)
 - [ ] Allow repoFromPackage to parse GitHub repo names containing dots (TB-RELEASE-30)
 - [ ] Cover repoFromPackage parsing git+https URLs without .git suffix in releaseAssets tests (TB-RELEASE-31)
