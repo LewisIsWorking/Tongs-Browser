@@ -64,6 +64,7 @@ Owner: Tongs Browser
 - [ ] Cover empty or non-string published manifest field reporting in releaseAssets tests (TB-RELEASE-25)
 - [ ] Cover missing sealed manifest version field reporting in releaseAssets tests (TB-RELEASE-26)
 - [ ] Cover empty or non-string sealed manifest version field reporting in releaseAssets tests (TB-RELEASE-27)
+- [ ] Cover versioned manifest version mismatch reporting in releaseAssets tests (TB-RELEASE-28)
 
 ## Later
 
