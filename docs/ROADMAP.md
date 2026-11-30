@@ -57,6 +57,7 @@ Owner: Tongs Browser
 - [ ] Cover repoFromPackage malformed GitHub repository URL errors in releaseAssets tests (TB-RELEASE-18)
 - [ ] Cover invalid sealed manifest JSON reporting in releaseAssets tests (TB-RELEASE-19)
 - [ ] Cover non-object sealed manifest JSON reporting in releaseAssets tests (TB-RELEASE-20)
+- [ ] Cover invalid published manifest JSON reporting in releaseAssets tests (TB-RELEASE-21)
 
 ## Later
 
