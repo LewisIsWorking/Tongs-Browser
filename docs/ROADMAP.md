@@ -61,6 +61,7 @@ Owner: Tongs Browser
 - [ ] Cover non-object published manifest JSON reporting in releaseAssets tests (TB-RELEASE-22)
 - [ ] Cover missing published manifest field reporting in releaseAssets tests (TB-RELEASE-23)
 - [ ] Cover repoFromPackage ssh://github.com URL normalization in releaseAssets tests (TB-RELEASE-24)
+- [ ] Cover empty or non-string published manifest field reporting in releaseAssets tests (TB-RELEASE-25)
 
 ## Later
 
