@@ -5,6 +5,8 @@ import type { RecentGlobals, VisibleMessage } from '../automation/recentStrikeMe
 import { TARGETS_FLAG } from '../automation/spellFacts.js';
 import { pendingDualClasses } from '../dualclass/dualClassDocuments.js';
 import { pendingRequests } from '../welcome/welcomeDocuments.js';
+import { pendingRelays } from './replayRelays.js';
+import type { ReplayGlobals } from './replayRelays.js';
 import type { WelcomeGame } from '../welcome/welcomeDocuments.js';
 
 /**
@@ -42,5 +44,7 @@ export function waitingWork(game: WaitingGame | undefined): string[] {
       return [`${who}'s ${flags[TARGETS_FLAG] === undefined ? 'damage' : 'spell saves'}`];
     }
   );
-  return [...sheets, ...dualClasses(game), ...cards];
+  /* PF2e Automations' GM-only messages kept with no GM online (2026-12-01, automationsRelay.ts). */
+  const relays = pendingRelays({ game } as ReplayGlobals);
+  return [...sheets, ...dualClasses(game), ...cards, ...relays];
 }

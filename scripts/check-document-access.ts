@@ -119,6 +119,12 @@ const BOUNDARY: readonly string[] = [
    * carrying its own flag, and the only thing shown is such an actor's name, to the GM.
    */
   'src/levels/startPendingLevels.ts',
+  /*
+   * ⚠️ Added 2026-12-01 with the PF2e Automations relay. It DOES enumerate every user, designated GM only for
+   * the replay and GM only for the helper's listing, failing closed on `game.user.isGM !== true`. It renders
+   * nothing it lists: the helper is told a user's name and a count, and the GM can already see both.
+   */
+  'src/helper/replayRelays.ts',
 ];
 
 const sources = listSourceFiles().filter(

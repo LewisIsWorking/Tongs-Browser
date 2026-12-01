@@ -3,6 +3,7 @@ import { PENDING_FLAG } from '../automation/AutoApply.js';
 import { automationRole } from '../automation/automationRole.js';
 import type { RoleGlobals } from '../automation/automationRole.js';
 import { REQUEST_FLAG } from '../welcome/sheetRequest.js';
+import { storesRelay } from './automationsRelay.js';
 import { waitingWork } from './waitingWork.js';
 import type { WaitingGame } from './waitingWork.js';
 
@@ -39,11 +40,15 @@ interface FlagHolder {
 const ours = (changes: FlagHolder | undefined): Record<string, unknown> | undefined =>
   changes?.flags?.[MODULE_ID] as Record<string, unknown> | undefined;
 
-/** Whether a write by this browser put work in a GM's queue: a sheet request, or a pending card. */
+/**
+ * Whether a write by this browser put work in a GM's queue: a sheet request, a pending card, or (2026-12-01)
+ * another module's GM-only socket message kept with no GM online (automationsRelay.ts).
+ */
 export function queuedSomething(changes: FlagHolder | undefined): boolean {
   const flags = ours(changes);
   return (
-    flags !== undefined && ((flags[REQUEST_FLAG] ?? null) !== null || flags[PENDING_FLAG] === true)
+    flags !== undefined &&
+    ((flags[REQUEST_FLAG] ?? null) !== null || flags[PENDING_FLAG] === true || storesRelay(flags))
   );
 }
 
