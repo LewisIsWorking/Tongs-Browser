@@ -79,6 +79,7 @@ Owner: Tongs Browser
 - [ ] Add DOM behavior tests for #chat-message, #sidebar and .sidebar-tab selectors (TB-INPUT-19)
 - [ ] Add DOM behavior test for contenteditable="true" exclusion (TB-INPUT-20)
 - [ ] Cover repoFromPackage parsing git:// GitHub URLs in releaseAssets tests (TB-RELEASE-43)
+- [ ] Add DOM behavior tests for ExclusionZones.isOwnInterface (TB-INPUT-21)
 - [ ] Cover repoFromPackage parsing git+ssh GitHub URLs in releaseAssets tests (TB-RELEASE-40)
 - [ ] Cover sealed manifest validation when latest manifest fetch fails in releaseAssets tests (TB-RELEASE-41)
 - [ ] Cover both published manifest fetch failures reporting in releaseAssets tests (TB-RELEASE-42)
