@@ -71,6 +71,7 @@ Owner: Tongs Browser
 - [ ] Allow repoFromPackage to parse GitHub repo names containing dots (TB-RELEASE-30)
 - [ ] Cover repoFromPackage parsing git+https URLs without .git suffix in releaseAssets tests (TB-RELEASE-31)
 - [ ] Cover non-string version field in published manifest reporting in releaseAssets tests (TB-RELEASE-32)
+- [ ] Cover missing sealed manifest manifest/download field reporting in releaseAssets tests (TB-RELEASE-35)
 
 ## Later
 
