@@ -77,6 +77,7 @@ Owner: Tongs Browser
 - [ ] Report fetch exceptions as release asset errors in releaseAssets tests (TB-RELEASE-38)
 - [ ] Cover versioned manifest and versioned zip fetch exception reporting in releaseAssets tests (TB-RELEASE-39)
 - [ ] Add DOM behavior tests for #chat-message, #sidebar and .sidebar-tab selectors (TB-INPUT-19)
+- [ ] Cover repoFromPackage parsing git+ssh GitHub URLs in releaseAssets tests (TB-RELEASE-40)
 
 ## Later
 
