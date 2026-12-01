@@ -74,6 +74,7 @@ Owner: Tongs Browser
 - [ ] Cover missing sealed manifest manifest/download field reporting in releaseAssets tests (TB-RELEASE-35)
 - [ ] Cover sealed manifest manifest/download URL mismatch reporting in releaseAssets tests (TB-RELEASE-36)
 - [ ] Cover empty or non-string sealed manifest manifest/download field reporting in releaseAssets tests (TB-RELEASE-37)
+- [ ] Report fetch exceptions as release asset errors in releaseAssets tests (TB-RELEASE-38)
 
 ## Later
 
