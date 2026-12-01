@@ -83,6 +83,7 @@ Owner: Tongs Browser
 - [ ] Add DOM behavior test that isExcluded treats undefined target as not excluded (TB-INPUT-22)
 - [ ] Cover both release zip HTTP failures reporting in releaseAssets tests (TB-RELEASE-44)
 - [ ] Add DOM behavior test that isExcluded returns false for document targets (TB-INPUT-23)
+- [ ] Validate versioned manifest manifest/download fields match expected URLs in release asset checks (TB-RELEASE-45)
 - [ ] Cover repoFromPackage parsing git+ssh GitHub URLs in releaseAssets tests (TB-RELEASE-40)
 - [ ] Cover sealed manifest validation when latest manifest fetch fails in releaseAssets tests (TB-RELEASE-41)
 - [ ] Cover both published manifest fetch failures reporting in releaseAssets tests (TB-RELEASE-42)
