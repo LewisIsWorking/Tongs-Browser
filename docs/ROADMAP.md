@@ -88,6 +88,7 @@ Owner: Tongs Browser
 - [ ] Cover all four release asset HTTP failures reporting in releaseAssets tests (TB-RELEASE-47)
 - [ ] Add DOM behavior test that isOwnInterface returns true for the ignore element itself (TB-INPUT-24)
 - [ ] Cover empty or non-string versioned manifest manifest/download field reporting in releaseAssets tests (TB-RELEASE-48)
+- [ ] Cover repoFromPackage rejecting github shorthand repository strings in releaseAssets tests (TB-RELEASE-49)
 - [ ] Add DOM behavior test that needsNativePointerEvents returns false for document targets (TB-INPUT-25)
 - [ ] Add DOM behavior test that isOwnInterface returns false for data-tongs-browser values other than ignore (TB-INPUT-26)
 - [ ] Add DOM behavior test that isOwnInterface returns false for text-node targets (TB-INPUT-27)
