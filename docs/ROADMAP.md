@@ -92,6 +92,7 @@ Owner: Tongs Browser
 - [ ] Cover both published manifest fetch exceptions reporting in releaseAssets tests (TB-RELEASE-50)
 - [ ] Cover both release zip fetch exceptions reporting in releaseAssets tests (TB-RELEASE-51)
 - [ ] Cover repoFromPackage rejecting GitHub repository URLs with a trailing slash in releaseAssets tests (TB-RELEASE-52)
+- [ ] Reject GitHub repository URLs with query or fragment suffixes in repoFromPackage (TB-RELEASE-53)
 - [ ] Add DOM behavior test that needsNativePointerEvents returns false for document targets (TB-INPUT-25)
 - [ ] Add DOM behavior test that isOwnInterface returns false for data-tongs-browser values other than ignore (TB-INPUT-26)
 - [ ] Add DOM behavior test that isOwnInterface returns false for text-node targets (TB-INPUT-27)
