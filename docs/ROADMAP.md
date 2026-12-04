@@ -109,6 +109,7 @@ Owner: Tongs Browser
 - [ ] Cover repoFromPackage rejecting GitHub repository URLs with port numbers in releaseAssets tests (TB-RELEASE-56)
 - [ ] Cover release asset checker duplicate manifest fields in releaseAssets tests (TB-RELEASE-57)
 - [ ] Cover repoFromPackage parsing git+ssh GitHub URLs in releaseAssets tests (TB-RELEASE-40)
+- [ ] Add DOM behavior test that isOwnInterface returns false for Element with no matching CSS selector (TB-INPUT-35)
 - [ ] Cover sealed manifest validation when latest manifest fetch fails in releaseAssets tests (TB-RELEASE-41)
 - [ ] Cover both published manifest fetch failures reporting in releaseAssets tests (TB-RELEASE-42)
 
