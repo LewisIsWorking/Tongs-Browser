@@ -101,6 +101,8 @@ Owner: Tongs Browser
 - [ ] Add DOM behavior test that needsNativePointerEvents returns false for window targets (TB-INPUT-30)
 - [ ] Add DOM behavior test that isExcluded returns false for window targets (TB-INPUT-31)
 - [ ] Add DOM behavior test that isExcluded returns false for HTMLElement without data-tongs-browser attribute (TB-INPUT-32)
+- [ ] Add DOM behavior test that isExcluded returns false for Element with only whitespace content (TB-INPUT-33)
+- [ ] Add DOM behavior test that isExcluded returns false for disconnected Element (TB-INPUT-34)
 - [ ] Cover repoFromPackage rejecting GitHub repository URLs with user@host format in releaseAssets tests (TB-RELEASE-54)
 - [ ] Cover release asset checker body-missing field validation for versioned manifest in releaseAssets tests (TB-RELEASE-55)
 - [ ] Cover repoFromPackage parsing git+ssh GitHub URLs in releaseAssets tests (TB-RELEASE-40)
