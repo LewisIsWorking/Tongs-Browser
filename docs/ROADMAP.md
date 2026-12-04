@@ -98,6 +98,7 @@ Owner: Tongs Browser
 - [ ] Add DOM behavior test that isOwnInterface returns false for text-node targets (TB-INPUT-27)
 - [ ] Add DOM behavior test that data-tongs-native-pointer is not isExcluded by itself (TB-INPUT-28)
 - [ ] Add DOM behavior test that isOwnInterface returns false for data-tongs-native-pointer elements (TB-INPUT-29)
+- [ ] Add DOM behavior test that needsNativePointerEvents returns false for window targets (TB-INPUT-30)
 - [ ] Cover repoFromPackage parsing git+ssh GitHub URLs in releaseAssets tests (TB-RELEASE-40)
 - [ ] Cover sealed manifest validation when latest manifest fetch fails in releaseAssets tests (TB-RELEASE-41)
 - [ ] Cover both published manifest fetch failures reporting in releaseAssets tests (TB-RELEASE-42)
