@@ -127,6 +127,7 @@ Owner: Tongs Browser
 - [ ] Add DOM behavior test that isExcluded returns true for a nested descendant inside a contenteditable="true" region (TB-INPUT-46)
 - [ ] Add DOM behavior test that needsNativePointerEvents returns true for a descendant inside a native-pointer region (TB-INPUT-47)
 - [ ] Add DOM behavior test that needsNativePointerEvents returns false for module own-interface element without native-pointer marker (TB-INPUT-48)
+- [ ] Add DOM behavior test that isExcluded returns true for a nested descendant inside a data-tongs-browser=ignore region (TB-INPUT-49)
 - [ ] Add DOM behavior test that isOwnInterface returns false for Element with no matching CSS selector (TB-INPUT-35)
 - [ ] Cover sealed manifest validation when latest manifest fetch fails in releaseAssets tests (TB-RELEASE-41)
 - [ ] Cover both published manifest fetch failures reporting in releaseAssets tests (TB-RELEASE-42)
