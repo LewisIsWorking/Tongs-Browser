@@ -161,7 +161,7 @@ Owner: Tongs Browser
 - [ ] Add DOM behavior test that needsNativePointerEvents remains false for additional exclusion selector elements without native-pointer marker (TB-INPUT-80)
 - [ ] Add DOM behavior test that getSelector contains the data-tongs-browser ignore selector (TB-INPUT-81)
 - [ ] Add DOM behavior test that needsNativePointerEvents returns false for an SVG element inside an ignore region without native-pointer marker (TB-INPUT-82)
-- [ ] Add DOM behavior test that isExcluded returns false for an SVG element inside an ignore region when no other exclusion selector matches (TB-INPUT-83)
+- [ ] Add DOM behavior test that isExcluded returns true for an SVG element inside an ignore region (TB-INPUT-83)
 - [ ] Add DOM behavior test that isExcluded returns true for an SVG descendant inside an additional selector region (TB-INPUT-84)
 - [ ] Add DOM behavior test that isOwnInterface returns false for Element with no matching CSS selector (TB-INPUT-35)
 - [ ] Cover sealed manifest validation when latest manifest fetch fails in releaseAssets tests (TB-RELEASE-41)
