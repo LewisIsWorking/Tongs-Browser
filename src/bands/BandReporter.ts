@@ -1,6 +1,7 @@
 import type { AutomationRole } from '../automation/automationRole.js';
 import type { BandCause } from './bandCause.js';
-import type { BandSkipNotice, BandSubject } from './bandSubject.js';
+import { SkipNotices } from './bandSkips.js';
+import type { BandSubject } from './bandSubject.js';
 import type { BandRead } from './bandTokens.js';
 import type { BandPost, PostOutcome } from './CooClient.js';
 import { campaignProblem } from './partyCampaign.js';
@@ -52,7 +53,7 @@ interface Told {
 export class BandReporter {
   private readonly ports: BandPorts;
   private readonly told = new Map<string, Told>();
-  private readonly skipped = new Set<string>();
+  private readonly skips = new SkipNotices();
   private queue: Promise<void> = Promise.resolve();
   private warnedSignedOut = false;
   private warnedNotActive = false;
@@ -116,7 +117,9 @@ export class BandReporter {
       };
       await this.enqueue(choice.code, post, cause);
     }
-    this.noteSkips(read.skips);
+    this.skips.note(read.skips, (message) => {
+      this.ports.warn(message);
+    });
   }
 
   /**
@@ -139,29 +142,6 @@ export class BandReporter {
     );
   }
 
-  /**
-   * One line per creature and reason, so a band that never appears names itself (2026-12-07, Kibwe: the
-   * fight lost an enemy's band and nothing anywhere said why). A fight's silence is explained once.
-   */
-  private noteSkips(skips: readonly BandSkipNotice[]): void {
-    for (const skip of skips) {
-      const key = `${skip.tokenUuid}|${skip.reason}`;
-      if (this.skipped.has(key)) {
-        continue;
-      }
-      this.skipped.add(key);
-      this.ports.warn(this.skipLine(skip));
-    }
-  }
-
-  /** ⚠️ An ally produces no band by design, so its line must not read like a fault. */
-  private skipLine(skip: BandSkipNotice): string {
-    const name = skip.name.trim() === '' ? 'a token' : skip.name;
-    return skip.reason === 'ally'
-      ? `${name} is an ally, so no band.`
-      : `No health band for ${name}: ${skip.reason}.`;
-  }
-
   /** Once per distinct problem, so a long fight in a mixed combat does not repeat itself every hit. */
   private warnProblem(choice: CampaignChoice): void {
     const problem = campaignProblem(choice);
@@ -171,6 +151,12 @@ export class BandReporter {
     }
   }
 
+  /**
+   * ⭐ A hit that leaves the band where it was is still news when the table can see what did it: the post
+   * carries `announce: false` AND the public cause, and COO renders the small damage or heal line from it
+   * (Lewis, 2026-12-07). ⛔ With no public cause nothing public is sent at all, only the GM's DM: the band
+   * rule stays absolute for a source players cannot see.
+   */
   private async enqueue(
     campaign: string,
     post: Omit<BandPost, 'cause'>,

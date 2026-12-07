@@ -179,4 +179,12 @@ export const BANDS_MUTATIONS: readonly RecordedMutation[] = [
       "an unowned player character's attack is no longer named, since no PC is owned on the VPS",
     tests: ['tests/unit/enemyAttackName.test.ts'],
   },
+  {
+    /* ⛔ Decided with Lewis 2026-12-07: a hit inside a band still speaks, when players can see what did it. */
+    file: 'src/bands/BandReporter.ts',
+    find: '          ...(shown === null ? {} : { publicCause: shown.text }),',
+    replace: '          ...(shown === null || !post.announce ? {} : { publicCause: shown.text }),',
+    defect: 'a hit inside the same band is never posted, even when the table can see what did it',
+    tests: ['tests/unit/bandSmallLines.test.ts'],
+  },
 ];
