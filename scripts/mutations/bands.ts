@@ -8,9 +8,10 @@ import type { RecordedMutation } from './shape.ts';
  */
 export const BANDS_MUTATIONS: readonly RecordedMutation[] = [
   {
+    /* ⚠️ Re-pointed 2026-12-07 at `bandSkipReason`, which replaced the single gate this described. */
     file: 'src/bands/bandSubject.ts',
-    find: '  if (view.ally || !view.inCombat || view.hidden || view.unseen || view.maxHp <= 0) {',
-    replace: '  if (view.ally || !view.inCombat || view.unseen || view.maxHp <= 0) {',
+    find: "  if (view.hidden) {\n    return 'hidden';\n  }\n",
+    replace: '',
     defect: "a token the GM has hidden is announced to the players' combat topic",
     tests: ['tests/unit/bandSubject.test.ts'],
   },
@@ -29,9 +30,10 @@ export const BANDS_MUTATIONS: readonly RecordedMutation[] = [
     tests: ['tests/unit/bandReporter.test.ts'],
   },
   {
+    /* ⚠️ Re-pointed 2026-12-07: the role check moved below the read, so the old anchor matched nothing. */
     file: 'src/bands/BandReporter.ts',
-    find: "    if (this.ports.role() !== 'act' || hp?.value === undefined) {",
-    replace: '    if (hp?.value === undefined) {',
+    find: "    if (this.ports.role() !== 'act') {",
+    replace: '    if (false) {',
     defect: 'every open browser, players included, reports the same hit',
     tests: ['tests/unit/bandReporter.test.ts'],
   },
