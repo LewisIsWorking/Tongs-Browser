@@ -68,6 +68,7 @@ describe('a band in an encounter the tracker is not showing', () => {
     const asked: string[] = [];
     const reporter = new BandReporter({
       role: () => 'act',
+      fullGm: () => true,
       campaign: (tokenUuid) => {
         asked.push(tokenUuid);
         return { kind: 'one', code: tokenUuid.includes('S9') ? 'C04' : 'C06' };

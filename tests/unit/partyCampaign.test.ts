@@ -150,6 +150,7 @@ describe('a combat the reporter cannot place', () => {
     const posts: string[] = [];
     const ports: BandPorts = {
       role: () => 'act',
+      fullGm: () => true,
       campaign: () => choice,
       subjectsFor: () => [
         {

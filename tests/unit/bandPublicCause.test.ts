@@ -115,6 +115,7 @@ describe('what the reporter sends', () => {
     };
     const reporter = new BandReporter({
       role: () => 'act',
+      fullGm: () => true,
       campaign: () => ({ kind: 'one', code: 'C04' }),
       subjectsFor: () => [
         {

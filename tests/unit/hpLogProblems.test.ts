@@ -146,6 +146,7 @@ describe("a character's campaign", () => {
   it('starts with no world at all', () => {
     const shared = {
       role: () => 'act' as const,
+      fullGm: () => true,
       campaign: () => ({ kind: 'none' as const, characters: [] }),
       causeFor: () => Promise.resolve({ gm: 'manual change', shown: null }),
       warn: () => undefined,

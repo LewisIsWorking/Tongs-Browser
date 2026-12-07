@@ -1,4 +1,4 @@
-import { automationRole } from '../automation/automationRole.js';
+import { GAMEMASTER_ROLE, automationRole } from '../automation/automationRole.js';
 import { readPartyCampaigns } from '../foundry/PartyAccess.js';
 import type { FoundryGame } from '../foundry/PartyAccess.js';
 import { readSeenAttacker } from './attackerView.js';
@@ -16,7 +16,7 @@ import { activity } from './activityLog.js';
  * fight belongs to, why an actor's HP changed, and how the GM is told. Moved out of `startBands.ts`
  * 2026-09-28, when the player-hit reporter became the second user.
  */
-export type SharedBandPorts = Pick<BandPorts, 'role' | 'campaign' | 'causeFor' | 'warn'>;
+export type SharedBandPorts = Pick<BandPorts, 'role' | 'fullGm' | 'campaign' | 'causeFor' | 'warn'>;
 
 /** How long to wait for PF2e's damage-taken card after an HP change before calling it manual. */
 const CAUSE_WINDOW_MS = 3000;
@@ -36,6 +36,7 @@ export function sharedBandPorts(hooks: CauseHooks, globals: StartGlobals): Share
   };
   return {
     role: () => automationRole(globals),
+    fullGm: () => globals.game?.user?.role === GAMEMASTER_ROLE,
     campaign: (tokenUuid) =>
       combatCampaign(
         combatOfToken(globals, tokenUuid),

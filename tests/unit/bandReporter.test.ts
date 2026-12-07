@@ -28,6 +28,7 @@ const harness = (
   const posts: BandPost[] = [];
   const ports: BandPorts = {
     role: () => 'act',
+    fullGm: () => true,
     campaign: () => ({ kind: 'one', code: 'C06' }),
     subjectsFor: () => current.value,
     combatSubjects: () => current.value,
@@ -104,6 +105,43 @@ describe('telling the table', () => {
       await reporter.onActorUpdated({}, changes);
       expect(posts).toEqual([]);
     }
+  });
+
+  /* ⛔ 2026-12-07, Kibwe: another GM's browser held the band, and nothing anywhere said so. */
+  it('warns once when a band was due but this browser is not the active GM', async () => {
+    for (const role of ['leave', 'queue'] as const) {
+      const { reporter, posts, ports, current } = harness({ role: () => role });
+      reporter.seed();
+
+      current.value = [subject(17)];
+      await reporter.onActorUpdated({}, HP_CHANGE);
+      current.value = [subject(10)];
+      await reporter.onActorUpdated({}, HP_CHANGE);
+
+      expect(posts).toEqual([]);
+      expect(ports.warn).toHaveBeenCalledTimes(1);
+      expect(ports.warn).toHaveBeenCalledWith(expect.stringContaining('active GM'));
+    }
+  });
+
+  it("says nothing on a player's browser, which never posts bands", async () => {
+    const { reporter, ports, current } = harness({ role: () => 'leave', fullGm: () => false });
+    reporter.seed();
+
+    current.value = [subject(17)];
+    await reporter.onActorUpdated({}, HP_CHANGE);
+
+    expect(ports.warn).not.toHaveBeenCalled();
+  });
+
+  it('says nothing when this browser is not the active GM and no band was due', async () => {
+    const { reporter, ports, current } = harness({ role: () => 'leave' });
+    reporter.seed();
+
+    current.value = [subject(28)];
+    await reporter.onActorUpdated({}, HP_CHANGE);
+
+    expect(ports.warn).not.toHaveBeenCalled();
   });
 
   /* ⛔ PF2e's card follows the update at once: the watch must be armed before the reporter awaits anything. */
