@@ -217,7 +217,7 @@ Owner: Tongs Browser
 - [ ] Add DOM behavior test that isOwnInterface returns true for a nested descendant when native-pointer is on ancestor and ignore is on a closer ancestor (TB-INPUT-136)
 - [ ] Add DOM behavior test that needsNativePointerEvents returns true for a plain nested descendant inside a native-pointer region (TB-INPUT-137)
 - [ ] Add DOM behavior test that isExcluded returns false for a plain nested descendant inside a native-pointer region (no ignore attribute) (TB-INPUT-138)
-- [ ] Add DOM behavior test that isOwnInterface returns true for a plain nested descendant inside a native-pointer region (TB-INPUT-139)
+- [ ] Add DOM behavior test that isOwnInterface returns false for a plain nested descendant inside a native-pointer region (no ignore attribute) (TB-INPUT-139)
 - [ ] Add DOM behavior test that needsNativePointerEvents returns true for a contenteditable plaintext-only nested descendant inside a native-pointer region (TB-INPUT-140)
 - [ ] Add DOM behavior test that isOwnInterface returns false for Element with no matching CSS selector (TB-INPUT-35)
 - [ ] Cover sealed manifest validation when latest manifest fetch fails in releaseAssets tests (TB-RELEASE-41)
