@@ -1,6 +1,7 @@
 import type { AutomationRole } from '../automation/automationRole.js';
 import type { BandCause } from './bandCause.js';
-import type { BandSubject } from './bandSubject.js';
+import type { BandSkipNotice, BandSubject } from './bandSubject.js';
+import type { BandRead } from './bandTokens.js';
 import type { BandPost, PostOutcome } from './CooClient.js';
 import { campaignProblem } from './partyCampaign.js';
 import type { CampaignChoice } from './partyCampaign.js';
@@ -33,8 +34,8 @@ export interface BandPorts {
   readonly fullGm: () => boolean;
   /** The campaign of the encounter this token is fighting in; see `combatCampaign.ts`. */
   readonly campaign: (tokenUuid: string) => CampaignChoice;
-  /** Every token whose actor this is, read as players would be told about it; null entries are skipped. */
-  readonly subjectsFor: (actor: unknown) => readonly (BandSubject | null)[];
+  /** Everything this actor's tokens say about bands: the subjects, and why each silence happened. */
+  readonly readFor: (actor: unknown) => BandRead;
   /** Every token in every encounter in the world. */
   readonly combatSubjects: () => readonly (BandSubject | null)[];
   readonly post: (campaign: string, post: BandPost) => Promise<PostOutcome>;
@@ -51,6 +52,7 @@ interface Told {
 export class BandReporter {
   private readonly ports: BandPorts;
   private readonly told = new Map<string, Told>();
+  private readonly skipped = new Set<string>();
   private queue: Promise<void> = Promise.resolve();
   private warnedSignedOut = false;
   private warnedNotActive = false;
@@ -82,13 +84,13 @@ export class BandReporter {
     if (hp?.value === undefined) {
       return;
     }
-    const subjects = this.ports.subjectsFor(actor);
+    const read = this.ports.readFor(actor);
     if (this.ports.role() !== 'act') {
-      this.warnNotActive(subjects);
+      this.warnNotActive(read.subjects);
       return;
     }
     const cause = this.ports.causeFor(actor);
-    for (const subject of subjects) {
+    for (const subject of read.subjects) {
       if (subject === null) {
         continue;
       }
@@ -114,6 +116,7 @@ export class BandReporter {
       };
       await this.enqueue(choice.code, post, cause);
     }
+    this.noteSkips(read.skips);
   }
 
   /**
@@ -134,6 +137,29 @@ export class BandReporter {
     this.ports.warn(
       "A health band was due, but this browser is not Foundry's active GM, so nothing was posted."
     );
+  }
+
+  /**
+   * One line per creature and reason, so a band that never appears names itself (2026-12-07, Kibwe: the
+   * fight lost an enemy's band and nothing anywhere said why). A fight's silence is explained once.
+   */
+  private noteSkips(skips: readonly BandSkipNotice[]): void {
+    for (const skip of skips) {
+      const key = `${skip.tokenUuid}|${skip.reason}`;
+      if (this.skipped.has(key)) {
+        continue;
+      }
+      this.skipped.add(key);
+      this.ports.warn(this.skipLine(skip));
+    }
+  }
+
+  /** ⚠️ An ally produces no band by design, so its line must not read like a fault. */
+  private skipLine(skip: BandSkipNotice): string {
+    const name = skip.name.trim() === '' ? 'a token' : skip.name;
+    return skip.reason === 'ally'
+      ? `${name} is an ally, so no band.`
+      : `No health band for ${name}: ${skip.reason}.`;
   }
 
   /** Once per distinct problem, so a long fight in a mixed combat does not repeat itself every hit. */

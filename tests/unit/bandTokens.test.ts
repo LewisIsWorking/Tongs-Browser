@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { combatSubjects, nameRules, subjectsForActor, viewOf } from '../../src/bands/bandTokens.js';
+import { combatSubjects, nameRules, readBandForActor, viewOf } from '../../src/bands/bandTokens.js';
 import type { ActorLike, BandGlobals, TokenDocLike } from '../../src/bands/bandTokens.js';
 
 /**
@@ -140,14 +140,16 @@ describe('which tokens a change concerns', () => {
     };
     const globals = world([one, x1]);
 
-    expect(subjectsForActor(synthetic, globals).map((s) => s?.name)).toEqual(['The creature']);
-    expect(subjectsForActor(linked, globals).map((s) => s?.tokenUuid ?? null)).toEqual([
+    expect(readBandForActor(synthetic, globals).subjects.map((s) => s?.name)).toEqual([
+      'The creature',
+    ]);
+    expect(readBandForActor(linked, globals).subjects.map((s) => s?.tokenUuid ?? null)).toEqual([
       'Scene.S.Token.L1',
       null,
     ]);
-    expect(subjectsForActor(actor({ isToken: true, token: null }), globals)).toEqual([]);
-    expect(subjectsForActor(null, globals)).toEqual([]);
-    expect(subjectsForActor(actor(), globals)).toEqual([]);
+    expect(readBandForActor(actor({ isToken: true, token: null }), globals).subjects).toEqual([]);
+    expect(readBandForActor(null, globals).subjects).toEqual([]);
+    expect(readBandForActor(actor(), globals).subjects).toEqual([]);
   });
 
   it('seeds from every combatant with a token, in every encounter', () => {

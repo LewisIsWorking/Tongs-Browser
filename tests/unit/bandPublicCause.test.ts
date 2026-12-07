@@ -117,17 +117,20 @@ describe('what the reporter sends', () => {
       role: () => 'act',
       fullGm: () => true,
       campaign: () => ({ kind: 'one', code: 'C04' }),
-      subjectsFor: () => [
-        {
-          tokenUuid: 'T',
-          name: 'Animal',
-          segments: Math.ceil(hp / 2),
-          word: 'w',
-          hp,
-          maxHp: 20,
-          image,
-        },
-      ],
+      readFor: () => ({
+        subjects: [
+          {
+            tokenUuid: 'T',
+            name: 'Animal',
+            segments: Math.ceil(hp / 2),
+            word: 'w',
+            hp,
+            maxHp: 20,
+            image,
+          },
+        ],
+        skips: [],
+      }),
       combatSubjects: () => [],
       post: (_code, post) => {
         posts.push(post);

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { BandReporter } from '../../src/bands/BandReporter.js';
 import type { BandPorts } from '../../src/bands/BandReporter.js';
 import type { BandCause } from '../../src/bands/bandCause.js';
-import type { BandSubject } from '../../src/bands/bandSubject.js';
+import type { BandSkipNotice, BandSubject } from '../../src/bands/bandSubject.js';
 import type { BandPost } from '../../src/bands/CooClient.js';
 
 /**
@@ -30,7 +30,7 @@ const harness = (
     role: () => 'act',
     fullGm: () => true,
     campaign: () => ({ kind: 'one', code: 'C06' }),
-    subjectsFor: () => current.value,
+    readFor: () => ({ subjects: current.value, skips: [] }),
     combatSubjects: () => current.value,
     post: (_campaign, post) => {
       posts.push(post);
@@ -132,6 +132,32 @@ describe('telling the table', () => {
     await reporter.onActorUpdated({}, HP_CHANGE);
 
     expect(ports.warn).not.toHaveBeenCalled();
+  });
+
+  /* ⛔ 2026-12-07, Kibwe: the reason an enemy produced no band is worth one line, and one only. */
+  it('names why a creature produced no band, once per creature and reason', async () => {
+    const skips: { value: BandSkipNotice[] } = {
+      value: [{ tokenUuid: 'Scene.S.Token.X', name: 'Xeric', reason: 'hidden' }],
+    };
+    const { reporter, ports, current } = harness({
+      readFor: () => ({ subjects: current.value, skips: skips.value }),
+    });
+    reporter.seed();
+    current.value = [];
+
+    await reporter.onActorUpdated({}, HP_CHANGE);
+    await reporter.onActorUpdated({}, HP_CHANGE);
+    skips.value = [
+      { tokenUuid: 'Scene.S.Token.X', name: 'Xeric', reason: 'hidden' },
+      { tokenUuid: 'Scene.S.Token.Y', name: 'Jitte', reason: 'out of combat' },
+      { tokenUuid: 'Scene.S.Token.Z', name: 'Conf', reason: 'ally' },
+    ];
+    await reporter.onActorUpdated({}, HP_CHANGE);
+
+    expect(ports.warn).toHaveBeenCalledTimes(3);
+    expect(ports.warn).toHaveBeenCalledWith('No health band for Xeric: hidden.');
+    expect(ports.warn).toHaveBeenCalledWith('No health band for Jitte: out of combat.');
+    expect(ports.warn).toHaveBeenCalledWith('Conf is an ally, so no band.');
   });
 
   it('says nothing when this browser is not the active GM and no band was due', async () => {

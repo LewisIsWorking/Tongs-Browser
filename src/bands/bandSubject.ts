@@ -56,9 +56,39 @@ export interface BandSubject {
   readonly image: string | null;
 }
 
+/** Why a token produces no band, named so the GM's activity log can say it. Added 2026-12-07, Kibwe. */
+export type BandSkip = 'ally' | 'hidden' | 'unseen' | 'out of combat' | 'no readable hp';
+
+/** A token that produced no band, and the reason: the activity log's own diagnosis. */
+export interface BandSkipNotice {
+  readonly tokenUuid: string;
+  readonly name: string;
+  readonly reason: BandSkip;
+}
+
+/** The gate `readBandSubject` stops at, in the order it checks them, or null when it passes them all. */
+export function bandSkipReason(view: TokenView): BandSkip | null {
+  if (view.ally) {
+    return 'ally';
+  }
+  if (view.hidden) {
+    return 'hidden';
+  }
+  if (view.unseen) {
+    return 'unseen';
+  }
+  if (!view.inCombat) {
+    return 'out of combat';
+  }
+  if (view.maxHp <= 0) {
+    return 'no readable hp';
+  }
+  return null;
+}
+
 /** Null when this token's health is none of the players' business. */
 export function readBandSubject(view: TokenView, rules: NameRules): BandSubject | null {
-  if (view.ally || !view.inCombat || view.hidden || view.unseen || view.maxHp <= 0) {
+  if (bandSkipReason(view) !== null) {
     return null;
   }
   const segments = segmentsFor(view.hp, view.maxHp);

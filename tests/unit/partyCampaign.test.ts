@@ -152,17 +152,20 @@ describe('a combat the reporter cannot place', () => {
       role: () => 'act',
       fullGm: () => true,
       campaign: () => choice,
-      subjectsFor: () => [
-        {
-          tokenUuid: 'T',
-          name: 'Goblin',
-          segments: Math.ceil((hp * 10) / 28),
-          word: 'w',
-          hp,
-          maxHp: 28,
-          image: null,
-        },
-      ],
+      readFor: () => ({
+        subjects: [
+          {
+            tokenUuid: 'T',
+            name: 'Goblin',
+            segments: Math.ceil((hp * 10) / 28),
+            word: 'w',
+            hp,
+            maxHp: 28,
+            image: null,
+          },
+        ],
+        skips: [],
+      }),
       combatSubjects: () => [],
       post: (campaign) => {
         posts.push(campaign);
