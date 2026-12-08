@@ -4,7 +4,8 @@ import { MODULE_ID } from '../constants.js';
 import { DUAL_CLASS_EVENT } from './startDualClassPlayer.js';
 
 /**
- * "Dual class (Tongs)" in every world's Macro Directory, and the module API call behind it. Added 2026-12-08.
+ * "Coo PF2e/SF2e Dual Class Item Creator" in every world's Macro Directory, and the module API call behind it.
+ * Added 2026-12-08; named by Lewis the same day, the same name COO's nightly copy carries.
  *
  * Lewis, mid-fight in C05: "There's no macro for Dual class from TONGs only from workbench". COO's nightly job
  * adds the community macro only to CLOSED worlds, so a world that is always running never got it, and the
@@ -13,11 +14,14 @@ import { DUAL_CLASS_EVENT } from './startDualClassPlayer.js';
  * command must stay equal to DUAL_CLASS_COMMAND.
  *
  * ⭐ Made again WHENEVER it is missing (unlike the breather macro, which is made once): Lewis wants it there.
- *    Found by our flag, or by its name, so a renamed copy or a GM's own of that name is never doubled.
+ *    Found by our flag, by its name, or as COO's own managed copy (`flags.coo.managed = "dual-class"`, which
+ *    opens this same window when Tongs is on), so a world only ever has ONE dual class macro.
  * ⚠️ Only the active full GM's browser makes it, so two GMs online make one.
  */
-export const DUAL_CLASS_TITLE = 'Dual class (Tongs)';
+export const DUAL_CLASS_TITLE = 'Coo PF2e/SF2e Dual Class Item Creator';
 const MACRO_FLAG = 'dualClassMacro';
+/** COO's nightly copy (ComeOnOverUno infra/foundry/provisioner/dual-class.mjs `MACRO_FLAG`). */
+const COO_MACRO_FLAG = 'dual-class';
 
 export const DUAL_CLASS_COMMAND =
   "const tongs = game.modules.get('tongs-browser');\n" +
@@ -59,7 +63,10 @@ export async function ensureDualClassMacro(globals: DualClassMacroGlobals): Prom
     return false;
   }
   const existing = game?.macros?.find?.(
-    (macro) => macro.getFlag?.(MODULE_ID, MACRO_FLAG) === true || macro.name === DUAL_CLASS_TITLE
+    (macro) =>
+      macro.getFlag?.(MODULE_ID, MACRO_FLAG) === true ||
+      macro.getFlag?.('coo', 'managed') === COO_MACRO_FLAG ||
+      macro.name === DUAL_CLASS_TITLE
   );
   const macro = globals.Macro?.implementation ?? globals.Macro;
   if (existing !== undefined || macro?.create === undefined) {

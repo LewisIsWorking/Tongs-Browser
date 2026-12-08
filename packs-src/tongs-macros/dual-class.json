@@ -1,7 +1,7 @@
 {
   "_id": "TongsDualClass01",
   "_key": "!macros!TongsDualClass01",
-  "name": "Dual class (Tongs)",
+  "name": "Coo PF2e/SF2e Dual Class Item Creator",
   "type": "script",
   "scope": "global",
   "img": "icons/svg/upgrade.svg",

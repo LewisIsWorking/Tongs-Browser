@@ -68,6 +68,24 @@ describe('the Dual class macro', () => {
     expect(await ensureDualClassMacro(dnd.globals)).toBe(false);
   });
 
+  it("is not made beside COO's own copy, so a world has one dual class macro", async () => {
+    const coo = {
+      name: 'Old name',
+      getFlag: (scope: string, key: string) =>
+        scope === 'coo' && key === 'managed' ? 'dual-class' : undefined,
+    };
+    const { globals, create } = globalsWith(undefined);
+    const withCoo = {
+      ...globals,
+      game: {
+        ...globals.game,
+        macros: { find: (test: (m: object) => boolean) => [coo].find(test) },
+      },
+    };
+    expect(await ensureDualClassMacro(withCoo)).toBe(false);
+    expect(create).not.toHaveBeenCalled();
+  });
+
   it("is only made by the active GM's browser", async () => {
     const { globals, create } = globalsWith(undefined);
     const player = { ...globals, game: { ...globals.game, user: { id: 'p', role: 1 } } };

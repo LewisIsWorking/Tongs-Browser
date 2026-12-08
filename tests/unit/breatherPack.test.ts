@@ -51,7 +51,7 @@ describe('the Tongs Macros compendium', () => {
     expect(String(macro['_id'])).toMatch(/^[A-Za-z0-9]{16}$/);
   });
 
-  it('ships Dual class (Tongs), running the world macro command (2026-12-08)', () => {
+  it('ships the Coo PF2e/SF2e Dual Class Item Creator, running the world macro command (2026-12-08)', () => {
     const macro = JSON.parse(
       readFileSync('packs-src/tongs-macros/dual-class.json', 'utf8')
     ) as Record<string, unknown>;
