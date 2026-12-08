@@ -33,6 +33,8 @@ import { startPartyOwners } from './owners/startPartyOwners.js';
 import type { HelperCall, HelperGlobals } from './helper/startHelperCall.js';
 import { PARTY_LIST_WORK, partyListBehind } from './welcome/partyListWork.js';
 import type { FoundryGame } from './foundry/PartyAccess.js';
+import { startCooTab } from './cootab/startCooTab.js';
+import type { CooTabGlobals } from './cootab/startCooTab.js';
 import { dualClassApi } from './dualclass/dualClassMacro.js';
 import { startDualClass } from './dualclass/startDualClass.js';
 import { breatherApi, startBreatherMacro } from './breather/breatherMacro.js';
@@ -103,6 +105,8 @@ export function startFeatures(parts: FeatureParts): void {
   startImport(hooks, globals as ImportGlobals);
   /* Dual class (2026-10-12): a player asks, the designated GM builds, the sheet gets it. See src/dualclass. */
   startDualClass(hooks, globals, parts.document);
+  /* The Coo tab on character sheets (2026-12-08): dual class and COO import in one place. See src/cootab. */
+  startCooTab(hooks, globals as CooTabGlobals, parts.document);
   /* Take a Breather (No-Limit Stamina), 2026-11-02: a GM's browser puts the macro in Stamina worlds. See src/breather. */
   startBreatherMacro(settings, globals as MacroGlobals);
   /* Default token facing (2026-11-14): new tokens mirrored both ways and free to turn. See src/facing. */
