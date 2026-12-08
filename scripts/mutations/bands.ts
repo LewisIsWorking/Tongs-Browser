@@ -8,9 +8,10 @@ import type { RecordedMutation } from './shape.ts';
  */
 export const BANDS_MUTATIONS: readonly RecordedMutation[] = [
   {
+    /* ⚠️ Re-pointed 2026-12-07 at `bandSkipReason`, which replaced the single gate this described. */
     file: 'src/bands/bandSubject.ts',
-    find: '  if (view.ally || !view.inCombat || view.hidden || view.unseen || view.maxHp <= 0) {',
-    replace: '  if (view.ally || !view.inCombat || view.unseen || view.maxHp <= 0) {',
+    find: "  if (view.hidden) {\n    return 'hidden';\n  }\n",
+    replace: '',
     defect: "a token the GM has hidden is announced to the players' combat topic",
     tests: ['tests/unit/bandSubject.test.ts'],
   },
@@ -29,9 +30,10 @@ export const BANDS_MUTATIONS: readonly RecordedMutation[] = [
     tests: ['tests/unit/bandReporter.test.ts'],
   },
   {
+    /* ⚠️ Re-pointed 2026-12-07: the role check moved below the read, so the old anchor matched nothing. */
     file: 'src/bands/BandReporter.ts',
-    find: "    if (this.ports.role() !== 'act' || hp?.value === undefined) {",
-    replace: '    if (hp?.value === undefined) {',
+    find: "    if (this.ports.role() !== 'act') {",
+    replace: '    if (false) {',
     defect: 'every open browser, players included, reports the same hit',
     tests: ['tests/unit/bandReporter.test.ts'],
   },
@@ -178,5 +180,13 @@ export const BANDS_MUTATIONS: readonly RecordedMutation[] = [
     defect:
       "an unowned player character's attack is no longer named, since no PC is owned on the VPS",
     tests: ['tests/unit/enemyAttackName.test.ts'],
+  },
+  {
+    /* ⛔ Decided with Lewis 2026-12-07: a hit inside a band still speaks, when players can see what did it. */
+    file: 'src/bands/BandReporter.ts',
+    find: '          ...(shown === null ? {} : { publicCause: shown.text }),',
+    replace: '          ...(shown === null || !post.announce ? {} : { publicCause: shown.text }),',
+    defect: 'a hit inside the same band is never posted, even when the table can see what did it',
+    tests: ['tests/unit/bandSmallLines.test.ts'],
   },
 ];

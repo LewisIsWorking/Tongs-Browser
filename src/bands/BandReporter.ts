@@ -1,6 +1,8 @@
 import type { AutomationRole } from '../automation/automationRole.js';
 import type { BandCause } from './bandCause.js';
+import { SkipNotices } from './bandSkips.js';
 import type { BandSubject } from './bandSubject.js';
+import type { BandRead } from './bandTokens.js';
 import type { BandPost, PostOutcome } from './CooClient.js';
 import { campaignProblem } from './partyCampaign.js';
 import type { CampaignChoice } from './partyCampaign.js';
@@ -29,10 +31,12 @@ import type { CampaignChoice } from './partyCampaign.js';
  */
 export interface BandPorts {
   readonly role: () => AutomationRole;
+  /** Whether this browser is signed in as a full Gamemaster at all, not merely whether it acts. */
+  readonly fullGm: () => boolean;
   /** The campaign of the encounter this token is fighting in; see `combatCampaign.ts`. */
   readonly campaign: (tokenUuid: string) => CampaignChoice;
-  /** Every token whose actor this is, read as players would be told about it; null entries are skipped. */
-  readonly subjectsFor: (actor: unknown) => readonly (BandSubject | null)[];
+  /** Everything this actor's tokens say about bands: the subjects, and why each silence happened. */
+  readonly readFor: (actor: unknown) => BandRead;
   /** Every token in every encounter in the world. */
   readonly combatSubjects: () => readonly (BandSubject | null)[];
   readonly post: (campaign: string, post: BandPost) => Promise<PostOutcome>;
@@ -49,8 +53,10 @@ interface Told {
 export class BandReporter {
   private readonly ports: BandPorts;
   private readonly told = new Map<string, Told>();
+  private readonly skips = new SkipNotices();
   private queue: Promise<void> = Promise.resolve();
   private warnedSignedOut = false;
+  private warnedNotActive = false;
   private lastProblem: string | null = null;
 
   public constructor(ports: BandPorts) {
@@ -66,15 +72,26 @@ export class BandReporter {
     }
   }
 
-  /** Foundry's `updateActor`: `changes` is what changed, and only a change to HP is reported. */
+  /**
+   * Foundry's `updateActor`: `changes` is what changed, and only a change to HP is reported.
+   *
+   * ⛔ A BAND DUE IN A BROWSER THAT CANNOT POST IS SAID ONCE (2026-12-07, Kibwe): only the active full GM
+   * posts, so a second GM connection took the band silently and the fight looked like Tongs had lost the
+   * feature. The first band this browser would have posted now warns in the activity log instead.
+   */
   public async onActorUpdated(actor: unknown, changes: unknown): Promise<void> {
     const hp = (changes as { system?: { attributes?: { hp?: { value?: unknown } } } } | null)
       ?.system?.attributes?.hp;
-    if (this.ports.role() !== 'act' || hp?.value === undefined) {
+    if (hp?.value === undefined) {
+      return;
+    }
+    const read = this.ports.readFor(actor);
+    if (this.ports.role() !== 'act') {
+      this.warnNotActive(read.subjects);
       return;
     }
     const cause = this.ports.causeFor(actor);
-    for (const subject of this.ports.subjectsFor(actor)) {
+    for (const subject of read.subjects) {
       if (subject === null) {
         continue;
       }
@@ -100,6 +117,29 @@ export class BandReporter {
       };
       await this.enqueue(choice.code, post, cause);
     }
+    this.skips.note(read.skips, (message) => {
+      this.ports.warn(message);
+    });
+  }
+
+  /**
+   * Once, when a band this browser would have posted belongs to the active GM's browser instead. Nothing is
+   * said on a player's browser, which never posts bands and would otherwise warn its owner too.
+   */
+  private warnNotActive(subjects: readonly (BandSubject | null)[]): void {
+    if (this.warnedNotActive || !this.ports.fullGm()) {
+      return;
+    }
+    const due = subjects.some(
+      (subject) => subject !== null && this.told.get(subject.tokenUuid)?.hp !== subject.hp
+    );
+    if (!due) {
+      return;
+    }
+    this.warnedNotActive = true;
+    this.ports.warn(
+      "A health band was due, but this browser is not Foundry's active GM, so nothing was posted."
+    );
   }
 
   /** Once per distinct problem, so a long fight in a mixed combat does not repeat itself every hit. */
@@ -111,6 +151,12 @@ export class BandReporter {
     }
   }
 
+  /**
+   * ⭐ A hit that leaves the band where it was is still news when the table can see what did it: the post
+   * carries `announce: false` AND the public cause, and COO renders the small damage or heal line from it
+   * (Lewis, 2026-12-07). ⛔ With no public cause nothing public is sent at all, only the GM's DM: the band
+   * rule stays absolute for a source players cannot see.
+   */
   private async enqueue(
     campaign: string,
     post: Omit<BandPost, 'cause'>,
@@ -135,6 +181,7 @@ export class BandReporter {
         this.ports.warn(`Tongs Browser could not post ${post.name}'s health band.`);
       } else if (outcome === 'sent') {
         this.warnedSignedOut = false;
+        this.warnedNotActive = false;
         this.lastProblem = null;
       }
     });

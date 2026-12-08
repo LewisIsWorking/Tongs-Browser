@@ -2,7 +2,7 @@ import type { RoleGlobals } from '../automation/automationRole.js';
 import { MODULE_ID } from '../constants.js';
 import { logger } from '../core/Logger.js';
 import { BandReporter } from './BandReporter.js';
-import { combatSubjects, subjectsForActor } from './bandTokens.js';
+import { combatSubjects, readBandForActor } from './bandTokens.js';
 import { sharedBandPorts } from './bandPorts.js';
 import { registerPlayerHitSetting, buildPlayerHits } from './startPlayerHits.js';
 import { buildHpLog } from './startHpLog.js';
@@ -154,7 +154,7 @@ export function startBands(
   const shared = sharedBandPorts(hooks, globals);
   const reporter = new BandReporter({
     ...shared,
-    subjectsFor: (actor) => subjectsForActor(actor, globals),
+    readFor: (actor) => readBandForActor(actor, globals),
     combatSubjects: () => combatSubjects(globals),
     post: async (campaign, post) => client.postBand(campaign, post),
   });

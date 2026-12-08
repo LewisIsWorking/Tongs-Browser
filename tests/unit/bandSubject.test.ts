@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { readBandSubject } from '../../src/bands/bandSubject.js';
+import { bandSkipReason, readBandSubject } from '../../src/bands/bandSubject.js';
 import type { TokenView } from '../../src/bands/bandSubject.js';
 
 /**
@@ -67,5 +67,15 @@ describe('a band players may see', () => {
     ]) {
       expect(readBandSubject(goblin(overrides), RULES)).toBeNull();
     }
+  });
+
+  /* ⛔ 2026-12-07, Kibwe: an enemy's band went missing and nothing said which gate stopped it. */
+  it('names the gate a skipped token stopped at', () => {
+    expect(bandSkipReason(goblin())).toBeNull();
+    expect(bandSkipReason(goblin({ ally: true }))).toBe('ally');
+    expect(bandSkipReason(goblin({ hidden: true }))).toBe('hidden');
+    expect(bandSkipReason(goblin({ unseen: true }))).toBe('unseen');
+    expect(bandSkipReason(goblin({ inCombat: false }))).toBe('out of combat');
+    expect(bandSkipReason(goblin({ maxHp: 0 }))).toBe('no readable hp');
   });
 });

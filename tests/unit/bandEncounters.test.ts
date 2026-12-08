@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { BandReporter } from '../../src/bands/BandReporter.js';
-import { combatOfToken, combatSubjects, subjectsForActor } from '../../src/bands/bandTokens.js';
+import { combatOfToken, combatSubjects, readBandForActor } from '../../src/bands/bandTokens.js';
 import type { ActorLike, BandGlobals, TokenDocLike } from '../../src/bands/bandTokens.js';
 
 /**
@@ -50,8 +50,32 @@ const world: BandGlobals = {
 };
 
 describe('a band in an encounter the tracker is not showing', () => {
+  it('names an ally and an unreadable creature as skipped, and an enemy not at all', () => {
+    const allyTokens: TokenDocLike[] = [];
+    const allyDoc: ActorLike = {
+      ...enemy(10),
+      hasPlayerOwner: true,
+      getActiveTokens: () => allyTokens,
+    };
+    allyTokens.push(token('S1', 'Friend', allyDoc));
+    expect(readBandForActor(allyDoc, world).skips).toEqual([
+      { tokenUuid: 'Scene.S1.Token.Friend', name: 'Friend', reason: 'ally' },
+    ]);
+
+    const oddTokens: TokenDocLike[] = [];
+    const oddDoc: ActorLike = { ...enemy(10), system: {}, getActiveTokens: () => oddTokens };
+    oddTokens.push(token('S1', 'Odd', oddDoc));
+    expect(readBandForActor(oddDoc, world).skips).toEqual([
+      { tokenUuid: 'Scene.S1.Token.Odd', name: 'Odd', reason: 'no readable hp' },
+    ]);
+
+    expect(readBandForActor(kibweFoe, world).skips).toEqual([]);
+  });
+
   it('finds a linked enemy fighting on a scene the GM is not viewing', () => {
-    expect(subjectsForActor(tiny, world).map((s) => s?.tokenUuid)).toEqual(['Scene.S9.Token.Tiny']);
+    expect(readBandForActor(tiny, world).subjects.map((s) => s?.tokenUuid)).toEqual([
+      'Scene.S9.Token.Tiny',
+    ]);
     expect(combatSubjects(world).map((s) => s?.tokenUuid)).toEqual([
       'Scene.S1.Token.Foe',
       'Scene.S9.Token.Tiny',
@@ -68,11 +92,12 @@ describe('a band in an encounter the tracker is not showing', () => {
     const asked: string[] = [];
     const reporter = new BandReporter({
       role: () => 'act',
+      fullGm: () => true,
       campaign: (tokenUuid) => {
         asked.push(tokenUuid);
         return { kind: 'one', code: tokenUuid.includes('S9') ? 'C04' : 'C06' };
       },
-      subjectsFor: (actor) => subjectsForActor(actor, world),
+      readFor: (actor) => readBandForActor(actor, world),
       combatSubjects: () => [],
       post: () => Promise.resolve('sent'),
       causeFor: () => Promise.resolve({ gm: 'manual change', shown: null }),

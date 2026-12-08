@@ -1,9 +1,11 @@
 import { allCombatants, combatsWithToken } from '../automation/tokenCombats.js';
 import type { CombatRef } from '../automation/tokenCombats.js';
 import { parseTokenUuid } from '../deck/buildApplyPorts.js';
-import { readBandSubject } from './bandSubject.js';
-import type { CampaignCombatant } from './combatCampaign.js';
-import type { BandSubject, NameRules, TokenView } from './bandSubject.js';
+import { bandSkipReason, readBandSubject } from './bandSubject.js';
+import type { ActorLike, BandCombatant, BandGlobals, TokenDocLike } from './bandTokenTypes.js';
+/* Re-exported so the shapes' importers did not all move with them on 2026-12-07. */
+export type { ActorLike, BandCombatant, BandGlobals, TokenDocLike } from './bandTokenTypes.js';
+import type { BandSkipNotice, BandSubject, NameRules, TokenView } from './bandSubject.js';
 
 /**
  * Reading Foundry's tokens into what a band needs. Added 2026-09-14.
@@ -18,57 +20,10 @@ import type { BandSubject, NameRules, TokenView } from './bandSubject.js';
  *
  * ⚠️ Every Foundry method is called on its own object (`actor.getActiveTokens`, `actor.hasCondition`,
  * `combatants.contents`), the rule the automation's adapters already follow.
+ *
+ * ⚠️ The five shapes this reads were moved to `bandTokenTypes.ts` 2026-12-07, when this file reached
+ * src's 200-line limit. Shapes only: the measured notes that justify each field are below.
  */
-export interface TokenDocLike {
-  readonly id?: string;
-  readonly uuid?: string;
-  readonly name?: string;
-  readonly hidden?: boolean;
-  readonly playersCanSeeName?: boolean;
-  /** The token's art: a Forge asset URL, or a path relative to the game. */
-  readonly texture?: { readonly src?: string | null } | null;
-  readonly actor?: ActorLike | null;
-}
-
-export interface ActorLike {
-  readonly isToken?: boolean;
-  readonly type?: string;
-  readonly token?: TokenDocLike | null;
-  readonly hasPlayerOwner?: boolean;
-  readonly alliance?: string | null;
-  readonly system?: {
-    readonly attributes?: {
-      readonly hp?: {
-        readonly value?: number;
-        readonly max?: number;
-        /** PF2e's Stamina variant: Stamina Points, spent before HP. Absent when the variant is off. */
-        readonly sp?: { readonly value?: number; readonly max?: number } | null;
-      };
-    };
-    readonly traits?: { readonly value?: readonly string[] };
-  };
-  getActiveTokens?(linked: boolean, document: boolean): readonly TokenDocLike[];
-  hasCondition?(slug: string): boolean;
-}
-
-export interface BandCombatant extends CampaignCombatant {
-  readonly tokenId?: string;
-  readonly sceneId?: string;
-  readonly token?: (TokenDocLike & NonNullable<CampaignCombatant['token']>) | null;
-}
-
-/** ⛔ EVERY encounter, not the one the tracker shows: see `automation/tokenCombats.ts`. */
-export interface BandGlobals {
-  readonly game?: {
-    readonly combats?: { readonly contents?: readonly CombatRef<BandCombatant>[] } | null;
-    readonly pf2e?: {
-      readonly settings?: { readonly tokens?: { readonly nameVisibility?: boolean } };
-    };
-    readonly i18n?: { localize?(key: string): string };
-  };
-  /** Where the game is served from, so a token path relative to it can be sent as a full URL. */
-  readonly location?: { readonly href?: string };
-}
 
 /**
  * A token's art as a full URL, or null. Added 2026-09-15 for the band album. ⚠️ Only http and https leave the
@@ -113,7 +68,7 @@ export function viewOf(token: TokenDocLike, globals: BandGlobals): TokenView | n
     return null;
   }
   return {
-    tokenUuid: token.uuid,
+    tokenUuid: token.uuid ?? '',
     name: token.name ?? '',
     hidden: token.hidden === true,
     playersCanSeeName: token.playersCanSeeName === true,
@@ -154,12 +109,10 @@ export function combatOfToken(
  * The tokens an `updateActor` concerns: the synthetic actor's one token, or every token of a linked
  * actor, on the viewed scene or fighting in any encounter on another.
  */
-export function viewsForActor(actor: unknown, globals: BandGlobals): (TokenView | null)[] {
+function tokensOfActor(actor: unknown, globals: BandGlobals): TokenDocLike[] {
   const doc = actor as ActorLike | null | undefined;
   if (doc?.isToken === true) {
-    return [doc.token]
-      .filter((t): t is TokenDocLike => t !== null && t !== undefined)
-      .map((token) => viewOf(token, globals));
+    return [doc.token].filter((t): t is TokenDocLike => t !== null && t !== undefined);
   }
   if (doc === null || doc === undefined) {
     return [];
@@ -168,12 +121,40 @@ export function viewsForActor(actor: unknown, globals: BandGlobals): (TokenView 
     combatant.token?.actor === doc ? [combatant.token] : []
   );
   /* One token document is one object, whether the scene or an encounter handed it over. */
-  const tokens = new Set([...(doc.getActiveTokens?.(true, true) ?? []), ...fighting]);
-  return [...tokens].map((token) => viewOf(token, globals));
+  return [...new Set([...(doc.getActiveTokens?.(true, true) ?? []), ...fighting])];
 }
 
-export function subjectsForActor(actor: unknown, globals: BandGlobals): (BandSubject | null)[] {
-  return viewsForActor(actor, globals).map((view) => subjectOf(view, globals));
+export function viewsForActor(actor: unknown, globals: BandGlobals): (TokenView | null)[] {
+  return tokensOfActor(actor, globals).map((token) => viewOf(token, globals));
+}
+
+/** What one actor's update says about bands: a subject per token, and the reason for each silence. */
+export interface BandRead {
+  readonly subjects: (BandSubject | null)[];
+  readonly skips: BandSkipNotice[];
+}
+
+/**
+ * One pass over this actor's tokens. ⚠️ Read together since 2026-12-07: the subjects and the skip reasons
+ * were two functions reading the same tokens twice on every hit.
+ */
+export function readBandForActor(actor: unknown, globals: BandGlobals): BandRead {
+  const subjects: (BandSubject | null)[] = [];
+  const skips: BandSkipNotice[] = [];
+  for (const token of tokensOfActor(actor, globals)) {
+    const view = viewOf(token, globals);
+    const subject = subjectOf(view, globals);
+    subjects.push(subject);
+    const reason = view === null ? 'no readable hp' : bandSkipReason(view);
+    if (subject === null && reason !== null) {
+      skips.push({
+        tokenUuid: view?.tokenUuid ?? token.uuid ?? '',
+        name: view?.name ?? token.name ?? '',
+        reason,
+      });
+    }
+  }
+  return { subjects, skips };
 }
 
 /** Every token in every encounter, read as it is: the player-hit reporter's starting point. */

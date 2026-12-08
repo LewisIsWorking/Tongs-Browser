@@ -1,3 +1,4 @@
 {
-  "scripts/drag/DragToken.ts": 284
+  "scripts/drag/DragToken.ts": 284,
+  "tests/unit/bandReporter.test.ts": 244
 }

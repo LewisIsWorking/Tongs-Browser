@@ -3,13 +3,17 @@
 Phase 2 step 3: enemies' health told to the table. The band goes to the Path Wars campaign's combat
 topic when it changes, and the exact HP goes to the GM by DM on every change, both through the
 ComeOnOverUno server. Off until a party has a campaign. Since 2026-09-28 the same topic also hears when a
-player character is hurt: the damage, from what, and the HP left, with the character's picture.
+player character is hurt: the damage, from what, and the HP left, with the character's picture. Since
+2026-12-07 a hit that leaves the band where it was still speaks, in a text-only line, when the table can
+see what did it.
 
 | File                    | What it is                                                                    |
 | ----------------------- | ----------------------------------------------------------------------------- |
 | `healthBands.ts`        | Segments from HP, the creature type from traits, and the approved band words  |
 | `bandSubject.ts`        | Whether players may hear about a token, and under what name                   |
 | `bandTokens.ts`         | Foundry's tokens and actors read into bands, as measured                      |
+| `bandTokenTypes.ts`     | Foundry's token, actor and combat shapes the band code reads                  |
+| `bandSkips.ts`          | Why a creature produced no band, said once per creature and reason            |
 | `attackerView.ts`       | Whether players may be told who dealt a hit, and with which picture           |
 | `partyCampaign.ts`      | Which campaign a combat belongs to, from its player characters' parties       |
 | `combatCampaign.ts`     | Reading those parties' campaign flags from the encounter a creature is in     |
@@ -17,7 +21,7 @@ player character is hurt: the damage, from what, and the HP left, with the chara
 | `settingsMenu.ts`       | A GM-only settings button that opens something, as an ApplicationV2           |
 | `bandCause.ts`          | What changed an enemy's HP, in words for the GM's DM, or "manual change"      |
 | `causeWatch.ts`         | Waiting for PF2e's damage-taken card after a change, and reading it           |
-| `BandReporter.ts`       | Deciding what to post and when: public only on a band change, one at a time   |
+| `BandReporter.ts`       | Deciding what to post: a band change, a small line, or the GM alone           |
 | `bandPorts.ts`          | What both reporters share: who acts, the campaign, the cause, warning the GM  |
 | `playerHit.ts`          | Whether an HP change is a hit on a player character, and its post             |
 | `PlayerHitReporter.ts`  | Posting those hits, in order, against the HP remembered before each           |
@@ -82,6 +86,17 @@ player character is hurt: the damage, from what, and the HP left, with the chara
 - **A player's** is a `type: "character"` actor, owned or not, or anything a player owns. NPCs and hazards are not.
 - A condition on the actor itself (persistent damage) is nobody's attack and keeps its name. The GM's DM keeps
   the full cause.
+
+## Decided with Lewis, 2026-12-07: small damage and heal lines
+
+- **A hit that leaves the band where it was still tells the topic something happened**, in words only:
+  the creature's name, then what did it. No bar, no band word, no HP. Lewis: the small damage and heal
+  lines are **text-only, no numbers, and posted only when there is a visible public cause**.
+- **No new fact travels.** The post already carries the cause whenever players may know it
+  (`publicCause`, from `attackerView.ts`) and says with `announce` whether the band moved. COO renders
+  the small line from that pair, so Tongs still sends only facts. ⛔ Without a public cause nothing public
+  is posted: the GM's DM still goes out on every change, as it always did.
+- **A band change wins.** `announce: true` posts the band card, cause and all, never the small line.
 
 ## Measured, not assumed
 
