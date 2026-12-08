@@ -1,5 +1,11 @@
 # tongs-browser
 
+## 0.72.0
+
+### Minor Changes
+
+- [#521](https://github.com/LewisIsWorking/Tongs-Browser/pull/521) [`e47f4ea`](https://github.com/LewisIsWorking/Tongs-Browser/commit/e47f4eaf828a1ec78915b423758669bb355952f2) Thanks [@LewisIsWorking](https://github.com/LewisIsWorking)! - Hits that COO's helper GM applies with no GM online now post their health bands, hit lines and HP changes to Telegram. COO gives each helper visit a short-lived key, and the visit lasts until those posts have gone out. Needs the matching ComeOnOverUno update.
+
 ## 0.71.0
 
 ### Minor Changes
