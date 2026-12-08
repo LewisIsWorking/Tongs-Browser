@@ -26,7 +26,7 @@ interface ActorRef {
 }
 
 /** The world actor a party would list: an unlinked token's synthetic actor stands for its base actor. */
-function worldUuid(actor: unknown): string | null {
+export function worldUuid(actor: unknown): string | null {
   const ref = actor as ActorRef | null;
   const uuid = ref?.isToken === true ? ref.token?.baseActor?.uuid : ref?.uuid;
   return typeof uuid === 'string' ? uuid : null;

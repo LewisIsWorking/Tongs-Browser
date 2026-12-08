@@ -1,11 +1,12 @@
 import { logger } from '../core/Logger.js';
+import type { PartyCampaignGlobals } from '../bands/partyCampaignsMenu.js';
 import type { FoundryGame } from '../foundry/PartyAccess.js';
 import { dualClassOf } from '../dualclass/landDualClass.js';
 import type { ClassLike } from '../dualclass/landDualClass.js';
 import { DUAL_CLASS_EVENT } from '../dualclass/startDualClassPlayer.js';
 import { COO_TAB, injectCooTab } from './cooTab.js';
 import type { CooTabAction } from './cooTab.js';
-import { campaignNote } from './cooTabCampaign.js';
+import { campaignAction, campaignNote } from './cooTabCampaign.js';
 
 /**
  * The "Coo" tab on every PF2e and SF2e character sheet a user may change. Added 2026-12-08.
@@ -98,6 +99,9 @@ function cooTabActions(app: SheetApp, globals: CooTabGlobals, doc: Document): Co
   return actions;
 }
 
+const withAction = (action: CooTabAction | null): CooTabAction[] =>
+  action === null ? [] : [action];
+
 /** Adds the tab to one rendered sheet; false when this sheet gets none. */
 export function addCooTab(
   app: SheetApp,
@@ -117,14 +121,18 @@ export function addCooTab(
     return false;
   }
   const dual = dualClassOf(actor.items?.contents);
-  const campaign = campaignNote(actor, globals.game as FoundryGame | undefined);
+  const game = globals.game as FoundryGame | undefined;
+  const campaign = campaignNote(actor, game);
   const notes = [
     ...(campaign === null ? [] : [campaign]),
     ...(dual === undefined ? [] : [`Dual class: ${dual.name ?? 'yes'}.`]),
   ];
   const added = injectCooTab(root, doc, {
     notes,
-    actions: cooTabActions(app, globals, doc),
+    actions: [
+      ...cooTabActions(app, globals, doc),
+      ...withAction(campaignAction(actor, game, globals as PartyCampaignGlobals)),
+    ],
   });
   const tabs = app._tabs?.[0];
   if (added && tabs?.active === COO_TAB) {
