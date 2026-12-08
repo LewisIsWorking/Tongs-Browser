@@ -1,5 +1,11 @@
 # tongs-browser
 
+## 0.71.0
+
+### Minor Changes
+
+- [#518](https://github.com/LewisIsWorking/Tongs-Browser/pull/518) [`c1d8bc9`](https://github.com/LewisIsWorking/Tongs-Browser/commit/c1d8bc97bf9c7f919426e5095f045f1ed113d2f5) Thanks [@LewisIsWorking](https://github.com/LewisIsWorking)! - The Coo tab on a character sheet now says which Path Wars campaign the character's hits and HP changes post to. A GM is warned there when the character has no campaign, or two, so a fight is not left unposted.
+
 ## 0.70.0
 
 ### Minor Changes
