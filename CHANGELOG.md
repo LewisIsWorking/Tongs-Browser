@@ -1,5 +1,11 @@
 # tongs-browser
 
+## 0.70.0
+
+### Minor Changes
+
+- [#516](https://github.com/LewisIsWorking/Tongs-Browser/pull/516) [`bb0bb99`](https://github.com/LewisIsWorking/Tongs-Browser/commit/bb0bb995d97a239b376f1d53bea5b8f4bec9f704) Thanks [@LewisIsWorking](https://github.com/LewisIsWorking)! - A "Coo" tab on PF2e and SF2e character sheets: Dual class for this sheet, and Import from ComeOnOver when the coo-character-import module is on.
+
 ## 0.69.0
 
 ### Minor Changes
