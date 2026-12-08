@@ -4,15 +4,20 @@ A "Coo" tab on every PF2e and SF2e character sheet its user owns: ComeOnOver's o
 Lewis, 2026-12-08: "It would be great to add the dual class button or something like that, to the character
 sheets, maybe a Coo tab on the character sheets would be good?"
 
-| File             | What it is                                                                              |
-| ---------------- | --------------------------------------------------------------------------------------- |
-| `cooTab.ts`      | The tab itself, pure DOM: a nav icon before PF2e's "manage tabs" and a panel of buttons |
-| `startCooTab.ts` | What the tab holds for this sheet and user, and the `renderActorSheet` hook             |
+| File                | What it is                                                                              |
+| ------------------- | --------------------------------------------------------------------------------------- |
+| `cooTab.ts`         | The tab itself, pure DOM: a nav icon before PF2e's "manage tabs" and a panel of buttons |
+| `startCooTab.ts`    | What the tab holds for this sheet and user, and the `renderActorSheet` hook             |
+| `cooTabCampaign.ts` | Which Path Wars campaign the character's hits post to, and the GM's warning when none   |
 
 ## Decided 2026-12-08
 
 - **One COO place on the sheet.** It holds "Dual class…" (the tray's window, starting on this sheet) and, when the
   separate `coo-character-import` module is on and offers `api.importInto(actor)`, "Import from ComeOnOver".
+- **Where hits post.** The tab names the character's Path Wars campaign (parties first, then a world named for
+  one), as the HP log reads it. With none, or two, only the GM is told: they can fix it, and a player in a
+  world without Path Wars would read it as an error. A player in a shared world sees no line, since party
+  campaigns are read for the GM only.
 - **Owners only.** A GM sees it on every character sheet; a player only on their own.
 
 ## Learnings
