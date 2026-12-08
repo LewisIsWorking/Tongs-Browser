@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { CooClient } from '../../src/bands/CooClient.js';
-import type { CooPorts } from '../../src/bands/CooClient.js';
+import type { CooPorts } from '../../src/bands/cooTypes.js';
 import { buildCooClient } from '../../src/bands/startBands.js';
 
 /**

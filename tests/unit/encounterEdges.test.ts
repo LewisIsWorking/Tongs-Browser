@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { CooClient } from '../../src/bands/CooClient.js';
-import type { CooClient as CooClientType, CooResponse } from '../../src/bands/CooClient.js';
+import type { CooClient as CooClientType } from '../../src/bands/CooClient.js';
+import type { CooResponse } from '../../src/bands/cooTypes.js';
 import { logger } from '../../src/core/Logger.js';
 import { readEncounter } from '../../src/encounter/encounterSnapshot.js';
 import {

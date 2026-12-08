@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { CooClient, PAIRED_DEVICE_NAME } from '../../src/bands/CooClient.js';
-import type { BandPost, CooPorts } from '../../src/bands/CooClient.js';
+import type { BandPost, CooPorts } from '../../src/bands/cooTypes.js';
 
 /**
  * Signing in to ComeOnOverUno and posting bands, against a fake server. Written 2026-09-14.

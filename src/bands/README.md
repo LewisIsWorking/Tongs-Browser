@@ -26,6 +26,7 @@ player character is hurt: the damage, from what, and the HP left, with the chara
 | `HpLogReporter.ts`      | Recording every such change in COO, in order, against the pools remembered    |
 | `startHpLog.ts`         | A character's campaign from its parties, and posting to `hp-change`           |
 | `CooClient.ts`          | Pairing with ComeOnOverUno and posting, keeping only a refresh token          |
+| `cooTypes.ts`           | CooClient's ports, COO's answer and one health band, as types                 |
 | `cooSignIn.ts`          | The GM-only sign-in menu in the module settings                               |
 | `telegramSignIn.ts`     | The GM-only Sign in with Telegram menu: COO's bot DMs the pairing code        |
 | `signInLabel.ts`        | The sign-in buttons say "Signed in" once this browser is                      |

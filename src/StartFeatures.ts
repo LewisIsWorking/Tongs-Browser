@@ -25,6 +25,7 @@ import type { ImportGlobals } from './welcome/startImport.js';
 import type { SizeGlobals } from './world/startWorldSize.js';
 import { MODULE_ID } from './constants.js';
 import { startHelperCall } from './helper/startHelperCall.js';
+import { POSTS_WORK } from './helper/waitingWork.js';
 import { storePlayerCampaigns } from './welcome/playerCampaigns.js';
 import { storeExtraSheets } from './welcome/extraSheets.js';
 import { startCompanions } from './welcome/startCompanions.js';
@@ -143,10 +144,17 @@ export function startFeatures(parts: FeatureParts): void {
       globals as { game?: { modules?: { get(id: string): object | undefined } } }
     ).game?.modules?.get(MODULE_ID),
     storeCampaigns,
-    () =>
-      partyListBehind(settings, (globals as { game?: FoundryGame }).game) ? [PARTY_LIST_WORK] : [],
+    () => [
+      ...(partyListBehind(settings, (globals as { game?: FoundryGame }).game)
+        ? [PARTY_LIST_WORK]
+        : []),
+      ...(client.pending > 0 ? [POSTS_WORK] : []),
+    ],
     storeExtra,
-    storeOwners
+    storeOwners,
+    (key) => {
+      client.useVisitKey(key);
+    }
   );
   /* 🫁 Each No-Limit Stamina breather, told to the character's campaign's combat topic (2026-11-02). */
   startBreatherPosts(hooks, globals, client);

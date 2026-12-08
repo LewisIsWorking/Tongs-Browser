@@ -17,7 +17,7 @@ import type { PartyCampaignGlobals } from './partyCampaignsMenu.js';
 import type { MenuSettings } from './settingsMenu.js';
 import type { BandGlobals } from './bandTokens.js';
 import { CooClient } from './CooClient.js';
-import type { CooPorts } from './CooClient.js';
+import type { CooPorts } from './cooTypes.js';
 import { activity, requestText } from './activityLog.js';
 import { registerActivityMenu, startStatusHeartbeat, STATUS_PATH } from './tongsStatus.js';
 

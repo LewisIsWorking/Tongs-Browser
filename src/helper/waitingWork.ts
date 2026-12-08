@@ -26,6 +26,12 @@ export interface WaitingMessage extends VisibleMessage {
 
 export type WaitingGame = WelcomeGame & NonNullable<RecentGlobals['game']>;
 
+/**
+ * Posts to ComeOnOverUno still in flight (2026-12-08): the helper GM stays until the bands, hits and HP lines of the
+ * damage it applied have gone out, instead of leaving the moment the damage card is done.
+ */
+export const POSTS_WORK = 'health bands and hits still posting to ComeOnOver';
+
 /** ⚠️ Dual class requests (2026-10-20): the welcome asks for one with its new sheet, often with no GM here. */
 const dualClasses = (game: WaitingGame | undefined): string[] =>
   pendingDualClasses(game).map((user) => `${user.userName}'s dual class`);

@@ -1,4 +1,4 @@
-import type { CooResponse } from '../bands/CooClient.js';
+import type { CooResponse } from '../bands/cooTypes.js';
 
 /**
  * Adding a player to THIS running world without a restart. Added 2026-09-26.

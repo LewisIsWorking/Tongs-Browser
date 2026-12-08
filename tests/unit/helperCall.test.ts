@@ -105,6 +105,9 @@ describe('the Foundry wiring', () => {
     await expect(
       (entry.helper as unknown as { campaigns(map: object): Promise<void> }).campaigns({})
     ).resolves.toBeUndefined();
+    /* 2026-12-08: and its visit's key, for posting the bands of what it applies; with none wired, a no-op. */
+    const visit = (entry.helper as unknown as { cooVisit(key: string): unknown }).cooVisit;
+    expect(visit('k')).toBeUndefined();
     expect([...handlers.keys()].sort()).toEqual([
       'createChatMessage',
       'updateChatMessage',

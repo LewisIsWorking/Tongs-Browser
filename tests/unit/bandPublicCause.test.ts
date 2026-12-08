@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { BandReporter } from '../../src/bands/BandReporter.js';
-import type { BandPost } from '../../src/bands/CooClient.js';
+import type { BandPost } from '../../src/bands/cooTypes.js';
 import { describePublicCause } from '../../src/bands/bandCause.js';
 import { watchCause } from '../../src/bands/causeWatch.js';
 import type { DamageTakenMessage } from '../../src/bands/causeWatch.js';

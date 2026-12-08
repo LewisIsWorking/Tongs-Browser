@@ -36,3 +36,9 @@ any GM's would, and COO posts what was done in the Foundry topic.
   keeps the message in its own user flag; the write calls the helper, and the designated GM's browser hands
   it to the module's listener (`game.socket.listeners(channel)`) as if it had arrived live. Six hours old is
   dropped: a "clumsy until your next turn" applied that late is wrong.
+- 📣 **The helper's hits post their bands too** (2026-12-08). C05: the helper applied MrNegetZ's 12 damage on
+  the Mystery Bird with no GM on, and no band reached Telegram, because this hidden browser was never signed in
+  to ComeOnOverUno. COO now hands each visit a short-lived key (`helper.cooVisit(key)`); with no sign-in of its
+  own, `CooClient` posts bands, hits, HP and breathers with it in the `X-Tongs-Visit` header, and nothing else.
+  `helper.waiting()` lists "health bands and hits still posting" while a call is in flight, so the visit lasts
+  until they are out.
