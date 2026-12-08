@@ -5,11 +5,14 @@ on:
     branches: [main]
   # Manual path, for attaching module.zip to a tag that already exists. Needed because a release
   # can be created without its asset if the packaging step is skipped or fails.
+  # With NO tag, a dispatch runs the versioning job instead, as a push would: auto-merge.yml
+  # dispatches it after merging with the bot token, whose merges fire no push workflows.
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Existing tag to build and attach module.zip to, for example v0.2.0'
-        required: true
+        description: 'Existing tag to build and attach module.zip to, for example v0.2.0 (empty = version or release, as after a push)'
+        required: false
+        default: ''
         type: string
 
 # Only one versioning run at a time, so two quick merges cannot race and produce a mangled
@@ -24,7 +27,7 @@ permissions:
 jobs:
   version:
     name: Version or release
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.tag == '')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -99,7 +102,7 @@ jobs:
 
   attach:
     name: Attach module.zip to an existing tag
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' && inputs.tag != ''
     runs-on: ubuntu-latest
     permissions:
       contents: write
