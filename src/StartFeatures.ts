@@ -33,6 +33,7 @@ import { startPartyOwners } from './owners/startPartyOwners.js';
 import type { HelperCall, HelperGlobals } from './helper/startHelperCall.js';
 import { PARTY_LIST_WORK, partyListBehind } from './welcome/partyListWork.js';
 import type { FoundryGame } from './foundry/PartyAccess.js';
+import { dualClassApi } from './dualclass/dualClassMacro.js';
 import { startDualClass } from './dualclass/startDualClass.js';
 import { breatherApi, startBreatherMacro } from './breather/breatherMacro.js';
 import type { MacroGlobals } from './breather/breatherMacro.js';
@@ -67,7 +68,12 @@ export interface FeatureParts {
 
 /** What the module's `api` gains beyond the instance: each feature's call for a GM's macro. */
 export function featureApi(globals: object): object {
-  return { ...breatherApi(globals), ...facingApi(globals), ...pendingLevelApi(globals) };
+  return {
+    ...breatherApi(globals),
+    ...facingApi(globals),
+    ...pendingLevelApi(globals),
+    ...dualClassApi(globals),
+  };
 }
 
 export function startFeatures(parts: FeatureParts): void {

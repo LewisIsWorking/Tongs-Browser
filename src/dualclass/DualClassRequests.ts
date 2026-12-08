@@ -79,29 +79,35 @@ export class DualClassRequests {
   }
 
   private async serveOne(user: PendingDualClass): Promise<void> {
+    const { result, sheet } = await this.resultFor(user);
+    await this.ports.answer(user.userId, result);
+    if (result.kind === 'built') {
+      this.ports.tellGm(
+        `Tongs gave ${user.userName}'s ${sheet} the ${result.item.name} dual class.`
+      );
+    }
+  }
+
+  /**
+   * One request's answer, built or refused, with every check above, written nowhere. The GM's own window
+   * (2026-12-08, `startDualClassGm.ts`) lands it straight away instead of answering a user.
+   */
+  public async resultFor(
+    user: PendingDualClass
+  ): Promise<{ result: DualClassResult; sheet: string }> {
     const { request } = user;
     const outcome = await this.build(user);
     if (typeof outcome === 'string') {
-      await this.ports.answer(user.userId, {
-        kind: 'refused',
-        requestId: request.id,
-        reason: outcome,
-      });
-      return;
+      return { result: { kind: 'refused', requestId: request.id, reason: outcome }, sheet: '' };
     }
     const item = {
       ...buildDualClass(outcome.first, outcome.second, this.ports.img()),
       flags: { [MODULE_ID]: { [DUAL_FOR_FLAG]: request.id } },
     };
-    await this.ports.answer(user.userId, {
-      kind: 'built',
-      requestId: request.id,
-      actorId: request.actorId,
-      item,
-    });
-    this.ports.tellGm(
-      `Tongs gave ${user.userName}'s ${outcome.sheet} the ${item.name} dual class.`
-    );
+    return {
+      result: { kind: 'built', requestId: request.id, actorId: request.actorId, item },
+      sheet: outcome.sheet,
+    };
   }
 
   /** Both classes and the sheet's name, or why not, in words the player is shown. */

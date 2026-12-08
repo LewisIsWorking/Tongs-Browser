@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DUAL_CLASS_EVENT } from '../../src/dualclass/startDualClassPlayer.js';
 import { clearWorld, findTrayAction, globals } from './support/trayWiringWorld.js';
 
-/** The tray's "Dual class…" button, wired: players only, and it asks the player side to open. 2026-10-12. */
+/** The tray's "Dual class…" button, wired: it asks the window to open. 2026-10-12; the GM too since 2026-12-08. */
 afterEach(() => {
   clearWorld();
 });
@@ -18,8 +18,8 @@ describe('the dual class button', () => {
     expect(heard).toHaveBeenCalledOnce();
   });
 
-  it('is not on a GM’s tray', () => {
+  it('is on a GM’s tray too, since 2026-12-08, for any sheet (startDualClassGm.ts)', () => {
     globals['game'] = { user: { id: 'gm1', isGM: true }, actors: [], users: [] };
-    expect(findTrayAction('dual-class')).toBeUndefined();
+    expect(findTrayAction('dual-class')).toBeDefined();
   });
 });

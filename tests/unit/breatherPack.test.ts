@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import { BREATHER_COMMAND } from '../../src/breather/breatherMacro.js';
 import { BREATHER_TITLE } from '../../src/breather/takeABreather.js';
+import { DUAL_CLASS_COMMAND, DUAL_CLASS_TITLE } from '../../src/dualclass/dualClassMacro.js';
 
 /**
  * The "Tongs Macros" compendium, 2026-11-03: Lewis looked for the breather macro in the Compendium tab
@@ -46,6 +47,20 @@ describe('the Tongs Macros compendium', () => {
     });
     expect(macro['command']).toContain("game.modules.get('tongs-browser')");
     expect(macro['command']).toContain('takeABreatherNoLimit()');
+    expect(macro['_key']).toBe(`!macros!${String(macro['_id'])}`);
+    expect(String(macro['_id'])).toMatch(/^[A-Za-z0-9]{16}$/);
+  });
+
+  it('ships Dual class (Tongs), running the world macro command (2026-12-08)', () => {
+    const macro = JSON.parse(
+      readFileSync('packs-src/tongs-macros/dual-class.json', 'utf8')
+    ) as Record<string, unknown>;
+    expect(macro).toMatchObject({
+      name: DUAL_CLASS_TITLE,
+      type: 'script',
+      command: DUAL_CLASS_COMMAND,
+      ownership: { default: 1 },
+    });
     expect(macro['_key']).toBe(`!macros!${String(macro['_id'])}`);
     expect(String(macro['_id'])).toMatch(/^[A-Za-z0-9]{16}$/);
   });

@@ -145,7 +145,8 @@ export function wireTrayActions(
     canUseRollPad: () => !readViewer(GAME_ACCESS).isGm,
     /* An event, because the window is the player side started at `ready`, long after the tray. */
     openDualClass: () => parts.document.dispatchEvent(new Event(DUAL_CLASS_EVENT)),
-    canDualClass: () => !readViewer(GAME_ACCESS).isGm,
+    /* 2026-12-08: a GM too, for any sheet (dualclass/startDualClassGm.ts). */
+    canDualClass: () => true,
   });
 }
 

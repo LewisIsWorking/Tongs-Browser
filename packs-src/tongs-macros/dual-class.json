@@ -1,0 +1,19 @@
+{
+  "_id": "TongsDualClass01",
+  "_key": "!macros!TongsDualClass01",
+  "name": "Dual class (Tongs)",
+  "type": "script",
+  "scope": "global",
+  "img": "icons/svg/upgrade.svg",
+  "command": "const tongs = game.modules.get('tongs-browser');\nif (tongs?.active && tongs.api?.openDualClass) tongs.api.openDualClass();\nelse ui.notifications.warn('Dual class needs the Tongs Browser module switched on.');",
+  "folder": null,
+  "sort": 0,
+  "ownership": {
+    "default": 1
+  },
+  "flags": {
+    "tongs-browser": {
+      "dualClassMacro": true
+    }
+  }
+}
