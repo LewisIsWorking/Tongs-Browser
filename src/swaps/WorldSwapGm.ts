@@ -1,4 +1,4 @@
-import type { CooResponse } from '../bands/CooClient.js';
+import type { CooResponse } from '../bands/cooTypes.js';
 import { addLiveUsers, liveUsersOf } from './LiveUsers.js';
 import type { LiveUser } from './LiveUsers.js';
 

@@ -99,7 +99,8 @@ export function startHelperCall(
   campaigns: (value: unknown) => Promise<void> = async () => Promise.resolve(),
   moreWork: () => string[] = () => [],
   extraSheets: (value: unknown) => Promise<void> = async () => Promise.resolve(),
-  partyOwners: (value: unknown) => Promise<void> = async () => Promise.resolve()
+  partyOwners: (value: unknown) => Promise<void> = async () => Promise.resolve(),
+  cooVisit: (key: unknown) => void = () => undefined
 ): HelperCall {
   const call = new HelperCall({
     myId: () => globals.game?.user?.id,
@@ -122,10 +123,11 @@ export function startHelperCall(
     write(message, userId);
   });
   /* What COO's helper uses: `helper.waiting()`, and, since it is not signed in to COO, `helper.campaigns(map)`
-     `helper.extraSheets(map)` and `helper.partyOwners(ids)` (2026-10-12), stored like the heartbeat's. */
+     `helper.extraSheets(map)` and `helper.partyOwners(ids)` (2026-10-12), stored like the heartbeat's.
+     `helper.cooVisit(key)` (2026-12-08): the visit's key, so the bands of the hits it applies reach Telegram. */
   if (entry !== undefined) {
     const waiting = () => [...moreWork(), ...waitingWork(globals.game)];
-    entry.helper = { waiting, campaigns, extraSheets, partyOwners };
+    entry.helper = { waiting, campaigns, extraSheets, partyOwners, cooVisit };
   }
   return call;
 }

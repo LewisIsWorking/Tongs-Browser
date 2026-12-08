@@ -1,6 +1,7 @@
 import { expect, vi } from 'vitest';
 
-import type { CooClient, CooResponse } from '../../../src/bands/CooClient.js';
+import type { CooClient } from '../../../src/bands/CooClient.js';
+import type { CooResponse } from '../../../src/bands/cooTypes.js';
 import { startWorldSwaps } from '../../../src/swaps/startWorldSwaps.js';
 import type { SwapGlobals, SwapTimers } from '../../../src/swaps/startWorldSwaps.js';
 

@@ -12,6 +12,7 @@ import { startEncounterSync } from '../../src/encounter/startEncounterSync.js';
 import { startWorldSwaps } from '../../src/swaps/startWorldSwaps.js';
 import { startWelcome } from '../../src/welcome/startWelcome.js';
 import { startHelperCall } from '../../src/helper/startHelperCall.js';
+import { POSTS_WORK } from '../../src/helper/waitingWork.js';
 import { startDualClass } from '../../src/dualclass/startDualClass.js';
 
 /**
@@ -37,7 +38,7 @@ vi.mock('../../src/helper/startHelperCall.js', () => ({
   startHelperCall: vi.fn(() => ({ summon })),
 }));
 
-const client = { call: vi.fn() } as unknown as CooClient;
+const client = { call: vi.fn(), pending: 0, useVisitKey: vi.fn() } as unknown as CooClient;
 
 const parts = (over: Partial<FeatureParts> = {}): FeatureParts =>
   ({
@@ -101,6 +102,16 @@ describe('the welcome and the helper GM', () => {
     expect(summon).toHaveBeenCalledTimes(2);
     const moreWork = vi.mocked(startHelperCall).mock.calls[0]?.[5];
     expect(moreWork?.()).toEqual([]);
+  });
+
+  /* C05, 2026-12-08: the helper applied a hit with no GM on and its band never posted. */
+  it("hands the helper its visit's key, and keeps it while posts are still going out", () => {
+    const sending = { call: vi.fn(), pending: 1, useVisitKey: vi.fn() } as unknown as CooClient;
+    startFeatures(parts({ client: sending }));
+    const args = vi.mocked(startHelperCall).mock.calls[0];
+    expect(args?.[5]?.()).toEqual([POSTS_WORK]);
+    args?.[8]?.('k3y');
+    expect(vi.mocked(sending.useVisitKey)).toHaveBeenCalledWith('k3y');
   });
 });
 

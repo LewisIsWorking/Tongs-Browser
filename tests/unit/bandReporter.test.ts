@@ -4,7 +4,7 @@ import { BandReporter } from '../../src/bands/BandReporter.js';
 import type { BandPorts } from '../../src/bands/BandReporter.js';
 import type { BandCause } from '../../src/bands/bandCause.js';
 import type { BandSubject } from '../../src/bands/bandSubject.js';
-import type { BandPost } from '../../src/bands/CooClient.js';
+import type { BandPost } from '../../src/bands/cooTypes.js';
 
 /**
  * When a band is told publicly, when only the GM hears, and in what order. Written 2026-09-14.

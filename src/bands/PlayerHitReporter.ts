@@ -1,7 +1,7 @@
 import type { AutomationRole } from '../automation/automationRole.js';
 import type { BandCause } from './bandCause.js';
 import type { TokenView } from './bandSubject.js';
-import type { PostOutcome } from './CooClient.js';
+import type { PostOutcome } from './cooTypes.js';
 import { campaignProblem } from './partyCampaign.js';
 import type { CampaignChoice } from './partyCampaign.js';
 import { healthOf, readPlayerHit, withCause } from './playerHit.js';

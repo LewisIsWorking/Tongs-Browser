@@ -1,65 +1,4 @@
-/**
- * Talking to the ComeOnOverUno server from the GM's browser. Added 2026-09-14.
- *
- * ⛔ NO SECRET LIVES IN THIS FILE. Foundry sends a module's code to every player. Decided with Lewis: the
- * GM signs in to COO once, and only the REFRESH token is kept, in a client setting that exists in that
- * one browser. Since 2026-10-14 the sign-in is a one-time PAIRING CODE from the COO app (Settings, Pair a
- * device), because COO accounts no longer have passwords. The COO endpoint requires the Admin role.
- *
- * ⚠️ COO ROTATES REFRESH TOKENS, so two refreshes at once would spend the same token twice and the second
- * would sign the GM out. Every refresh goes through one shared in-flight promise.
- */
-export interface CooPorts {
-  readonly fetch: (
-    url: string,
-    init: { method: string; headers: Record<string, string>; body?: string }
-  ) => Promise<{ status: number; json: () => Promise<unknown> }>;
-  readonly serverUrl: () => string;
-  readonly refreshToken: () => string;
-  readonly saveRefreshToken: (token: string) => Promise<void>;
-  readonly now: () => number;
-  /** The installed Tongs version, stamped on every signed-in post so a message shows what sent it. */
-  readonly version?: () => string;
-  /**
-   * COO refused the kept sign-in, so nothing posts until the GM signs in again. Called once per loss.
-   * ⚠️ Added 2026-10-13: on C06 a COO web logout ended this session and the wipe below was silent, so a
-   * whole fight's hits never reached Telegram and nobody knew.
-   */
-  readonly lostSession?: () => void;
-  /**
-   * Something tried to post with no kept sign-in at all. Called once until a sign-in works.
-   * ⚠️ Added 2026-10-17: after a page reload a lost sign-in left nothing to refuse, so hits went unheard.
-   */
-  readonly noSession?: () => void;
-}
-
-export interface BandPost {
-  readonly name: string;
-  readonly segments: number;
-  readonly word: string;
-  readonly hp: number;
-  readonly maxHp: number;
-  readonly announce: boolean;
-  /**
-   * The HP last told for this token, for the GM's DM only ("3 → 2/16 HP"). Absent for a token never seen
-   * before. Added 2026-10-07: whether Kreski's 2/16 should have reached the topic hung on this number.
-   */
-  readonly previousHp?: number;
-  /** For the GM's DM only; COO never puts it on the public line. */
-  readonly cause: string;
-  /** What hit it, for the topic; present only when players can see the attacker (`attackerView.ts`). */
-  readonly publicCause?: string;
-  readonly attackerImage?: string;
-  /** Present only when players can see the creature's name (`bandSubject.ts`). */
-  readonly targetImage?: string;
-}
-
-export type PostOutcome = 'sent' | 'signed-out' | 'failed';
-
-export interface CooResponse {
-  readonly status: number;
-  json(): Promise<unknown>;
-}
+import type { BandPost, CooPorts, CooResponse, PostOutcome } from './cooTypes.js';
 
 interface Tokens {
   readonly accessToken?: unknown;
@@ -73,18 +12,52 @@ const EARLY_MS = 60_000;
 /** The refresh answers that mean COO no longer accepts the kept token. */
 const REFUSED = new Set([400, 401, 403]);
 
+/**
+ * The header carrying a helper visit's key (2026-12-08). COO's helper GM is a hidden browser on COO's own server that
+ * no GM ever signed in, so a hit it applied for a player posted no band (C05, Lewis: "I want the health bands to
+ * post!"). COO now hands each visit a key that lets it post bands, hits, HP and breathers for that visit only.
+ */
+export const VISIT_HEADER = 'X-Tongs-Visit';
+
 /** What the COO app's list of signed-in devices calls this session, after "Paired: ". */
 export const PAIRED_DEVICE_NAME = 'Tongs Browser';
 
+/**
+ * Talking to the ComeOnOverUno server from the GM's browser. Added 2026-09-14.
+ *
+ * ⛔ NO SECRET LIVES IN THIS FILE. Foundry sends a module's code to every player. Decided with Lewis: the
+ * GM signs in to COO once, and only the REFRESH token is kept, in a client setting that exists in that
+ * one browser. Since 2026-10-14 the sign-in is a one-time PAIRING CODE from the COO app (Settings, Pair a
+ * device), because COO accounts no longer have passwords. The COO endpoint requires the Admin role.
+ *
+ * ⚠️ COO ROTATES REFRESH TOKENS, so two refreshes at once would spend the same token twice and the second
+ * would sign the GM out. Every refresh goes through one shared in-flight promise.
+ */
 export class CooClient {
   private readonly ports: CooPorts;
   private access: { token: string; expiresAt: number } | null = null;
   private refreshing: Promise<string | null> | null = null;
   /** The GM has been told this sign-in is gone, by `lostSession` or `noSession`; cleared by a sign-in. */
   private told = false;
+  /** COO's helper visit key, used only while this browser keeps no sign-in of its own. */
+  private visitKey: string | null = null;
+  private sending = 0;
 
   public constructor(ports: CooPorts) {
     this.ports = ports;
+  }
+
+  /**
+   * COO's helper GM, for one visit: posts go out with this key instead of a sign-in (see `VISIT_HEADER`). A GM's
+   * own sign-in, when this browser has one, still wins. Kept in memory only, so it ends with the page.
+   */
+  public useVisitKey(key: unknown): void {
+    this.visitKey = typeof key === 'string' && key.trim() !== '' ? key.trim() : null;
+  }
+
+  /** Calls still waiting on COO's answer: the helper GM stays until they are done. */
+  public get pending(): number {
+    return this.sending;
   }
 
   /** True when COO accepted the pairing code and a refresh token was kept. */
@@ -111,17 +84,36 @@ export class CooClient {
     path: string,
     body?: object
   ): Promise<CooResponse | 'signed-out'> {
+    this.sending += 1;
+    try {
+      return await this.callOnce(method, path, body);
+    } finally {
+      this.sending -= 1;
+    }
+  }
+
+  private async callOnce(
+    method: 'GET' | 'POST',
+    path: string,
+    body?: object
+  ): Promise<CooResponse | 'signed-out'> {
+    const stamp = (): object | undefined =>
+      body === undefined
+        ? undefined
+        : { ...body, tongsVersion: this.ports.version?.() ?? 'unknown' };
+    if (this.visitKey !== null && this.ports.refreshToken() === '') {
+      const response = await this.send(path, stamp(), undefined, method, {
+        [VISIT_HEADER]: this.visitKey,
+      });
+      return response.status === 401 ? 'signed-out' : response;
+    }
     for (const attempt of [1, 2]) {
       const token = await this.accessToken(attempt === 2);
       if (token === null) {
         return 'signed-out';
       }
       /* ⚠️ Added 2026-09-16 at Lewis's request: COO shows the version in its messages, for debugging. */
-      const stamped =
-        body === undefined
-          ? undefined
-          : { ...body, tongsVersion: this.ports.version?.() ?? 'unknown' };
-      const response = await this.send(path, stamped, token, method);
+      const response = await this.send(path, stamp(), token, method);
       if (response.status !== 401) {
         return response;
       }
@@ -185,8 +177,14 @@ export class CooClient {
     return accessToken;
   }
 
-  private async send(path: string, body: object | undefined, token?: string, method = 'POST') {
-    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  private async send(
+    path: string,
+    body: object | undefined,
+    token?: string,
+    method = 'POST',
+    extra: Record<string, string> = {}
+  ) {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json', ...extra };
     if (token !== undefined) {
       headers['Authorization'] = `Bearer ${token}`;
     }

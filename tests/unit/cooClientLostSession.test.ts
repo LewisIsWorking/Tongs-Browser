@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { CooClient } from '../../src/bands/CooClient.js';
-import type { BandPost, CooPorts } from '../../src/bands/CooClient.js';
+import type { BandPost } from '../../src/bands/cooTypes.js';
+import type { CooPorts } from '../../src/bands/cooTypes.js';
 import { LOST_SESSION, NO_SESSION } from '../../src/bands/cooSignIn.js';
 import { REFRESH_SETTING, buildCooClient } from '../../src/bands/startBands.js';
 
