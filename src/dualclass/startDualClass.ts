@@ -9,6 +9,9 @@ import { DualClassRequests } from './DualClassRequests.js';
 import type { LoadedClass } from './DualClassRequests.js';
 import { startClassFeatChoices } from './startClassFeatChoices.js';
 import type { ClassFeatChoiceGlobals } from './startClassFeatChoices.js';
+import { ensureDualClassMacro } from './dualClassMacro.js';
+import type { DualClassMacroGlobals } from './dualClassMacro.js';
+import { startDualClassGm } from './startDualClassGm.js';
 import { startDualClassPlayer } from './startDualClassPlayer.js';
 import type { DualClassPlayerGlobals } from './startDualClassPlayer.js';
 
@@ -49,7 +52,11 @@ export function startDualClass(
   const requests = new DualClassRequests({
     isDesignatedGm: () => readGmPresence({ getGame: game }).isMe,
     pending: () => pendingDualClasses(game()),
-    sheet: (actorId, userId) => dualClassSheet(game(), actorId, userId),
+    /* A GM owns every sheet; only the GM's own window (startDualClassGm) asks with a GM's id. */
+    sheet: (actorId, userId) => {
+      const found = dualClassSheet(game(), actorId, userId);
+      return found !== null && userId === game()?.user?.id ? { ...found, owned: true } : found;
+    },
     packPresent: (key) => game()?.packs?.get(key) !== undefined,
     loadClass: async (uuid) => loadClass(globals, uuid),
     img: () => dualClassImage(game()?.system?.id ?? 'pf2e'),
@@ -66,6 +73,13 @@ export function startDualClass(
   hooks.on('updateUser', run);
   hooks.on('userConnected', run);
   run();
+  startDualClassGm(globals, doc, requests);
+  /* 2026-12-08: the Macro Directory entry, made again whenever it is missing. See dualClassMacro.ts. */
+  ensureDualClassMacro(globals as DualClassMacroGlobals).catch((error: unknown) => {
+    logger.warn(
+      `The dual class macro was not made: ${error instanceof Error ? error.message : String(error)}`
+    );
+  });
 }
 
 /** ⚠️ The SOURCE (`toObject`), not the prepared document, so derived values never become the item's. */

@@ -45,7 +45,7 @@ export function everyTrayAction(handlers: TrayActionHandlers): readonly TrayActi
     /**
      * Dual class (2026-10-12), with the other errands about a character sheet. Lewis: "The BASED dual
      * class macro that everyone needs to be able to run across all of the worlds, we should build it
-     * into TONGS". Players only; see `src/dualclass`.
+     * into TONGS". Players and, since 2026-12-08, the GM for any sheet; see `src/dualclass`.
      */
     {
       id: 'dual-class',

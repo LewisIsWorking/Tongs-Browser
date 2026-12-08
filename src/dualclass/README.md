@@ -9,20 +9,22 @@ in the Tongs tray (the `C×2` button), picks one of their own sheets and two cla
 the welcome's sheet request does (`src/welcome`): a flag on the player's own User, answered by the designated
 GM's browser on the same User. The GM is told "Tongs gave Lai's Kibwe the Fighter - Wizard dual class."
 
-| File                       | What it is                                                                     |
-| -------------------------- | ------------------------------------------------------------------------------ |
-| `buildDualClass.ts`        | The macro, ported: two classes in, one dual class item out (pure)              |
-| `classFields.ts`           | Safe reads and merges over a class's `system` for that port                    |
-| `dualClassRequest.ts`      | The request and answer flags, read defensively, and the class compendium list  |
-| `DualClassRequests.ts`     | The GM side: check, build and answer each request, once, one pass at a time    |
-| `dualClassDocuments.ts`    | The GM's user and actor reads (a `check:documents` boundary)                   |
-| `startDualClass.ts`        | Both sides started at `ready`, and the GM side's Foundry wiring                |
-| `startDualClassPlayer.ts`  | The player side: open the window, send the request, land the answer            |
-| `classChoices.ts`          | The classes offered, from this world's class compendiums, and the variant note |
-| `DualClassWindow.ts`       | The window: which sheet, 1st and 2nd class, then on its way, done or why not   |
-| `landDualClass.ts`         | Putting the item on the sheet, in the player's browser, leaving one class      |
-| `classFeatChoices.ts`      | Which classes a dual class counts as, and a ChoiceSet filter widened to them   |
-| `startClassFeatChoices.ts` | PF2e's ChoiceSet query wrapped once, so class feat picks offer both classes    |
+| File                       | What it is                                                                                       |
+| -------------------------- | ------------------------------------------------------------------------------------------------ |
+| `buildDualClass.ts`        | The macro, ported: two classes in, one dual class item out (pure)                                |
+| `classFields.ts`           | Safe reads and merges over a class's `system` for that port                                      |
+| `dualClassRequest.ts`      | The request and answer flags, read defensively, and the class compendium list                    |
+| `DualClassRequests.ts`     | The GM side: check, build and answer each request, once, one pass at a time                      |
+| `dualClassDocuments.ts`    | The GM's user and actor reads (a `check:documents` boundary)                                     |
+| `startDualClass.ts`        | Both sides started at `ready`, and the GM side's Foundry wiring                                  |
+| `startDualClassPlayer.ts`  | The player side: open the window, send the request, land the answer                              |
+| `startDualClassGm.ts`      | The GM's own window: any sheet, built and landed in the GM's browser                             |
+| `dualClassMacro.ts`        | "Coo PF2e/SF2e Dual Class Item Creator" in the Macro Directory, remade when missing, and its API |
+| `classChoices.ts`          | The classes offered, from this world's class compendiums, and the variant note                   |
+| `DualClassWindow.ts`       | The window: which sheet, 1st and 2nd class, then on its way, done or why not                     |
+| `landDualClass.ts`         | Putting the item on the sheet, in the player's browser, leaving one class                        |
+| `classFeatChoices.ts`      | Which classes a dual class counts as, and a ChoiceSet filter widened to them                     |
+| `startClassFeatChoices.ts` | PF2e's ChoiceSet query wrapped once, so class feat picks offer both classes                      |
 
 ## Decided with Lewis, 2026-10-12
 
@@ -30,6 +32,17 @@ GM's browser on the same User. The GM is told "Tongs gave Lai's Kibwe the Fighte
 - **The macro's class compendiums**, in its order, skipping any this world lacks; `sf2e.classes` added so an
   SF2e world has classes to offer at all.
 - **Its hint stays**: Kineticist must be the 1st class, and probably Inventor and Thaumaturge too.
+
+## Decided 2026-12-08: the GM gets it too, and a macro
+
+- **Lewis, as GM mid-fight in C05**: "How do I run the TONGs dual class macro without the modifier bar?" and "There's
+  no macro for Dual class from TONGs only from workbench". The tray button was players only, a GM's request was never
+  served, and COO's nightly job only adds the community macro to CLOSED worlds, so an always-running C05 had none.
+- **The GM's own window** (`startDualClassGm.ts`): every character sheet, the same checks through
+  `DualClassRequests.resultFor`, landed from the GM's browser. The tray button now shows for the GM too.
+- **"Coo PF2e/SF2e Dual Class Item Creator" macro**: in the Macro Directory of every PF2e/SF2e world, made by the active GM's browser
+  WHENEVER it is missing, and in the Tongs Macros compendium. Lewis named it (2026-12-08), the same name as COO's
+  nightly copy, and a world holding COO's copy gets no second one. It calls `game.modules.get('tongs-browser').api.openDualClass()`.
 
 ## Learnings
 

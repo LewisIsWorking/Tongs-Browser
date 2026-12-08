@@ -1,5 +1,7 @@
 import { MODULE_ID } from '../constants.js';
 import { OWNER_LEVEL } from '../foundry/SheetCreationTypes.js';
+import { isCompanionSheet } from '../welcome/companionDocuments.js';
+import type { WelcomeActor } from '../welcome/welcomeDocuments.js';
 import { DUAL_REQUEST_FLAG, DUAL_RESULT_FLAG, readDualClassRequest } from './dualClassRequest.js';
 import type { DualClassResult } from './dualClassRequest.js';
 import type { PendingDualClass } from './DualClassRequests.js';
@@ -92,4 +94,25 @@ export async function answerDualClass(
     [`flags.${MODULE_ID}.-=${DUAL_REQUEST_FLAG}`]: null,
     [`flags.${MODULE_ID}.${DUAL_RESULT_FLAG}`]: result,
   });
+}
+
+/** What `gmSheets` reads: the GM's own user and the world's actors. */
+export interface GmSheetGame {
+  readonly user?: { readonly isGM?: boolean };
+  readonly actors?: { readonly contents?: readonly WelcomeActor[] };
+}
+
+/**
+ * GM only (2026-12-08, `startDualClassGm.ts`): every counted character sheet in the world, for the GM to pick from. A GM sees
+ * every sheet anyway; a player's browser gets nothing.
+ */
+export function gmSheets(game: GmSheetGame | undefined): { id: string; name: string }[] {
+  if (game?.user?.isGM !== true) {
+    return [];
+  }
+  return (game.actors?.contents ?? []).flatMap((actor) =>
+    actor.type === 'character' && actor.id !== null && !isCompanionSheet(actor)
+      ? [{ id: actor.id, name: actor.name ?? 'A character' }]
+      : []
+  );
 }

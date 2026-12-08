@@ -47,7 +47,8 @@ function table(over: { system?: string; fromUuid?: DualClassGlobals['fromUuid'] 
         ? over.fromUuid
         : async (uuid: string) => Promise.resolve(DOCS[uuid] ?? null),
   } as unknown as DualClassGlobals;
-  const start = (doc = {} as Document): void => {
+  /* 2026-12-08: the GM's own window listens on the document too (startDualClassGm.ts). */
+  const start = (doc = { addEventListener: () => undefined } as unknown as Document): void => {
     startDualClass({ on: (name, fn) => (hooks[name] = fn) }, globals, doc);
   };
   return { start, update, info, hooks, globals };
