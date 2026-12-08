@@ -18,6 +18,9 @@ sheets, maybe a Coo tab on the character sheets would be good?"
   one), as the HP log reads it. With none, or two, only the GM is told: they can fix it, and a player in a
   world without Path Wars would read it as an error. A player in a shared world sees no line, since party
   campaigns are read for the GM only.
+- **The GM can fix the campaign from the tab** (wiki "Coo tab on character sheets", Q1): "Party campaigns…" opens
+  the module settings' own dialog, cut down to the parties listing this character, or every party when none does.
+  The campaign stays per party; nothing is stored on the character.
 - **Owners only.** A GM sees it on every character sheet; a player only on their own.
 
 ## Learnings

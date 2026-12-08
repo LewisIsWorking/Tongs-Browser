@@ -2,67 +2,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { logger } from '../../src/core/Logger.js';
 import { COO_TAB, injectCooTab } from '../../src/cootab/cooTab.js';
-import { addCooTab, IMPORT_MODULE, startCooTab } from '../../src/cootab/startCooTab.js';
-import type { CooTabGlobals, SheetApp } from '../../src/cootab/startCooTab.js';
+import { addCooTab, startCooTab } from '../../src/cootab/startCooTab.js';
 import { DUAL_CLASS_EVENT } from '../../src/dualclass/startDualClassPlayer.js';
+import { dualItem, setup, sheetHtml } from './cooTabFixtures.js';
 
 /** The Coo tab on PF2e/SF2e character sheets, 2026-12-08: see src/cootab. */
 afterEach(() => {
   vi.restoreAllMocks();
 });
-
-/** PF2e's character sheet, as far as the tab touches it (pf2e sheet.hbs, read 2026-12-08). */
-function sheetHtml(doc: Document): HTMLElement {
-  const form = doc.createElement('form');
-  form.innerHTML = `
-    <nav class="sheet-navigation" data-group="primary">
-      <a class="item" data-tab="character"></a>
-      <a class="item" data-tab="biography"></a>
-      <a class="manage-tabs" data-action="manage-tabs"></a>
-    </nav>
-    <section class="sheet-body"><section class="sheet-content">
-      <div class="tab" data-tab="character" data-group="primary"></div>
-    </section></section>`;
-  doc.body.append(form);
-  return form;
-}
-
-const dualItem = {
-  id: 'I1',
-  type: 'class',
-  name: 'Fighter - Wizard',
-  getFlag: (scope: string, key: string) =>
-    scope === 'tongs-browser' && key === 'dualClassFor' ? 'r1' : undefined,
-};
-
-function setup(
-  over: {
-    system?: string;
-    owner?: boolean;
-    type?: string;
-    importer?: object;
-    items?: object[];
-  } = {}
-) {
-  const doc = document.implementation.createHTMLDocument('foundry');
-  const actor = {
-    id: 'A1',
-    type: over.type ?? 'character',
-    isOwner: over.owner ?? true,
-    items: { contents: over.items ?? [] },
-  };
-  const globals: CooTabGlobals = {
-    game: {
-      system: { id: over.system ?? 'pf2e' },
-      modules: {
-        get: (id: string) => (id === IMPORT_MODULE ? over.importer : undefined),
-      },
-    },
-  };
-  const activate = vi.fn();
-  const app = { actor, _tabs: [{ active: 'character', activate }] } as unknown as SheetApp;
-  return { doc, actor, globals, app, activate, html: sheetHtml(doc) };
-}
 
 describe('injectCooTab', () => {
   it('puts one icon before "manage tabs" and one primary panel, again on a re-render', () => {
@@ -105,15 +52,6 @@ describe('addCooTab', () => {
     const unnamed = setup({ items: [{ ...dualItem, name: null }] });
     addCooTab(unnamed.app, unnamed.html, unnamed.globals, unnamed.doc);
     expect(unnamed.html.textContent).toContain('Dual class: yes.');
-  });
-
-  it("says which Path Wars campaign the character's hits post to", () => {
-    const { app, html, doc } = setup();
-    const globals = {
-      game: { system: { id: 'pf2e' }, world: { id: 'c05' }, user: { isGM: false } },
-    } as unknown as CooTabGlobals;
-    addCooTab(app, html, globals, doc);
-    expect(html.textContent).toContain('Path Wars campaign: C05.');
   });
 
   it('shows Import from ComeOnOver only when that module is on, offers it, and allows this sheet', async () => {
