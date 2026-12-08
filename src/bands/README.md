@@ -83,6 +83,14 @@ player character is hurt: the damage, from what, and the HP left, with the chara
 - A condition on the actor itself (persistent damage) is nobody's attack and keeps its name. The GM's DM keeps
   the full cause.
 
+## Decided 2026-12-08: a world named for one campaign is that campaign's
+
+- **C05 lost a whole fight's hits** because no party in its world had a campaign set, and the only sign was a
+  Foundry notice the GM missed mid-fight. A combat (or an HP change) that no party places now takes the
+  campaign the world is named for: `c05` is C05 (`withWorldCampaign` in `partyCampaign.ts`).
+- **Never over a party**: a party's own code always wins, a mixed combat stays mixed, and a shared world
+  (`the-grand-explorers`) has no code in its name, so it still needs Party campaigns.
+
 ## Measured, not assumed
 
 - **PF2e's Stamina variant spends Stamina Points first** (2026-10-07, the Kibwe world). A hit soaked by Stamina
