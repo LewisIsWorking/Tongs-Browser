@@ -1,5 +1,11 @@
 # tongs-browser
 
+## 0.69.0
+
+### Minor Changes
+
+- [#514](https://github.com/LewisIsWorking/Tongs-Browser/pull/514) [`8459063`](https://github.com/LewisIsWorking/Tongs-Browser/commit/8459063e4ff4be7d76057a8950185ff6642f9f7d) Thanks [@LewisIsWorking](https://github.com/LewisIsWorking)! - Dual class for the GM: a "Coo PF2e/SF2e Dual Class Item Creator" macro is kept in every PF2e and SF2e world's Macro Directory (and the Tongs Macros compendium), the tray's Dual class button shows for the GM too, and the GM can give any character sheet a dual class from their own browser.
+
 ## 0.68.1
 
 ### Patch Changes
