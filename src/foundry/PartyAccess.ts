@@ -49,6 +49,8 @@ export interface FoundryGame {
   readonly actors?: Iterable<ActorLike> & { readonly party?: ActorLike | null };
   readonly users?: Iterable<UserLike>;
   readonly user?: UserLike;
+  /** The running world, "c05": a world named for one campaign is that campaign's (`withWorldCampaign`). */
+  readonly world?: { readonly id?: string };
 }
 
 export interface PartyAccessOptions {

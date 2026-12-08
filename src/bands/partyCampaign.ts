@@ -7,7 +7,7 @@
  *
  * ⛔ NEVER GUESS. A combat whose player characters carry no campaign, or carry two different ones, posts
  * nothing at all and the GM is told why. A band in the wrong campaign's topic tells another table about
- * a fight it is not in.
+ * a fight it is not in. 2026-12-08: a world NAMED for one campaign ("c05") is not a guess; see `withWorldCampaign`.
  */
 export type CampaignChoice =
   | { readonly kind: 'one'; readonly code: string }
@@ -30,6 +30,23 @@ const CODE = /^C\d{1,3}$/;
 export function normalizeCampaign(value: unknown): string {
   const code = typeof value === 'string' ? value.trim().toUpperCase() : '';
   return CODE.test(code) ? code : '';
+}
+
+/**
+ * The world's own campaign, when the world is named for exactly one: "c05" reads as "C05". Added 2026-12-08.
+ *
+ * ⭐ DECIDED 2026-12-08: in C05 every hit of a fight went unposted because no party in the world had its campaign
+ * set, and the only sign was a notice the GM missed mid-fight. Most worlds now hold one campaign and are named for
+ * it, so a combat no party places takes the world's campaign. ⛔ A shared world ("the-grand-explorers") has no code
+ * in its name and still needs the party setting, and a mixed combat stays mixed: the fallback never overrides a
+ * party, it only fills the gap where nothing was said.
+ */
+export function withWorldCampaign(choice: CampaignChoice, worldId: unknown): CampaignChoice {
+  if (choice.kind !== 'none') {
+    return choice;
+  }
+  const code = normalizeCampaign(worldId);
+  return code === '' ? choice : { kind: 'one', code };
 }
 
 /** A character in no coded party does not count either way; with no code at all, every one is named. */

@@ -49,6 +49,7 @@ export type StartGlobals = BandGlobals &
   RoleGlobals & {
     readonly game?: {
       readonly system?: { readonly id?: string };
+      readonly world?: { readonly id?: string };
       readonly modules?: { get?(id: string): { readonly version?: string } | undefined };
     };
     readonly fetch?: CooPorts['fetch'];

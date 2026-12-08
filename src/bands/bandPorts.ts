@@ -8,6 +8,7 @@ import { combatOfToken } from './bandTokens.js';
 import { watchCause } from './causeWatch.js';
 import type { CauseHooks } from './causeWatch.js';
 import { combatCampaign } from './combatCampaign.js';
+import { withWorldCampaign } from './partyCampaign.js';
 import type { StartGlobals } from './startBands.js';
 import { activity } from './activityLog.js';
 
@@ -37,9 +38,12 @@ export function sharedBandPorts(hooks: CauseHooks, globals: StartGlobals): Share
   return {
     role: () => automationRole(globals),
     campaign: (tokenUuid) =>
-      combatCampaign(
-        combatOfToken(globals, tokenUuid),
-        readPartyCampaigns({ getGame: () => globals.game as FoundryGame | undefined })
+      withWorldCampaign(
+        combatCampaign(
+          combatOfToken(globals, tokenUuid),
+          readPartyCampaigns({ getGame: () => globals.game as FoundryGame | undefined })
+        ),
+        globals.game?.world?.id
       ),
     causeFor: async (actor) => {
       const uuid = uuidOf(actor);

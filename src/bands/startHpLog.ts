@@ -5,7 +5,7 @@ import type { CooClient } from './CooClient.js';
 import type { HpChangePost } from './hpChange.js';
 import { HpLogReporter } from './HpLogReporter.js';
 import type { HpLogOutcome } from './HpLogReporter.js';
-import { campaignForCombat, normalizeCampaign } from './partyCampaign.js';
+import { campaignForCombat, normalizeCampaign, withWorldCampaign } from './partyCampaign.js';
 import type { CampaignChoice } from './partyCampaign.js';
 import type { StartGlobals } from './startBands.js';
 
@@ -36,7 +36,7 @@ export function campaignOfCharacter(actor: unknown, game: FoundryGame | undefine
   const uuid = worldUuid(actor);
   const name = (actor as ActorRef | null)?.name;
   const parties = readPartyCampaigns({ getGame: () => game });
-  return campaignForCombat([
+  const choice = campaignForCombat([
     {
       name: typeof name === 'string' ? name : 'an unnamed character',
       campaigns: parties
@@ -44,6 +44,7 @@ export function campaignOfCharacter(actor: unknown, game: FoundryGame | undefine
         .map((party) => normalizeCampaign(party.campaign)),
     },
   ]);
+  return withWorldCampaign(choice, game?.world?.id);
 }
 
 export async function postHpChange(
