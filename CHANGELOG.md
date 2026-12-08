@@ -1,5 +1,11 @@
 # tongs-browser
 
+## 0.68.1
+
+### Patch Changes
+
+- [#512](https://github.com/LewisIsWorking/Tongs-Browser/pull/512) [`4acf2d0`](https://github.com/LewisIsWorking/Tongs-Browser/commit/4acf2d03f56becca0c07df2bc8026fd49d3fec05) Thanks [@LewisIsWorking](https://github.com/LewisIsWorking)! - Hits, health bands and HP records in a world named for one campaign (c05) go to that campaign when no party has one set, instead of being skipped with only a Foundry notice.
+
 ## 0.68.0
 
 ### Minor Changes
