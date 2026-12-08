@@ -75,6 +75,19 @@ describe('the Dual class macro', () => {
     expect(create).not.toHaveBeenCalled();
   });
 
+  it('makes nothing where Foundry offers no way to create a macro', async () => {
+    const { globals } = globalsWith(undefined);
+    expect(await ensureDualClassMacro({ ...globals, Macro: {} })).toBe(false);
+    const viaImplementation = vi.fn(async () => Promise.resolve({}));
+    expect(
+      await ensureDualClassMacro({
+        ...globals,
+        Macro: { implementation: { create: viaImplementation } },
+      })
+    ).toBe(true);
+    expect(viaImplementation).toHaveBeenCalledOnce();
+  });
+
   it('opens the window through the module api', () => {
     const dispatchEvent = vi.fn(() => true);
     dualClassApi({ document: { dispatchEvent } }).openDualClass();
