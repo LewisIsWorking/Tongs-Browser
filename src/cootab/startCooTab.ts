@@ -1,14 +1,16 @@
 import { logger } from '../core/Logger.js';
+import type { FoundryGame } from '../foundry/PartyAccess.js';
 import { dualClassOf } from '../dualclass/landDualClass.js';
 import type { ClassLike } from '../dualclass/landDualClass.js';
 import { DUAL_CLASS_EVENT } from '../dualclass/startDualClassPlayer.js';
 import { COO_TAB, injectCooTab } from './cooTab.js';
 import type { CooTabAction } from './cooTab.js';
+import { campaignNote } from './cooTabCampaign.js';
 
 /**
  * The "Coo" tab on every PF2e and SF2e character sheet a user may change. Added 2026-12-08.
  *
- * ⭐ What it holds: "Dual class…" (the same window as the tray, starting on THIS sheet), and "Import from
+ * ⭐ What it holds: where this character's hits post (`cooTabCampaign.ts`), "Dual class…" (the same window as the tray, starting on THIS sheet), and "Import from
  *    ComeOnOver" when the separate coo-character-import module is on and offers `api.importInto(actor)`, so
  *    the sheet has one COO place rather than two. Its `api.canImport(actor)`, when offered, hides the button
  *    (agreed with that module's thread, 2026-12-08; its API is set at `ready`, before any sheet renders).
@@ -115,7 +117,11 @@ export function addCooTab(
     return false;
   }
   const dual = dualClassOf(actor.items?.contents);
-  const notes = dual === undefined ? [] : [`Dual class: ${dual.name ?? 'yes'}.`];
+  const campaign = campaignNote(actor, globals.game as FoundryGame | undefined);
+  const notes = [
+    ...(campaign === null ? [] : [campaign]),
+    ...(dual === undefined ? [] : [`Dual class: ${dual.name ?? 'yes'}.`]),
+  ];
   const added = injectCooTab(root, doc, {
     notes,
     actions: cooTabActions(app, globals, doc),

@@ -107,6 +107,15 @@ describe('addCooTab', () => {
     expect(unnamed.html.textContent).toContain('Dual class: yes.');
   });
 
+  it("says which Path Wars campaign the character's hits post to", () => {
+    const { app, html, doc } = setup();
+    const globals = {
+      game: { system: { id: 'pf2e' }, world: { id: 'c05' }, user: { isGM: false } },
+    } as unknown as CooTabGlobals;
+    addCooTab(app, html, globals, doc);
+    expect(html.textContent).toContain('Path Wars campaign: C05.');
+  });
+
   it('shows Import from ComeOnOver only when that module is on, offers it, and allows this sheet', async () => {
     const warn = vi.spyOn(logger, 'warn').mockImplementation(() => undefined);
     const importInto = vi.fn(async () => Promise.reject(new Error('no build')));
