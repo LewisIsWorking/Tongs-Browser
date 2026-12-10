@@ -67,7 +67,7 @@ describe('the active full GM', () => {
 
     await auto.onMessageCreated(damage);
 
-    expect(ports.apply).toHaveBeenCalledWith('d1', TARGET);
+    expect(ports.apply).toHaveBeenCalledWith('d1', TARGET, 'full');
     expect(flags.has(`d1.${PENDING_FLAG}`)).toBe(false);
     expect(flags.has(`d1.${DECLINED_FLAG}`)).toBe(false);
   });

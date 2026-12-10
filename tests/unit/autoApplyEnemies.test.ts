@@ -38,7 +38,7 @@ describe("an enemy's strike on a player character", () => {
 
     await auto.onMessageCreated(damage);
 
-    expect(ports.apply).toHaveBeenCalledWith('d1', TARGET);
+    expect(ports.apply).toHaveBeenCalledWith('d1', TARGET, 'full');
   });
 
   /* ⛔ Off until a GM turns it on: a release must never start hurting the players' characters. */

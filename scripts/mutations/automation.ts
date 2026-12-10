@@ -39,6 +39,15 @@ export const AUTOMATION_MUTATIONS: readonly RecordedMutation[] = [
     tests: ['tests/unit/validateStrike.test.ts', 'tests/unit/autoApply.test.ts'],
   },
   {
+    /* ⛔ 2026-12-10: pf2e rolls a spell's damage as a hit whatever the attack did. */
+    file: 'src/automation/validateStrike.ts',
+    find: "    damage.spell && attack.outcome === 'criticalSuccess' && damage.outcome === 'success';",
+    replace: "    damage.spell && attack.outcome === 'criticalSuccess';",
+    defect:
+      'a spell crit that pf2e itself one day rolls as critical damage is doubled a second time',
+    tests: ['tests/unit/spellAttacks.test.ts'],
+  },
+  {
     file: 'src/automation/validateStrike.ts',
     find: '  if (damage.total < damage.min || damage.total > damage.max) {',
     replace: '  if (damage.total < damage.min) {',

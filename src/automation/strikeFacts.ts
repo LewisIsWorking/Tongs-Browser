@@ -15,6 +15,11 @@
  * it hit, which is why validation pairs the two.
  *
  * ⚠️ `flags[systemId]`, so SF2e's `flags.sf2e` is read on SF2e.
+ *
+ * ⭐ SPELL ATTACKS (2026-12-10, Lewis: Phase Bolt's damage in C04 was never applied). Read from pf2e's source,
+ * not yet measured on a live card: the spell attack card is the same `attack-roll` check with the SPELL as
+ * `origin` (`origin.type: "spell"`), and its damage card is `sourceType: "attack"` with that spell as origin and
+ * NO `strike` flag. Its `outcome` is always "success" (pf2e: "we'll need to support other outcomes later").
  */
 export interface StrikeAttackFacts {
   readonly id: string;
@@ -38,7 +43,10 @@ export interface CardDie {
 
 export interface StrikeDamageFacts extends StrikeAttackFacts {
   readonly authorId: string | null;
-  readonly strikeIndex: number;
+  /** The weapon's place in the actor's strikes; null for a spell attack, which has none. */
+  readonly strikeIndex: number | null;
+  /** A spell attack's damage (2026-12-10), whose card cannot say it was a critical hit. */
+  readonly spell: boolean;
   readonly formula: string;
   readonly total: number;
   readonly min: number;
@@ -69,7 +77,7 @@ interface SystemFlags {
     readonly outcome?: string | null;
     readonly target?: { readonly token?: string } | null;
   };
-  readonly origin?: { readonly uuid?: string } | null;
+  readonly origin?: { readonly uuid?: string; readonly type?: string } | null;
   readonly strike?: { readonly index?: number } | null;
   readonly dice?: readonly unknown[];
 }
@@ -130,11 +138,12 @@ export function readStrikeDamage(
   const flags = (message.flags?.[systemId] ?? {}) as SystemFlags;
   const roll = message.rolls?.[0];
   const index = flags.strike?.index;
+  const spell = flags.origin?.type === 'spell';
   const base = common(message, flags);
   if (
     message.isDamageRoll !== true ||
     flags.context?.sourceType !== 'attack' ||
-    typeof index !== 'number' ||
+    (typeof index !== 'number' && !spell) ||
     base === null ||
     typeof roll?.formula !== 'string' ||
     typeof roll.total !== 'number' ||
@@ -147,7 +156,8 @@ export function readStrikeDamage(
     ...base,
     dice: readDice(flags.dice),
     authorId: message.author?.id ?? null,
-    strikeIndex: index,
+    strikeIndex: typeof index === 'number' ? index : null,
+    spell,
     formula: roll.formula,
     total: roll.total,
     min: roll.minimumValue,

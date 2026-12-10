@@ -49,7 +49,11 @@ export interface AutoApplyPorts {
   readonly playerStrikesOn: () => boolean;
   readonly enemyStrikesOn: () => boolean;
   readonly targetState: (tokenUuid: string) => TargetState;
-  readonly apply: (messageId: string, tokenUuid: string) => Promise<ApplyOutcome>;
+  readonly apply: (
+    messageId: string,
+    tokenUuid: string,
+    option: 'full' | 'double'
+  ) => Promise<ApplyOutcome>;
   readonly setFlag: (messageId: string, key: string, value: unknown) => Promise<void>;
   readonly unsetFlag: (messageId: string, key: string) => Promise<void>;
 }
@@ -148,7 +152,7 @@ export class AutoApply {
      * landed, and only the GM can tell.
      */
     await this.ports.setFlag(message.id, CLAIMED_FLAG, true);
-    const outcome = await this.ports.apply(message.id, token);
+    const outcome = await this.ports.apply(message.id, token, verdict.option);
     if (outcome.kind === 'applied') {
       await this.ports.unsetFlag(message.id, PENDING_FLAG);
       return;

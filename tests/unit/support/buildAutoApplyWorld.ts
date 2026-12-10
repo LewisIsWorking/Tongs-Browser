@@ -79,6 +79,7 @@ export const damage = (overrides: Partial<StrikeDamageFacts> = {}): StrikeDamage
   outcome: 'success',
   authorId: 'p',
   strikeIndex: 1,
+  spell: false,
   formula: '1d8 + 3 bludgeoning',
   total: 7,
   min: 4,

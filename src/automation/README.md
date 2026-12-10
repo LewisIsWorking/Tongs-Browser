@@ -10,7 +10,7 @@ Each is off per world until a GM turns it on.
 | ------------------------- | ---------------------------------------------------------------------------- |
 | `automationRole.ts`       | Whether this browser acts, leaves it to the GM's browser, or queues          |
 | `strikeFacts.ts`          | A strike's attack and damage cards read into facts, against measured cards   |
-| `validateStrike.ts`       | Whether a damage roll follows a real hit and is possible for its weapon      |
+| `validateStrike.ts`       | Whether a damage roll follows a real hit (strike or spell attack) and fits   |
 | `tokenCombats.ts`         | The encounters a token is in, searched across all of them, not the tracker's |
 | `targetCheck.ts`          | Whether the target is still an enemy (or, for an enemy's hit, a PC) standing |
 | `AutoApply.ts`            | Acting, queueing and catching up, around those decisions                     |
@@ -54,6 +54,17 @@ Each is off per world until a GM turns it on.
   browser records the targets, rolls each player character's save, then applies the damage by degree of
   success, by the same checks as a player's spell. One setting, `autoApplyEnemySpells`, covers both
   halves, off by default. The players' spell settings are separate, and either side on records targets.
+
+## Spell attacks, 2026-12-10
+
+- Lewis: Báyakan's Phase Bolt crit on Battle Leader Rekarek (C04) was never applied. Spell attacks now go the
+  same way as strikes, under the same two settings: the caster's spell attack on the same target, just before,
+  hit or crit, and the total fits the roll. Queued while no full GM is connected, like any strike.
+- **A crit is applied double.** pf2e rolls a spell's damage as "success" whatever the attack did ("we'll need
+  to support other outcomes later"), so the GM would have pressed Double; the automation does the same. If pf2e
+  ever rolls the crit itself, the outcomes agree and it is applied as rolled.
+- Read from pf2e's source, not yet measured on a live card: the spell is the `origin` of both cards
+  (`origin.type: "spell"`), and the damage card has no `strike` flag.
 
 ## Measured, not assumed (pf2e 8.5.0)
 
