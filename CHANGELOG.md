@@ -1,5 +1,11 @@
 # tongs-browser
 
+## 0.73.0
+
+### Minor Changes
+
+- [#525](https://github.com/LewisIsWorking/Tongs-Browser/pull/525) [`ca1778b`](https://github.com/LewisIsWorking/Tongs-Browser/commit/ca1778b62608d8745e74f0a21e9a01a6dd917d99) Thanks [@LewisIsWorking](https://github.com/LewisIsWorking)! - Spell attacks are applied automatically like weapon Strikes: after a hit in full, after a critical hit doubled (PF2e rolls a spell's damage as an ordinary hit), and queued while no GM is on.
+
 ## 0.72.0
 
 ### Minor Changes
