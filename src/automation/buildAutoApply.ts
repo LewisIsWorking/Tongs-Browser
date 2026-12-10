@@ -90,7 +90,7 @@ export function buildAutoApply(globals: AutoGlobals, deck: RollDeck): AutoApplyP
       };
     },
 
-    apply: async (messageId, tokenUuid) => deck.apply(messageId, 'full', tokenUuid),
+    apply: async (messageId, tokenUuid, option) => deck.apply(messageId, option, tokenUuid),
     setFlag: async (messageId, key, value) => {
       await doc(messageId)?.setFlag?.(MODULE_ID, key, value);
     },

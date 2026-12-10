@@ -12,7 +12,13 @@ import type { StrikeAttackFacts, StrikeDamageFacts } from './strikeFacts.js';
  * Pure: every fact is handed in, so each rule is provable without a Foundry.
  */
 export type StrikeVerdict =
-  | { readonly kind: 'valid'; readonly attackId: string; readonly targetToken: string }
+  | {
+      readonly kind: 'valid';
+      readonly attackId: string;
+      readonly targetToken: string;
+      /** How PF2e applies it: double for a spell attack's critical hit, whose damage card cannot say so. */
+      readonly option: 'full' | 'double';
+    }
   | { readonly kind: 'deck'; readonly reason: string };
 
 export interface StrikeHistory {
@@ -86,7 +92,14 @@ export function validateStrike(damage: StrikeDamageFacts, history: StrikeHistory
   if (found.alreadyDamaged) {
     return deck('damage was already rolled for that attack');
   }
-  if (damage.outcome !== attack.outcome) {
+  /*
+   * ⭐ A spell attack's crit (2026-12-10): pf2e rolls a spell's damage as "success" whatever the attack did, so
+   * its crit is applied DOUBLE, as the GM would with the card's Double. Should pf2e ever roll a spell's crit
+   * damage itself, the outcomes agree and it is applied as rolled, never doubled twice.
+   */
+  const doubled =
+    damage.spell && attack.outcome === 'criticalSuccess' && damage.outcome === 'success';
+  if (!doubled && damage.outcome !== attack.outcome) {
     return deck(
       `the attack was a ${attack.outcome} but the damage was rolled as ${String(damage.outcome)}`
     );
@@ -100,5 +113,10 @@ export function validateStrike(damage: StrikeDamageFacts, history: StrikeHistory
   if (damage.total < damage.min || damage.total > damage.max) {
     return deck(`a total of ${String(damage.total)} is not possible for ${damage.formula}`);
   }
-  return { kind: 'valid', attackId: attack.id, targetToken: damage.targetToken };
+  return {
+    kind: 'valid',
+    attackId: attack.id,
+    targetToken: damage.targetToken,
+    option: doubled ? 'double' : 'full',
+  };
 }

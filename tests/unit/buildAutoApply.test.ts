@@ -48,7 +48,7 @@ describe("the card's flags, and applying", () => {
   it("applies through the roll deck's own apply, at full", async () => {
     const { ports, deck } = world();
 
-    await ports.apply('d1', 'Scene.S.Token.X');
+    await ports.apply('d1', 'Scene.S.Token.X', 'full');
 
     expect(deck.apply).toHaveBeenCalledWith('d1', 'full', 'Scene.S.Token.X');
   });

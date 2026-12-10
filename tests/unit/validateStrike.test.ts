@@ -26,6 +26,7 @@ const damage = (overrides: Partial<StrikeDamageFacts> = {}): StrikeDamageFacts =
   ...attack({ id: 'damage', timestamp: 1_088 }),
   authorId: 'player',
   strikeIndex: 1,
+  spell: false,
   formula: '1d8 + 3 bludgeoning',
   total: 7,
   min: 4,
@@ -45,6 +46,7 @@ describe('a genuine hit', () => {
       kind: 'valid',
       attackId: 'attack',
       targetToken: TARGET,
+      option: 'full',
     });
   });
 
