@@ -46,6 +46,20 @@ describe('the classes offered', () => {
     ]);
   });
 
+  /* ⛔ Bella in C09, 2026-12-11: an SF2e world's Pathfinder classes come from Pathfinder Anachronism. */
+  it("offers an SF2e world's Pathfinder classes beside its Starfinder ones", async () => {
+    const game = packs({
+      'sf2e.classes': { entries: [entry('sf2e.classes', 'S', 'Soldier')] },
+      'pf2e-anachronism.classes': {
+        entries: [entry('pf2e-anachronism.classes', 'F', 'Fighter')],
+      },
+    });
+    expect(await classChoices(game)).toEqual([
+      { uuid: 'Compendium.pf2e-anachronism.classes.Item.F', name: 'Fighter' },
+      { uuid: 'Compendium.sf2e.classes.Item.S', name: 'Soldier' },
+    ]);
+  });
+
   it('leaves out anything that is not a class, rather than refusing them all as the macro did', async () => {
     const game = packs({
       'pf2e.classes': {

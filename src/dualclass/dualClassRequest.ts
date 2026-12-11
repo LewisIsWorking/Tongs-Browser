@@ -19,6 +19,9 @@ export const DUAL_FOR_FLAG = 'dualClassFor';
  * ⚠️ `sf2e.classes` is the one addition. The macro predates the SF2e system, and Lewis wants this in
  *    every PF2e AND SF2e world; without it an SF2e world offers no classes at all. A pack this world
  *    does not have is skipped, as the macro's `game.packs.filter` skipped it.
+ * ⛔ `pf2e-anachronism.classes` (2026-12-11, Bella in C09): an SF2e world gets Pathfinder's classes from the
+ *    Pathfinder Anachronism module, not from `pf2e.classes`, which only a PF2e world has. Without it an SF2e
+ *    world offered only Starfinder classes. (`sf2e-anachronism.classes` is the mirror: Starfinder in PF2e.)
  */
 export const CLASS_PACKS: readonly string[] = [
   'pf2e.classes',
@@ -28,6 +31,7 @@ export const CLASS_PACKS: readonly string[] = [
   'pf2e-playtest-data.battlecry-playtest-classes',
   'pf2e-playtest-data.impossible-playtest-classes',
   'sf2e.classes',
+  'pf2e-anachronism.classes',
 ];
 
 /** The pack a compendium UUID names (`Compendium.pf2e.classes.Item.abc` is `pf2e.classes`), or null. */
