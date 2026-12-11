@@ -1,5 +1,11 @@
 # tongs-browser
 
+## 0.73.1
+
+### Patch Changes
+
+- [#527](https://github.com/LewisIsWorking/Tongs-Browser/pull/527) [`b352827`](https://github.com/LewisIsWorking/Tongs-Browser/commit/b352827ebb408998341ffcb4133d7dc167a092e0) Thanks [@LewisIsWorking](https://github.com/LewisIsWorking)! - The Dual class picker in a Starfinder world now offers Pathfinder's classes too, from the Pathfinder Anachronism module, not only Starfinder's.
+
 ## 0.73.0
 
 ### Minor Changes
