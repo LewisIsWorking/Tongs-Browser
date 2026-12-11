@@ -18,7 +18,7 @@ const REQUEST = {
 const ITEM = { name: 'Fighter - Wizard', type: 'class', img: 'x', system: {} };
 
 describe('the class compendiums', () => {
-  it('are the macro list, in its order, with SF2e classes added last', () => {
+  it('are the macro list, in its order, then SF2e classes and Pathfinder ones for an SF2e world', () => {
     expect(CLASS_PACKS).toEqual([
       'pf2e.classes',
       'battlezoo-eldamon-pf2e.classes',
@@ -27,6 +27,7 @@ describe('the class compendiums', () => {
       'pf2e-playtest-data.battlecry-playtest-classes',
       'pf2e-playtest-data.impossible-playtest-classes',
       'sf2e.classes',
+      'pf2e-anachronism.classes',
     ]);
   });
 

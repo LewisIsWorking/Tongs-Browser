@@ -46,6 +46,9 @@ GM's browser on the same User. The GM is told "Tongs gave Lai's Kibwe the Fighte
 
 ## Learnings
 
+- ⛔ **An SF2e world's Pathfinder classes live in `pf2e-anachronism.classes`** (2026-12-11, Bella in C09: "I can't
+  pick Pf classes for the dual class thing? Only starfinder ones?"). `pf2e.classes` exists only in a PF2e world.
+
 - ⛔ **Only the designated GM's browser serves, one pass at a time**, as `SheetRequests` does. The answer
   fires `updateUser`, which calls the GM side again mid-pass; that becomes one more pass, never two at once.
 - ⛔ **Every check is made on the GM's side**, not only in the window: any player can write the flag. The sheet
