@@ -13,6 +13,8 @@ import type { WindowSize } from './viewportFit.js';
 const CHECK_EVERY_MS = 2000;
 export const GAP_STORAGE_KEY = 'tongs-browser.viewportGap';
 const FITTED_ATTR = 'data-tongs-fitted';
+const WIDTH_PROPERTIES = ['width', 'min-width', 'max-width'];
+const HEIGHT_PROPERTIES = ['height', 'min-height', 'max-height'];
 
 export interface ViewportGlobals {
   readonly innerWidth: number;
@@ -62,18 +64,25 @@ export function checkViewport(globals: ViewportGlobals, document: Document): num
   if (width === null) {
     if (target.hasAttribute(FITTED_ATTR)) {
       target.removeAttribute(FITTED_ATTR);
-      target.style.removeProperty('width');
-      target.style.removeProperty('height');
+      for (const property of [...WIDTH_PROPERTIES, ...HEIGHT_PROPERTIES]) {
+        target.style.removeProperty(property);
+      }
     }
     return null;
   }
   target.setAttribute(FITTED_ATTR, String(width));
-  target.style.setProperty('width', `${String(width)}px`, 'important');
+  /* ⚠️ Foundry gives #interface a minimum width, which beats `width` alone (13 Dec: still 2247 wide with width 2048
+     set), so the minimum and maximum are pinned too. */
+  for (const property of WIDTH_PROPERTIES) {
+    target.style.setProperty(property, `${String(width)}px`, 'important');
+  }
   /* ⚠️ The overshoot is the same both ways (Lewis, 13 Dec: 2247 in 2048 wide, 1023 tall in about 930 visible), so
      the height is shrunk by the same factor, or the hotbar and player list stay below the bottom edge. */
   if (globals.innerHeight !== undefined && globals.innerHeight > 0) {
     const height = Math.round((globals.innerHeight * width) / size.inner);
-    target.style.setProperty('height', `${String(height)}px`, 'important');
+    for (const property of HEIGHT_PROPERTIES) {
+      target.style.setProperty(property, `${String(height)}px`, 'important');
+    }
   }
   return width;
 }
