@@ -17,6 +17,7 @@ import { startRestoreOwners } from './owners/startRestoreOwners.js';
 import type { OwnerGlobals } from './owners/startRestoreOwners.js';
 import { startWorldSize } from './world/startWorldSize.js';
 import { startMaintenance } from './maintenance/startMaintenance.js';
+import { startViewportFit } from './viewport/startViewportFit.js';
 import { registerWelcomeSettings, startSheetRequests } from './welcome/startSheetRequests.js';
 import type { WelcomeGlobals } from './welcome/startSheetRequests.js';
 import { startWelcome } from './welcome/startWelcome.js';
@@ -126,6 +127,8 @@ export function startFeatures(parts: FeatureParts): void {
   markLogOuts((globals as { game?: LogOutGame }).game, globals.sessionStorage);
   /* COO's nightly update: a countdown, then its progress page. Needs no COO sign-in. See src/maintenance. */
   startMaintenance(globals, parts.document);
+  /* A browser that says the page is wider than its window: #interface held inside it (2026-12-13, src/viewport). */
+  startViewportFit(globals, parts.document);
   if (client === null) {
     return;
   }
