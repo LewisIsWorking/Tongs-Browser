@@ -66,6 +66,13 @@ Each is off per world until a GM turns it on.
 - Read from pf2e's source, not yet measured on a live card: the spell is the `origin` of both cards
   (`origin.type: "spell"`), and the damage card has no `strike` flag.
 
+## Two attacks before their damage, 2026-12-13
+
+- Lewis: Illiani's Flurry of Blows hit in C05 was declined as "the attack did not hit (failure)". The hit and the
+  miss were both rolled before the damage, and the damage paired with the latest attack, the miss.
+- **Each damage roll spends one hit.** Oldest first, every damage card takes the latest unspent hit before it whose
+  degree fits; the card being checked gets what is left. A hit never takes two damage rolls.
+
 ## Measured, not assumed (pf2e 8.5.0)
 
 - A strike's Damage button works with no attack at all, and a MISSED attack's card still rolls damage

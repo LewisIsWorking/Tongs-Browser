@@ -55,43 +55,94 @@ const deck = (reason: string): StrikeVerdict => ({ kind: 'deck', reason });
  */
 const NAMED = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
+const fits = (attack: StrikeAttackFacts, damage: StrikeDamageFacts) =>
+  attack.outcome === damage.outcome ||
+  (damage.spell && attack.outcome === 'criticalSuccess' && damage.outcome === 'success');
+
+type Found =
+  | { readonly kind: 'none' }
+  | { readonly kind: 'miss'; readonly attack: StrikeAttackFacts }
+  | { readonly kind: 'spent' }
+  | { readonly kind: 'mismatch'; readonly attack: StrikeAttackFacts }
+  | { readonly kind: 'hit'; readonly attack: StrikeAttackFacts };
+
 /**
- * ⚠️ The attack is the LATEST matching one before the damage, and it must not already have had damage
- * rolled for it. Otherwise one hit could be followed by two damage rolls, both applied.
+ * ⭐ EACH DAMAGE ROLL SPENDS ONE HIT (2026-12-13, Lewis: Illiani's Flurry hit was never applied). Until
+ * then the damage paired with the LATEST matching attack. Flurry of Blows, Hunted Shot and Double Slice
+ * macros roll BOTH attacks first and the damage after, so a hit followed by a miss paired the damage with
+ * the miss and declined it as "did not hit". Now every damage card, oldest first, spends the latest hit
+ * before it that is still unspent and whose degree fits; this card gets whatever is left.
+ *
+ * ⛔ Still one damage roll per hit: a hit already spent by an earlier damage card can never pair again.
  */
-function findAttack(damage: StrikeDamageFacts, history: StrikeHistory) {
-  const attack = history.attacks
-    .filter((each) => sameStrike(each, damage) && each.timestamp <= damage.timestamp)
-    .sort((a, b) => b.timestamp - a.timestamp)[0];
-  if (attack === undefined || damage.timestamp - attack.timestamp > ATTACK_WINDOW_MS) {
-    return null;
+function spendHits(damage: StrikeDamageFacts, history: StrikeHistory): Found {
+  const attacks = history.attacks
+    .filter(
+      (each) =>
+        sameStrike(each, damage) &&
+        each.timestamp <= damage.timestamp &&
+        damage.timestamp - each.timestamp <= ATTACK_WINDOW_MS
+    )
+    .sort((a, b) => a.timestamp - b.timestamp);
+  const oldest = attacks.at(0);
+  const latest = attacks.at(-1);
+  if (oldest === undefined || latest === undefined) {
+    return { kind: 'none' };
   }
-  const alreadyDamaged = history.damages.some(
-    (each) =>
-      each.id !== damage.id &&
-      sameStrike(each, damage) &&
-      each.timestamp >= attack.timestamp &&
-      each.timestamp <= damage.timestamp
-  );
-  return { attack, alreadyDamaged };
+  const hits = attacks.filter((each) => each.outcome !== null && HITS.includes(each.outcome));
+  const spent = new Set<string>();
+  const pick = (card: StrikeDamageFacts) =>
+    hits
+      .filter((hit) => !spent.has(hit.id) && hit.timestamp <= card.timestamp)
+      .filter((hit) => fits(hit, card))
+      .at(-1);
+  const earlier = history.damages
+    .filter(
+      (each) =>
+        each.id !== damage.id &&
+        sameStrike(each, damage) &&
+        each.timestamp >= oldest.timestamp &&
+        each.timestamp <= damage.timestamp
+    )
+    .sort((a, b) => a.timestamp - b.timestamp);
+  for (const card of earlier) {
+    const used = pick(card) ?? hits.find((hit) => !spent.has(hit.id));
+    if (used !== undefined) {
+      spent.add(used.id);
+    }
+  }
+  const hit = pick(damage);
+  if (hit !== undefined) {
+    return { kind: 'hit', attack: hit };
+  }
+  const left = hits.filter((each) => !spent.has(each.id)).at(-1);
+  if (left !== undefined) {
+    return { kind: 'mismatch', attack: left };
+  }
+  return hits.length > 0 ? { kind: 'spent' } : { kind: 'miss', attack: latest };
 }
 
 export function validateStrike(damage: StrikeDamageFacts, history: StrikeHistory): StrikeVerdict {
   if (damage.targetToken === null) {
     return deck('the damage roll names no target');
   }
-  const found = findAttack(damage, history);
-  if (found === null) {
+  const found = spendHits(damage, history);
+  if (found.kind === 'none') {
     return deck('no attack by that character on that target came just before this damage');
   }
-  const attack = found.attack;
   /* ⚠️ Whether it hit is asked first: after a miss, "it did not hit" is the reason, not "already rolled". */
-  if (attack.outcome === null || !HITS.includes(attack.outcome)) {
-    return deck(`the attack did not hit (${attack.outcome ?? 'no result'})`);
+  if (found.kind === 'miss') {
+    return deck(`the attack did not hit (${found.attack.outcome ?? 'no result'})`);
   }
-  if (found.alreadyDamaged) {
+  if (found.kind === 'spent') {
     return deck('damage was already rolled for that attack');
   }
+  if (found.kind === 'mismatch') {
+    return deck(
+      `the attack was a ${String(found.attack.outcome)} but the damage was rolled as ${String(damage.outcome)}`
+    );
+  }
+  const attack = found.attack;
   /*
    * ⭐ A spell attack's crit (2026-12-10): pf2e rolls a spell's damage as "success" whatever the attack did, so
    * its crit is applied DOUBLE, as the GM would with the card's Double. Should pf2e ever roll a spell's crit
@@ -99,11 +150,6 @@ export function validateStrike(damage: StrikeDamageFacts, history: StrikeHistory
    */
   const doubled =
     damage.spell && attack.outcome === 'criticalSuccess' && damage.outcome === 'success';
-  if (!doubled && damage.outcome !== attack.outcome) {
-    return deck(
-      `the attack was a ${attack.outcome} but the damage was rolled as ${String(damage.outcome)}`
-    );
-  }
   const unnamed = damage.dice.find(
     (die) => die.enabled && die.diceNumber > 0 && !NAMED.test(die.slug)
   );
