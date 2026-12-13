@@ -46,10 +46,12 @@ describe('checkViewport', () => {
 
   it('lets go of #interface once the numbers are believable again', () => {
     const el = iface();
-    checkViewport({ innerWidth: 2208, outerWidth: 2048 }, document);
+    checkViewport({ innerWidth: 2247, outerWidth: 2048, innerHeight: 1023 }, document);
     expect(el.style.width).toBe('2000px');
-    checkViewport({ innerWidth: 2000, outerWidth: 2048 }, document);
+    expect(el.style.height).toBe('911px');
+    checkViewport({ innerWidth: 2000, outerWidth: 2048, innerHeight: 1023 }, document);
     expect(el.style.width).toBe('');
+    expect(el.style.height).toBe('');
     expect(el.hasAttribute('data-tongs-fitted')).toBe(false);
   });
 

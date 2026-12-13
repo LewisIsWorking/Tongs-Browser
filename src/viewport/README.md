@@ -20,4 +20,6 @@ Foundry's interface kept inside the real window when the browser says the page i
   cannot say how wide that is, so the gap from the last healthy reading is kept in `localStorage`. Until there is
   one, 48 px covers Vivaldi's panel strip. Full screen has no furniture and uses the whole window.
 - ⚠️ **No resize event comes with the mistake**, so it is checked every two seconds as well as on resize.
+- ⚠️ **The overshoot is the same both ways** (13 Dec: 2247 in a 2048 window, 1023 tall in about 930 visible), and in
+  C06 it hid the whole sidebar, hotbar and player list. The height is shrunk by the same factor as the width.
 - ⭐ **Only `#interface` is narrowed.** The canvas keeps the browser's width, so the map just runs under the strip.

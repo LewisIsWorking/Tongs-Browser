@@ -17,6 +17,7 @@ const FITTED_ATTR = 'data-tongs-fitted';
 export interface ViewportGlobals {
   readonly innerWidth: number;
   readonly outerWidth: number;
+  readonly innerHeight?: number;
   readonly localStorage?: Pick<Storage, 'getItem' | 'setItem'>;
   readonly matchMedia?: (query: string) => { readonly matches: boolean };
   readonly addEventListener?: (type: string, run: () => void) => void;
@@ -62,11 +63,18 @@ export function checkViewport(globals: ViewportGlobals, document: Document): num
     if (target.hasAttribute(FITTED_ATTR)) {
       target.removeAttribute(FITTED_ATTR);
       target.style.removeProperty('width');
+      target.style.removeProperty('height');
     }
     return null;
   }
   target.setAttribute(FITTED_ATTR, String(width));
   target.style.setProperty('width', `${String(width)}px`, 'important');
+  /* ⚠️ The overshoot is the same both ways (Lewis, 13 Dec: 2247 in 2048 wide, 1023 tall in about 930 visible), so
+     the height is shrunk by the same factor, or the hotbar and player list stay below the bottom edge. */
+  if (globals.innerHeight !== undefined && globals.innerHeight > 0) {
+    const height = Math.round((globals.innerHeight * width) / size.inner);
+    target.style.setProperty('height', `${String(height)}px`, 'important');
+  }
   return width;
 }
 
