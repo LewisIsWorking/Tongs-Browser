@@ -22,4 +22,6 @@ Foundry's interface kept inside the real window when the browser says the page i
 - ⚠️ **No resize event comes with the mistake**, so it is checked every two seconds as well as on resize.
 - ⚠️ **The overshoot is the same both ways** (13 Dec: 2247 in a 2048 window, 1023 tall in about 930 visible), and in
   C06 it hid the whole sidebar, hotbar and player list. The height is shrunk by the same factor as the width.
+- ⚠️ **Foundry gives `#interface` a minimum width** that beats `width` alone (13 Dec: still 2247 wide with 2048 set), so
+  min and max width and height are pinned too.
 - ⭐ **Only `#interface` is narrowed.** The canvas keeps the browser's width, so the map just runs under the strip.

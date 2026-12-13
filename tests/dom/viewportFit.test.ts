@@ -49,9 +49,14 @@ describe('checkViewport', () => {
     checkViewport({ innerWidth: 2247, outerWidth: 2048, innerHeight: 1023 }, document);
     expect(el.style.width).toBe('2000px');
     expect(el.style.height).toBe('911px');
+    expect(el.style.minWidth).toBe('2000px');
+    expect(el.style.maxWidth).toBe('2000px');
+    expect(el.style.minHeight).toBe('911px');
     checkViewport({ innerWidth: 2000, outerWidth: 2048, innerHeight: 1023 }, document);
     expect(el.style.width).toBe('');
     expect(el.style.height).toBe('');
+    expect(el.style.minWidth).toBe('');
+    expect(el.style.minHeight).toBe('');
     expect(el.hasAttribute('data-tongs-fitted')).toBe(false);
   });
 
