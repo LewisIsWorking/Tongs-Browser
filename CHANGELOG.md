@@ -1,5 +1,11 @@
 # tongs-browser
 
+## 0.73.3
+
+### Patch Changes
+
+- [#531](https://github.com/LewisIsWorking/Tongs-Browser/pull/531) [`cf9ef6d`](https://github.com/LewisIsWorking/Tongs-Browser/commit/cf9ef6d278080a349b84089bf629aad65a148dad) Thanks [@LewisIsWorking](https://github.com/LewisIsWorking)! - The sidebar safeguard now also pins `#interface`'s minimum and maximum width and height, because Foundry's own minimum width kept the interface too wide and the sidebar off screen.
+
 ## 0.73.2
 
 ### Patch Changes
