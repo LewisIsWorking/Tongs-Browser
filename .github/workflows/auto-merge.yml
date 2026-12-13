@@ -7,7 +7,7 @@ name: Auto-merge
 # Lewis's typed OK in its own thread. He then approved merge-when-checks-pass for every repo.
 # ComeOnOverUno's merge queue bot does the same for the Forgejo repos.
 #
-# Which pull requests merge, the lowest number first and one per run:
+# Which pull requests merge, the lowest number first and one per run (a run that merged starts the next one):
 #   - open, into the default branch, not a draft (and no "WIP:" title), no conflicts;
 #   - no `do-not-merge` and no `needs-ruling` label (those are the human-only escape hatches);
 #   - opened after SINCE (when this rule went live), or labelled `merge-queue` (older PRs keep their state);
@@ -101,4 +101,13 @@ jobs:
           if [ -n "$merged" ] && [ -n "$AFTER_MERGE_DISPATCH" ] && [ "$TOKEN_KIND" = bot ]; then
             gh api -X POST "repos/$REPO/actions/workflows/$AFTER_MERGE_DISPATCH/dispatches" -f ref="$base"
             echo "dispatched $AFTER_MERGE_DISPATCH on $base (a bot-token merge fires no push workflows)"
+          fi
+          # 2026-12-13: one merge per run, and nothing else woke the sweep afterwards. #530 merged at 16:16 and #531,
+          # green and ready, sat for half an hour: the scheduled run did not come (GitHub's cron had not fired since
+          # 13:08), and a Release started by the bot token's dispatch raises no workflow_run event. So after a merge
+          # the sweep starts itself again; a dispatch is the one event the bot token may still start. It stops on
+          # the first run that merges nothing.
+          if [ -n "$merged" ]; then
+            gh api -X POST "repos/$REPO/actions/workflows/auto-merge.yml/dispatches" -f ref="$base"
+            echo "dispatched another sweep, for the next ready pull request"
           fi
