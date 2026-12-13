@@ -1,5 +1,11 @@
 # tongs-browser
 
+## 0.73.2
+
+### Patch Changes
+
+- [#529](https://github.com/LewisIsWorking/Tongs-Browser/pull/529) [`e20c9bb`](https://github.com/LewisIsWorking/Tongs-Browser/commit/e20c9bba0be8bc03926f4537be6c87693f2f3d21) Thanks [@LewisIsWorking](https://github.com/LewisIsWorking)! - Keep Foundry's sidebar on screen when the browser reports a page wider than its own window (seen in Vivaldi: 2208 px inside a 2048 px window). Tongs now holds `#interface` to the real window size (width and height) and says so once.
+
 ## 0.73.1
 
 ### Patch Changes
