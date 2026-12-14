@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { SIGN_OUT_SETTING, signInHistory } from '../../src/bands/signInHistory.js';
+import { SIGN_OUT_SETTING, noteSignOut, signInHistory } from '../../src/bands/signInHistory.js';
 import { REFRESH_SETTING, buildCooClient, isSignedIn } from '../../src/bands/startBands.js';
 
 /**
@@ -56,5 +56,14 @@ describe('remembering why the sign-in ended', () => {
         isSignedIn(settingsWith({ [REFRESH_SETTING]: 'r1', [SIGN_OUT_SETTING]: 'old' }))
       )
     ).toBeNull();
+  });
+
+  it('still says COO ended it when the browser refuses to keep the note', async () => {
+    const settings = { register: vi.fn(), set: () => Promise.reject(new Error('storage full')) };
+
+    expect(noteSignOut(settings, 401)).toBe(
+      'ComeOnOverUno ended the sign-in (refresh answered 401)'
+    );
+    await Promise.resolve();
   });
 });
