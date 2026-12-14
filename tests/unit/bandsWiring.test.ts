@@ -4,6 +4,7 @@ import type { CooClient } from '../../src/bands/CooClient.js';
 import {
   DEFAULT_SERVER,
   REFRESH_SETTING,
+  SIGN_OUT_SETTING,
   SERVER_SETTING,
   buildCooClient,
   registerBandSettings,
@@ -33,6 +34,7 @@ describe('settings', () => {
     expect(scopes).toEqual({
       [SERVER_SETTING]: ['client', true],
       [REFRESH_SETTING]: ['client', false],
+      [SIGN_OUT_SETTING]: ['client', false],
       /* 2026-09-28: whether hits on player characters are posted, for the whole world. */
       postPlayerHits: ['world', true],
     });

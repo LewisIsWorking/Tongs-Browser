@@ -61,6 +61,7 @@ describe('losing the sign-in', () => {
 
     expect(coo.stored()).toBe('');
     expect(coo.lostSession).toHaveBeenCalledTimes(1);
+    expect(coo.lostSession).toHaveBeenCalledWith(401);
   });
 
   it('keeps the sign-in through a server error, such as a 502 while COO redeploys', async () => {

@@ -156,7 +156,7 @@ export class CooClient {
       if (REFUSED.has(response.status)) {
         await this.ports.saveRefreshToken('');
         this.told = true;
-        this.ports.lostSession?.();
+        this.ports.lostSession?.(response.status);
       }
       return null;
     }
