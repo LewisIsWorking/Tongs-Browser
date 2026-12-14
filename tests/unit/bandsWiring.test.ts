@@ -9,6 +9,7 @@ import {
   registerBandSettings,
   startBands,
 } from '../../src/bands/startBands.js';
+import { SIGN_OUT_SETTING } from '../../src/bands/signInHistory.js';
 import { logger } from '../../src/core/Logger.js';
 
 /**
@@ -33,6 +34,7 @@ describe('settings', () => {
     expect(scopes).toEqual({
       [SERVER_SETTING]: ['client', true],
       [REFRESH_SETTING]: ['client', false],
+      [SIGN_OUT_SETTING]: ['client', false],
       /* 2026-09-28: whether hits on player characters are posted, for the whole world. */
       postPlayerHits: ['world', true],
     });

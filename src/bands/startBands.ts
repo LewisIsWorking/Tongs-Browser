@@ -19,6 +19,7 @@ import type { BandGlobals } from './bandTokens.js';
 import { CooClient } from './CooClient.js';
 import type { CooPorts } from './cooTypes.js';
 import { activity, requestText } from './activityLog.js';
+import { noteSignOut, registerSignOutSetting, signInHistory } from './signInHistory.js';
 import { registerActivityMenu, startStatusHeartbeat, STATUS_PATH } from './tongsStatus.js';
 
 /**
@@ -77,6 +78,7 @@ export function registerBandSettings(settings: BandSettings): void {
     type: String,
     default: '',
   });
+  registerSignOutSetting(settings);
   registerPlayerHitSetting(settings);
 }
 
@@ -133,8 +135,8 @@ export function buildCooClient(settings: BandSettings, globals: StartGlobals): C
     now: () => Date.now(),
     version: () => globals.game?.modules?.get?.(MODULE_ID)?.version ?? 'unknown',
     /* Lasting, so a GM mid-fight cannot miss it: until they sign in again nothing reaches Telegram. */
-    lostSession: () => {
-      activity.record('session', 'ComeOnOverUno ended the sign-in');
+    lostSession: (status) => {
+      activity.record('session', noteSignOut(settings, status));
       globals.ui?.notifications?.warn?.(LOST_SESSION, { permanent: true });
     },
     noSession: () => {
@@ -180,6 +182,10 @@ export function startBands(
     });
   }
   reporter.seed();
+  const history = signInHistory(settings, isSignedIn(settings));
+  if (history !== null) {
+    activity.record('session', history);
+  }
   startStatusHeartbeat(client, globals, {
     log: activity,
     signedIn: () => isSignedIn(settings),

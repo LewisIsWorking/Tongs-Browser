@@ -16,7 +16,7 @@ export interface CooPorts {
    * ⚠️ Added 2026-10-13: on C06 a COO web logout ended this session and the wipe below was silent, so a
    * whole fight's hits never reached Telegram and nobody knew.
    */
-  readonly lostSession?: () => void;
+  readonly lostSession?: (status: number) => void;
   /**
    * Something tried to post with no kept sign-in at all. Called once until a sign-in works.
    * ⚠️ Added 2026-10-17: after a page reload a lost sign-in left nothing to refuse, so hits went unheard.
