@@ -1,5 +1,11 @@
 # tongs-browser
 
+## 0.73.5
+
+### Patch Changes
+
+- [#536](https://github.com/LewisIsWorking/Tongs-Browser/pull/536) [`90e3724`](https://github.com/LewisIsWorking/Tongs-Browser/commit/90e37246dafc787d261b753770bbfa570012b60b) Thanks [@LewisIsWorking](https://github.com/LewisIsWorking)! - Remember why ComeOnOverUno sign-in was lost: when COO refuses the kept sign-in, Tongs now keeps when and what COO answered, and a page load with no sign-in says in the activity log (and COO's Tongs status) whether COO ended it or the browser simply keeps no trace of one (never signed in here, or site data cleared).
+
 ## 0.73.4
 
 ### Patch Changes
