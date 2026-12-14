@@ -4,12 +4,12 @@ import type { CooClient } from '../../src/bands/CooClient.js';
 import {
   DEFAULT_SERVER,
   REFRESH_SETTING,
-  SIGN_OUT_SETTING,
   SERVER_SETTING,
   buildCooClient,
   registerBandSettings,
   startBands,
 } from '../../src/bands/startBands.js';
+import { SIGN_OUT_SETTING } from '../../src/bands/signInHistory.js';
 import { logger } from '../../src/core/Logger.js';
 
 /**

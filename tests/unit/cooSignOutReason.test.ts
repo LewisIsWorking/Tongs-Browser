@@ -1,11 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import {
-  REFRESH_SETTING,
-  SIGN_OUT_SETTING,
-  buildCooClient,
-  signInHistory,
-} from '../../src/bands/startBands.js';
+import { SIGN_OUT_SETTING, signInHistory } from '../../src/bands/signInHistory.js';
+import { REFRESH_SETTING, buildCooClient, isSignedIn } from '../../src/bands/startBands.js';
 
 /**
  * Why this browser has no sign-in. Written 2026-12-14 after Lewis: "TONGs signed me out again on Foundry".
@@ -39,18 +35,26 @@ describe('remembering why the sign-in ended', () => {
       [SIGN_OUT_SETTING]: '2026-12-14T03:00:00.000Z refresh answered 401',
     });
 
-    expect(signInHistory(settings)).toBe(
+    expect(signInHistory(settings, isSignedIn(settings))).toBe(
       'Not signed in: ComeOnOverUno ended the sign-in at 2026-12-14T03:00:00.000Z refresh answered 401'
     );
   });
 
   it('says the browser keeps no trace when there is no record of a sign-out', () => {
-    expect(signInHistory(settingsWith({ [REFRESH_SETTING]: '' }))).toMatch(/site data was cleared/);
+    expect(
+      signInHistory(
+        settingsWith({ [REFRESH_SETTING]: '' }),
+        isSignedIn(settingsWith({ [REFRESH_SETTING]: '' }))
+      )
+    ).toMatch(/site data was cleared/);
   });
 
   it('says nothing while signed in', () => {
     expect(
-      signInHistory(settingsWith({ [REFRESH_SETTING]: 'r1', [SIGN_OUT_SETTING]: 'old' }))
+      signInHistory(
+        settingsWith({ [REFRESH_SETTING]: 'r1', [SIGN_OUT_SETTING]: 'old' }),
+        isSignedIn(settingsWith({ [REFRESH_SETTING]: 'r1', [SIGN_OUT_SETTING]: 'old' }))
+      )
     ).toBeNull();
   });
 });

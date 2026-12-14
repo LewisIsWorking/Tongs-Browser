@@ -19,6 +19,7 @@ import type { BandGlobals } from './bandTokens.js';
 import { CooClient } from './CooClient.js';
 import type { CooPorts } from './cooTypes.js';
 import { activity, requestText } from './activityLog.js';
+import { noteSignOut, registerSignOutSetting, signInHistory } from './signInHistory.js';
 import { registerActivityMenu, startStatusHeartbeat, STATUS_PATH } from './tongsStatus.js';
 
 /**
@@ -32,12 +33,6 @@ import { registerActivityMenu, startStatusHeartbeat, STATUS_PATH } from './tongs
  */
 export const SERVER_SETTING = 'cooServerUrl';
 export const REFRESH_SETTING = 'cooRefreshToken';
-/**
- * 🩺 When and why COO last ended this browser's sign-in, kept beside it (2026-12-14). Lewis: "TONGs signed me out
- * again". The banner alone could not say whether COO refused the sign-in or the browser lost its site data, so a
- * page load with no sign-in now says which in the activity log and the status heartbeat (`signInHistory`).
- */
-export const SIGN_OUT_SETTING = 'cooSignOut';
 export const DEFAULT_SERVER = 'https://cooserver.duckdns.org';
 
 export interface BandSettings {
@@ -83,13 +78,7 @@ export function registerBandSettings(settings: BandSettings): void {
     type: String,
     default: '',
   });
-  settings.register(MODULE_ID, SIGN_OUT_SETTING, {
-    name: 'ComeOnOverUno last sign-out',
-    scope: 'client',
-    config: false,
-    type: String,
-    default: '',
-  });
+  registerSignOutSetting(settings);
   registerPlayerHitSetting(settings);
 }
 
@@ -115,22 +104,6 @@ export function registerBandMenus(
 export function isSignedIn(settings: { get?(namespace: string, key: string): unknown }): boolean {
   const value = settings.get?.(MODULE_ID, REFRESH_SETTING);
   return typeof value === 'string' && value.trim() !== '';
-}
-
-/**
- * What this page load found, when it found no sign-in: COO ended one (when, and its answer), or this browser keeps
- * no trace of one, meaning it was never signed in here or its site data was cleared. Null when signed in.
- */
-export function signInHistory(settings: {
-  get?(namespace: string, key: string): unknown;
-}): string | null {
-  if (isSignedIn(settings)) {
-    return null;
-  }
-  const last = settings.get?.(MODULE_ID, SIGN_OUT_SETTING);
-  return typeof last === 'string' && last.trim() !== ''
-    ? `Not signed in: ComeOnOverUno ended the sign-in at ${last.trim()}`
-    : 'Not signed in, and this browser keeps no record of a sign-out: it was never signed in here, or its site data was cleared';
 }
 
 export function buildCooClient(settings: BandSettings, globals: StartGlobals): CooClient {
@@ -163,17 +136,7 @@ export function buildCooClient(settings: BandSettings, globals: StartGlobals): C
     version: () => globals.game?.modules?.get?.(MODULE_ID)?.version ?? 'unknown',
     /* Lasting, so a GM mid-fight cannot miss it: until they sign in again nothing reaches Telegram. */
     lostSession: (status) => {
-      activity.record(
-        'session',
-        `ComeOnOverUno ended the sign-in (refresh answered ${String(status)})`
-      );
-      void Promise.resolve(
-        settings.set(
-          MODULE_ID,
-          SIGN_OUT_SETTING,
-          `${new Date().toISOString()} refresh answered ${String(status)}`
-        )
-      ).catch(() => undefined);
+      activity.record('session', noteSignOut(settings, status));
       globals.ui?.notifications?.warn?.(LOST_SESSION, { permanent: true });
     },
     noSession: () => {
@@ -219,7 +182,7 @@ export function startBands(
     });
   }
   reporter.seed();
-  const history = signInHistory(settings);
+  const history = signInHistory(settings, isSignedIn(settings));
   if (history !== null) {
     activity.record('session', history);
   }
