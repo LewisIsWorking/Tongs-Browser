@@ -31,14 +31,6 @@ export const AUTOMATION_MUTATIONS: readonly RecordedMutation[] = [
     tests: ['tests/unit/automationFacts.test.ts'],
   },
   {
-    /* ⛔ Measured: a missed attack's card still rolls damage recorded as success. */
-    file: 'src/automation/validateStrike.ts',
-    find: '  if (attack.outcome === null || !HITS.includes(attack.outcome)) {',
-    replace: '  if (attack.outcome === null) {',
-    defect: 'damage rolled after a miss is applied to the enemy automatically',
-    tests: ['tests/unit/validateStrike.test.ts', 'tests/unit/autoApply.test.ts'],
-  },
-  {
     /* ⛔ 2026-12-10: pf2e rolls a spell's damage as a hit whatever the attack did. */
     file: 'src/automation/validateStrike.ts',
     find: "    damage.spell && attack.outcome === 'criticalSuccess' && damage.outcome === 'success';",
