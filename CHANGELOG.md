@@ -1,5 +1,11 @@
 # tongs-browser
 
+## 0.73.4
+
+### Patch Changes
+
+- [#534](https://github.com/LewisIsWorking/Tongs-Browser/pull/534) [`49085f5`](https://github.com/LewisIsWorking/Tongs-Browser/commit/49085f536537ff0d28f4cd72e772c530b0fa153a) Thanks [@LewisIsWorking](https://github.com/LewisIsWorking)! - Auto-apply no longer declines a real hit when two attacks were rolled before their damage (Flurry of Blows, Hunted Shot, Double Slice). Each damage roll now spends one unspent hit before it, so a hit followed by a miss applies, and a hit still never takes two damage rolls.
+
 ## 0.73.3
 
 ### Patch Changes
