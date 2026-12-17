@@ -1,5 +1,11 @@
 # tongs-browser
 
+## 0.73.6
+
+### Patch Changes
+
+- [#538](https://github.com/LewisIsWorking/Tongs-Browser/pull/538) [`22f7c36`](https://github.com/LewisIsWorking/Tongs-Browser/commit/22f7c36d8704294cce8b42db65e43751af09435a) Thanks [@LewisIsWorking](https://github.com/LewisIsWorking)! - Stay signed in to ComeOnOverUno when a refresh answer is lost: a refresh that got no answer (dropped connection), a 409 or a 504 is retried within COO's 30-second window, marked `lostAnswer`, so COO hands out a fresh token instead of later treating the kept one as stolen and ending the sign-in.
+
 ## 0.73.5
 
 ### Patch Changes
