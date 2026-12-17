@@ -1,4 +1,5 @@
 import type { BandPost, CooPorts, CooResponse, PostOutcome } from './cooTypes.js';
+import { REFUSED, refreshOnce } from './refreshRetry.js';
 
 interface Tokens {
   readonly accessToken?: unknown;
@@ -8,9 +9,6 @@ interface Tokens {
 
 /** A minute's margin, so a token about to expire is refreshed rather than sent and refused. */
 const EARLY_MS = 60_000;
-
-/** The refresh answers that mean COO no longer accepts the kept token. */
-const REFUSED = new Set([400, 401, 403]);
 
 /**
  * The header carrying a helper visit's key (2026-12-08). COO's helper GM is a hidden browser on COO's own server that
@@ -149,7 +147,11 @@ export class CooClient {
       }
       return null;
     }
-    const response = await this.send('/api/auth/refresh', { refreshToken });
+    const response = await refreshOnce(
+      (body) => this.send('/api/auth/refresh', body),
+      refreshToken,
+      this.ports.wait
+    );
     if (response.status !== 200) {
       this.access = null;
       /* ⚠️ Only a refusal ends the sign-in: a 502 while COO redeploys says nothing about the token. */

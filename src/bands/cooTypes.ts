@@ -9,6 +9,8 @@ export interface CooPorts {
   readonly refreshToken: () => string;
   readonly saveRefreshToken: (token: string) => Promise<void>;
   readonly now: () => number;
+  /** Waits before retrying a refresh whose answer may be lost; `setTimeout` when left out. */
+  readonly wait?: (ms: number) => Promise<void>;
   /** The installed Tongs version, stamped on every signed-in post so a message shows what sent it. */
   readonly version?: () => string;
   /**
