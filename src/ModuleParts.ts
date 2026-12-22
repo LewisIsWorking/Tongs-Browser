@@ -173,6 +173,7 @@ export function buildModuleParts(options: TongsBrowserOptions, self: ModuleSelf)
       diagnostics.countGestureInput(input.type);
       gestures.handleInput(input);
     },
+    onHidden: gestures.reset.bind(gestures),
     suppressNativeTouch: options.suppressNativeTouch ?? ((): boolean => true),
     now: () => Date.now(),
   });
