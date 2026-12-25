@@ -1,5 +1,11 @@
 # tongs-browser
 
+## 0.74.0
+
+### Minor Changes
+
+- [#542](https://github.com/LewisIsWorking/Tongs-Browser/pull/542) [`a7c02fd`](https://github.com/LewisIsWorking/Tongs-Browser/commit/a7c02fd70b30b8a606c7c30cb3e8a6167978a960) Thanks [@LewisIsWorking](https://github.com/LewisIsWorking)! - Characters in no campaign's party, such as ones moved to a "Former" party, have their hits, HP changes, breathers and encounters told again: Tongs reads the campaign from the scene they are on, when it is named like "C06 | The Sun Temple". A party's own campaign still always wins.
+
 ## 0.73.6
 
 ### Patch Changes
