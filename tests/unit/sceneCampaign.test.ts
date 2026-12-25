@@ -127,6 +127,57 @@ describe('a character in the Former party', () => {
     expect(ports.campaign('Scene.s1.Token.t')).toEqual(c06);
   });
 
+  describe('that COO made, with a note of where each came from', () => {
+    /** On a map no campaign is named for, so only the note can answer. */
+    const noted = (former: unknown, fighters: object[] = [jiYun]) => ({
+      ...game,
+      actors: [
+        party('Kibwe', 'C06', [{ uuid: 'Actor.kai' }]),
+        {
+          ...party('C06: Former', undefined, [{ uuid: jiYun.uuid }, { uuid: 'Actor.tarsus' }]),
+          flags: { coo: { former } },
+        },
+      ],
+      scenes: [{ id: 's1', name: 'Tavern', tokens: [{ actorId: 'jiyun' }] }],
+      combats: {
+        contents: [
+          {
+            id: 'c1',
+            combatants: {
+              contents: fighters.map((actor) => ({ tokenId: 't', sceneId: 's1', actor })),
+            },
+          },
+        ],
+      },
+    });
+    const both = { jiyun: { campaign: 'C06' }, tarsus: { campaign: 'C11' } };
+    const fight = (world: object) =>
+      sharedBandPorts({ on: () => 0, off: () => undefined }, { game: world }).campaign(
+        'Scene.s1.Token.t'
+      );
+    const other = (id: string) => ({ ...jiYun, id, uuid: `Actor.${id}`, name: id });
+
+    it('is placed by the note, off any named map', () => {
+      const world = noted(both);
+      expect(campaignOfCharacter(jiYun, world)).toEqual(c06);
+      expect(fight(world)).toEqual(c06);
+    });
+
+    it('never outweighs the party of the fight, and two campaigns stay mixed', () => {
+      expect(fight(noted(both, [other('tarsus'), other('kai')]))).toEqual(c06);
+      expect(fight(noted(both, [jiYun, other('tarsus')])).kind).toBe('mixed');
+    });
+
+    it('ignores a missing or unreadable note, and one for a sheet the party no longer lists', () => {
+      for (const former of [undefined, {}, { jiyun: null }, { jiyun: { campaign: 'Kibwe' } }]) {
+        expect(campaignOfCharacter(jiYun, noted(former)).kind).toBe('none');
+      }
+      expect(campaignOfCharacter(other('ryo'), noted({ ryo: { campaign: 'C06' } })).kind).toBe(
+        'none'
+      );
+    });
+  });
+
   it('has their encounter tracked', async () => {
     const call = vi.fn(() => Promise.resolve({ status: 500, json: () => Promise.resolve({}) }));
     const sync = startEncounterSync(

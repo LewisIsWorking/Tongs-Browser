@@ -1,4 +1,5 @@
 import { MODULE_ID } from '../constants.js';
+import type { FoundryGame } from './foundryGame.js';
 import type { AssignableUser, PartyCandidate, Viewer } from './PartyRoster.js';
 
 /**
@@ -19,44 +20,10 @@ import type { AssignableUser, PartyCandidate, Viewer } from './PartyRoster.js';
  * is a party missing from a list; in the other it is a name a player was never meant to read.
  */
 
+export type { ActorLike, FoundryGame, UserLike } from './foundryGame.js';
+
 /** Foundry's ownership levels, by the names its own `CONST` uses. */
 const LIMITED = 'LIMITED';
-
-/** An actor, described only as far as listing parties needs. */
-export interface ActorLike {
-  readonly uuid?: string;
-  readonly name?: string;
-  readonly type?: string;
-  readonly isOwner?: boolean;
-  testUserPermission?: (user: unknown, level: string) => boolean;
-  getFlag?: (scope: string, key: string) => unknown;
-  /** A party's own member list: `system.details.members`, each `{ uuid }`. */
-  readonly system?: {
-    readonly details?: { readonly members?: readonly { readonly uuid?: unknown }[] };
-  };
-}
-
-export interface UserLike {
-  readonly id?: string;
-  readonly name?: string;
-  readonly isGM?: boolean;
-  readonly active?: boolean;
-}
-
-/** Foundry's `game`, described only as far as this reads it. */
-export interface FoundryGame {
-  /** PF2e adds `party`: the world's active party, "The Party" unless a GM chose another. */
-  readonly actors?: Iterable<ActorLike> & { readonly party?: ActorLike | null };
-  readonly users?: Iterable<UserLike>;
-  readonly scenes?: Iterable<{
-    readonly id?: string;
-    readonly name?: string;
-    readonly tokens?: Iterable<{ readonly actorId?: string | null }>;
-  }>;
-  readonly user?: UserLike;
-  /** The running world, "c05": a world named for one campaign is that campaign's (`withWorldCampaign`). */
-  readonly world?: { readonly id?: string };
-}
 
 export interface PartyAccessOptions {
   /** Read live rather than captured: a scene change or a reconnect replaces these collections. */
@@ -81,6 +48,8 @@ export interface PartyCampaignEntry {
   readonly members: readonly string[];
   /** The world's primary party (PF2e's active party). Added 2026-10-08: new players' sheets default to it. */
   readonly primary?: boolean;
+  /** Raw: COO's note of where each former member came from, by actor id; see `bands/formerCampaign.ts`. */
+  readonly former?: unknown;
 }
 
 /**
@@ -166,6 +135,7 @@ export function readPartyCampaigns(options: PartyAccessOptions): PartyCampaignEn
           typeof member.uuid === 'string' ? [member.uuid] : []
         ),
         primary: primary !== undefined && actor.uuid === primary,
+        former: actor.flags?.coo?.former,
       });
     }
   }

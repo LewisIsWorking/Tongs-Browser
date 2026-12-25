@@ -7,6 +7,7 @@ import { HpLogReporter } from './HpLogReporter.js';
 import type { HpLogOutcome } from './HpLogReporter.js';
 import { campaignForCombat, normalizeCampaign, withWorldCampaign } from './partyCampaign.js';
 import type { CampaignChoice } from './partyCampaign.js';
+import { withFormerCampaign } from './formerCampaign.js';
 import { characterScenes, withSceneCampaign } from './sceneCampaign.js';
 import type { StartGlobals } from './startBands.js';
 
@@ -37,14 +38,16 @@ export function campaignOfCharacter(actor: unknown, game: FoundryGame | undefine
   const uuid = worldUuid(actor);
   const name = (actor as ActorRef | null)?.name;
   const parties = readPartyCampaigns({ getGame: () => game });
-  const choice = campaignForCombat([
-    {
-      name: typeof name === 'string' ? name : 'an unnamed character',
-      campaigns: parties
-        .filter((party) => uuid !== null && party.members.includes(uuid))
-        .map((party) => normalizeCampaign(party.campaign)),
-    },
-  ]);
+  const choice = withFormerCampaign(parties, (listed) =>
+    campaignForCombat([
+      {
+        name: typeof name === 'string' ? name : 'an unnamed character',
+        campaigns: listed
+          .filter((party) => uuid !== null && party.members.includes(uuid))
+          .map((party) => normalizeCampaign(party.campaign)),
+      },
+    ])
+  );
   return withSceneCampaign(
     withWorldCampaign(choice, game?.world?.id),
     uuid === null ? [] : characterScenes(readScenes(game), uuid.replace(/^Actor\./, '')),
