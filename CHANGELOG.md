@@ -1,5 +1,11 @@
 # tongs-browser
 
+## 0.76.0
+
+### Minor Changes
+
+- [#546](https://github.com/LewisIsWorking/Tongs-Browser/pull/546) [`9d939b5`](https://github.com/LewisIsWorking/Tongs-Browser/commit/9d939b54ec95dd86b51a3b17424c73d54f950c50) Thanks [@LewisIsWorking](https://github.com/LewisIsWorking)! - A Strike a GM rolls now rolls its own damage, or critical damage, as soon as it hits. It is a world setting, "Auto-roll damage when a Strike hits", so it works on whichever computer the GM uses, and it can be turned off or widened to everyone's Strikes. It waits for a person when a flat check comes first or after a reroll, and stands down when PF2e Workbench's own auto-roll is on.
+
 ## 0.75.0
 
 ### Minor Changes
