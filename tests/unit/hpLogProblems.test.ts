@@ -39,7 +39,7 @@ describe('an HP change that cannot be recorded', () => {
     await hurt(40);
 
     expect(warnings).toEqual([
-      "Tongs Browser did not record Lorn's HP change: their parties are in C04 and C06, so it cannot tell which campaign it belongs to.",
+      "Tongs Browser did not add Lorn's HP change to their HP history: their parties are in C04 and C06, so it cannot tell which campaign it belongs to.",
     ]);
   });
 
@@ -53,8 +53,8 @@ describe('an HP change that cannot be recorded', () => {
     await hurt(30);
 
     expect(warnings).toEqual([
-      'Tongs Browser could not record the HP change of Lorn.',
-      'Tongs Browser could not record the HP change of Lorn.',
+      "Tongs Browser could not add Lorn's HP change to their HP history.",
+      "Tongs Browser could not add Lorn's HP change to their HP history.",
     ]);
   });
 

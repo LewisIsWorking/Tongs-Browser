@@ -1,6 +1,7 @@
 import { readPartyCampaigns, readScenes } from '../foundry/PartyAccess.js';
 import type { FoundryGame } from '../foundry/PartyAccess.js';
 import type { SharedBandPorts } from './bandPorts.js';
+import { viewsForActor } from './bandTokens.js';
 import type { CooClient } from './CooClient.js';
 import type { HpChangePost } from './hpChange.js';
 import { HpLogReporter } from './HpLogReporter.js';
@@ -55,6 +56,33 @@ export function campaignOfCharacter(actor: unknown, game: FoundryGame | undefine
   );
 }
 
+/**
+ * A character no party, note, world name or scene places takes the campaign of the fight they are in. Added 2026-12-25.
+ *
+ * ⛔ In C06 Lewis saw a warning about Daichi for a hit that was posted. Read from the code, not from the notice: the
+ * others in a fight place the post, while the HP log asked about the character alone, warned that no party lists them,
+ * and lost the change. A hit that can be told can be recorded, so both now end at the same answer. Fights that
+ * disagree still name none.
+ */
+export function withFightCampaign(
+  choice: CampaignChoice,
+  actor: unknown,
+  globals: StartGlobals,
+  campaignOfToken: SharedBandPorts['campaign']
+): CampaignChoice {
+  if (choice.kind !== 'none') {
+    return choice;
+  }
+  const codes = new Set(
+    viewsForActor(actor, globals).flatMap((view) => {
+      const fight = view === null ? null : campaignOfToken(view.tokenUuid);
+      return fight?.kind === 'one' ? [fight.code] : [];
+    })
+  );
+  const [only] = codes;
+  return only !== undefined && codes.size === 1 ? { kind: 'one', code: only } : choice;
+}
+
 export async function postHpChange(
   client: Pick<CooClient, 'call'>,
   campaign: string,
@@ -90,7 +118,8 @@ export function buildHpLog(
     causeFor: shared.causeFor,
     warn: shared.warn,
     actors: () => game()?.actors ?? [],
-    campaignOf: (actor) => campaignOfCharacter(actor, game()),
+    campaignOf: (actor) =>
+      withFightCampaign(campaignOfCharacter(actor, game()), actor, globals, shared.campaign),
     post: async (campaign, change) => postHpChange(client, campaign, change),
     now: () => Date.now(),
   });

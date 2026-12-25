@@ -96,6 +96,14 @@ player character is hurt: the damage, from what, and the HP left, with the chara
   (`withSceneCampaign`). The code must come before a `|` and belong to a party in the world, and a character with
   tokens on two campaigns' scenes is still not placed. Used by bands, hits, the HP record, breathers and the tracker.
 
+## Fixed 2026-12-25: a hit that is posted is also recorded
+
+- In C06 Foundry showed Lewis a warning about Daichi, yet the hit on Daichi reached Telegram. The exact words were not
+  kept; the code has one path that does this. The post asks about the whole fight, which another character's party
+  answers; the HP record asked about the character alone, warned that no party lists them, and lost the change.
+- A character nothing else places now takes the campaign of the fight they are in (`withFightCampaign`), so the two
+  agree. Out of a fight the warning still shows, and it now says it is the HP history that missed the change.
+
 ## Decided 2026-12-08: a world named for one campaign is that campaign's
 
 - **C05 lost a whole fight's hits** because no party in its world had a campaign set, and the only sign was a
