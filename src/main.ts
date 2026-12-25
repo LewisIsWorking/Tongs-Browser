@@ -12,6 +12,7 @@ import { applySetting, readGestureConfig } from './settings/ApplySetting.js';
 import { SceneControlToggle } from './settings/SceneControlToggle.js';
 import { SettingsStore } from './settings/SettingsStore.js';
 import { registerAutoApplySetting } from './automation/startAutoApply.js';
+import { registerAutoDamageSetting } from './automation/startAutoDamage.js';
 import { registerSpellSavesSetting } from './automation/startSpellSaves.js';
 import { registerSpellDamageSetting } from './automation/startSpellDamage.js';
 import { buildCooClient, registerBandMenus, registerBandSettings } from './bands/startBands.js';
@@ -67,6 +68,7 @@ Hooks.once('init', () => {
   });
   store.registerAll();
   registerAutoApplySetting(settingsApi);
+  registerAutoDamageSetting(settingsApi);
   registerSpellSavesSetting(settingsApi);
   registerSpellDamageSetting(settingsApi);
   registerBandSettings(settingsApi);

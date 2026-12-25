@@ -1,4 +1,5 @@
 import { AUTOMATION_MUTATIONS } from './automation.ts';
+import { AUTO_DAMAGE_MUTATIONS } from './autoDamage.ts';
 import { BANDS_MUTATIONS } from './bands.ts';
 import { ENCOUNTER_MUTATIONS } from './encounter.ts';
 import { ENEMIES_MUTATIONS } from './enemies.ts';
@@ -29,6 +30,7 @@ export const RECORDED: readonly RecordedMutation[] = [
   ...INTERACTION_MUTATIONS,
   ...DECK_MUTATIONS,
   ...AUTOMATION_MUTATIONS,
+  ...AUTO_DAMAGE_MUTATIONS,
   ...STRIKE_PAIRING_MUTATIONS,
   ...SPELL_CAST_MUTATIONS,
   ...ENEMIES_MUTATIONS,
