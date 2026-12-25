@@ -4,7 +4,8 @@ Phase 2: players' checked strike damage applied to enemies, enemies' saves again
 rolled, and those spells' basic-save damage applied by degree of success, without waiting for the GM.
 Enemies' checked strikes and basic-save spells on player characters too (2026-09-28), under settings of
 their own.
-Each is off per world until a GM turns it on.
+Each is off per world until a GM turns it on, except rolling a Strike's damage when it hits (2026-12-25),
+which is on for the Strikes a GM rolls.
 
 | File                      | What it is                                                                   |
 | ------------------------- | ---------------------------------------------------------------------------- |
@@ -28,6 +29,8 @@ Each is off per world until a GM turns it on.
 | `SpellDamage.ts`          | Applying basic-save spell damage by degree, queued while no full GM          |
 | `startSpellDamage.ts`     | Its own world setting, the spell's rule at its cast rank, and its hooks      |
 | `startAutoApply.ts`       | The world setting, and connecting the automation to Foundry's hooks          |
+| `autoDamageRule.ts`       | Which attack cards roll their own damage at once, and with which button      |
+| `startAutoDamage.ts`      | Its world setting, standing down for Workbench, and pressing PF2e's button   |
 
 ## Decided with Lewis, 2026-09-14
 
@@ -72,6 +75,18 @@ Each is off per world until a GM turns it on.
   miss were both rolled before the damage, and the damage paired with the latest attack, the miss.
 - **Each damage roll spends one hit.** Oldest first, every damage card takes the latest unspent hit before it whose
   degree fits; the card being checked gets what is left. A hit never takes two damage rolls.
+
+## Rolling the damage, 2026-12-25
+
+- Lewis: "TONGs didn't auto roll damage", Fangerous's rapier hit in C06. Tongs had never rolled it. PF2e
+  Workbench's "Autoroll damage for strikes that hit" does, but each browser keeps its own copy of that choice.
+- **`autoRollStrikeDamage` is a world setting**: off, Strikes a GM rolls (the default), or everyone's. The
+  roller's own browser presses the card's Damage or Critical button, so the roll is PF2e's and is then applied,
+  or not, by the settings above.
+- **Left to a person:** a miss, a reroll, a player's hidden attack, and a hit that still needs a flat check
+  (concealed, hidden, invisible or undetected target; blinded or dazzled attacker). Spell attacks too, for now.
+- **Stands down when Workbench would roll** the same hit in the same browser, so a hit never rolls twice.
+- ⚠️ Read from pf2e 8.7.2 and Workbench 7.7.6 as served by the live Foundry, not yet measured on a live card.
 
 ## Measured, not assumed (pf2e 8.5.0)
 

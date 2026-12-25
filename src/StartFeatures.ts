@@ -1,4 +1,6 @@
 import { startAutoApply } from './automation/startAutoApply.js';
+import { startAutoDamage } from './automation/startAutoDamage.js';
+import type { AutoDamageGlobals } from './automation/startAutoDamage.js';
 import { startSaveSummary } from './automation/startSaveSummary.js';
 import { startSpellSaves } from './automation/startSpellSaves.js';
 import { startSpellDamage } from './automation/startSpellDamage.js';
@@ -84,6 +86,8 @@ export function startFeatures(parts: FeatureParts): void {
   const { deck, hooks, settings, globals, client } = parts;
   /* Phase 2: off per world until a GM turns it on. See automation/startAutoApply.ts. */
   startAutoApply(deck, hooks, settings, globals as AutoGlobals);
+  /* A Strike that hits rolls its own damage (2026-12-25): on for GMs. See automation/autoDamageRule.ts. */
+  startAutoDamage(hooks, settings, globals as AutoDamageGlobals, parts.document);
   startSpellSaves(deck, hooks, settings, globals as AutoGlobals, parts.document);
   /* The saves card and the caster's pop-up (2026-10-07), told by spell damage when its damage lands. */
   const summary = startSaveSummary(hooks, settings, globals);

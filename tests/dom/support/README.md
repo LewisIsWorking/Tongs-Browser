@@ -11,6 +11,7 @@ Fixtures shared by the DOM tests. Nothing here asserts anything.
 | `keyboardRecording.ts`   | Capturing what the keyboard synthesizer dispatched        |
 | `welcomePlayer.ts`       | A player's browser for the new-player welcome             |
 | `dualClassWorld.ts`      | A player's browser with dual class started                |
+| `autoDamageWorld.ts`     | A GM whose Strikes hit, every damage button press kept    |
 
 ## Why `touchEvents.ts` builds plain `Event`s
 
