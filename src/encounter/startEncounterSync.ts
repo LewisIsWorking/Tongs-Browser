@@ -4,10 +4,12 @@ import { nameRules } from '../bands/bandTokens.js';
 import type { BandGlobals } from '../bands/bandTokens.js';
 import { combatCampaign } from '../bands/combatCampaign.js';
 import type { CampaignCombat } from '../bands/combatCampaign.js';
+import { combatScenes, withSceneCampaign } from '../bands/sceneCampaign.js';
+import type { SceneCombat } from '../bands/sceneCampaign.js';
 import type { CooClient } from '../bands/CooClient.js';
 import { MODULE_ID } from '../constants.js';
 import { logger } from '../core/Logger.js';
-import { readPartyCampaigns, readUsers } from '../foundry/PartyAccess.js';
+import { readPartyCampaigns, readScenes, readUsers } from '../foundry/PartyAccess.js';
 import type { FoundryGame } from '../foundry/PartyAccess.js';
 import { EncounterSync } from './EncounterSync.js';
 import { readEncounter } from './encounterSnapshot.js';
@@ -89,11 +91,15 @@ export function startEncounterSync(
 ): EncounterSync {
   const sync = new EncounterSync({
     role: () => automationRole(globals),
-    campaign: (combat) =>
-      combatCampaign(
-        combat as CampaignCombat,
-        readPartyCampaigns({ getGame: () => globals.game as FoundryGame | undefined })
-      ),
+    campaign: (combat) => {
+      const game = globals.game as FoundryGame | undefined;
+      const parties = readPartyCampaigns({ getGame: () => game });
+      return withSceneCampaign(
+        combatCampaign(combat as CampaignCombat, parties),
+        combatScenes(readScenes(game), combat as SceneCombat),
+        parties
+      );
+    },
     read: (combat, ended) =>
       readEncounter(combat, readPlayerLinks(settings), nameRules(globals), ended),
     trackerId: (combat) => {

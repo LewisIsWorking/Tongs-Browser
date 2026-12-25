@@ -1,4 +1,4 @@
-import { readPartyCampaigns } from '../foundry/PartyAccess.js';
+import { readPartyCampaigns, readScenes } from '../foundry/PartyAccess.js';
 import type { FoundryGame } from '../foundry/PartyAccess.js';
 import type { SharedBandPorts } from './bandPorts.js';
 import type { CooClient } from './CooClient.js';
@@ -7,6 +7,7 @@ import { HpLogReporter } from './HpLogReporter.js';
 import type { HpLogOutcome } from './HpLogReporter.js';
 import { campaignForCombat, normalizeCampaign, withWorldCampaign } from './partyCampaign.js';
 import type { CampaignChoice } from './partyCampaign.js';
+import { characterScenes, withSceneCampaign } from './sceneCampaign.js';
 import type { StartGlobals } from './startBands.js';
 
 /**
@@ -44,7 +45,11 @@ export function campaignOfCharacter(actor: unknown, game: FoundryGame | undefine
         .map((party) => normalizeCampaign(party.campaign)),
     },
   ]);
-  return withWorldCampaign(choice, game?.world?.id);
+  return withSceneCampaign(
+    withWorldCampaign(choice, game?.world?.id),
+    uuid === null ? [] : characterScenes(readScenes(game), uuid.replace(/^Actor\./, '')),
+    parties
+  );
 }
 
 export async function postHpChange(

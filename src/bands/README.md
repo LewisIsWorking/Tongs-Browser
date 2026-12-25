@@ -13,6 +13,7 @@ player character is hurt: the damage, from what, and the HP left, with the chara
 | `attackerView.ts`       | Whether players may be told who dealt a hit, and with which picture           |
 | `partyCampaign.ts`      | Which campaign a combat belongs to, from its player characters' parties       |
 | `combatCampaign.ts`     | Reading those parties' campaign flags from the encounter a creature is in     |
+| `sceneCampaign.ts`      | The campaign a scene is named for, when no campaign's party lists a character |
 | `partyCampaignsMenu.ts` | The GM-only menu that sets each party's campaign                              |
 | `settingsMenu.ts`       | A GM-only settings button that opens something, as an ApplicationV2           |
 | `bandCause.ts`          | What changed an enemy's HP, in words for the GM's DM, or "manual change"      |
@@ -83,6 +84,14 @@ player character is hurt: the damage, from what, and the HP left, with the chara
 - **A player's** is a `type: "character"` actor, owned or not, or anything a player owns. NPCs and hazards are not.
 - A condition on the actor itself (persistent damage) is nobody's attack and keeps its name. The GM's DM keeps
   the full cause.
+
+## Decided 2026-12-25: a former character's campaign is their scene's
+
+- Lewis moved two characters into a "Former" party and still wants their HP changes and fights told. That party holds
+  characters of every campaign in a shared world, so it can carry no single code.
+- When no party or world name answers, the scene does: "C06 | 10/The Sun Temple of Kibwe" is C06
+  (`withSceneCampaign`). The code must come before a `|` and belong to a party in the world, and a character with
+  tokens on two campaigns' scenes is still not placed. Used by bands, hits, the HP record, breathers and the tracker.
 
 ## Decided 2026-12-08: a world named for one campaign is that campaign's
 
