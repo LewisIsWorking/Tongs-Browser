@@ -4,6 +4,7 @@ import { nameRules } from '../bands/bandTokens.js';
 import type { BandGlobals } from '../bands/bandTokens.js';
 import { combatCampaign } from '../bands/combatCampaign.js';
 import type { CampaignCombat } from '../bands/combatCampaign.js';
+import { withFormerCampaign } from '../bands/formerCampaign.js';
 import { combatScenes, withSceneCampaign } from '../bands/sceneCampaign.js';
 import type { SceneCombat } from '../bands/sceneCampaign.js';
 import type { CooClient } from '../bands/CooClient.js';
@@ -95,7 +96,7 @@ export function startEncounterSync(
       const game = globals.game as FoundryGame | undefined;
       const parties = readPartyCampaigns({ getGame: () => game });
       return withSceneCampaign(
-        combatCampaign(combat as CampaignCombat, parties),
+        withFormerCampaign(parties, (listed) => combatCampaign(combat as CampaignCombat, listed)),
         combatScenes(readScenes(game), combat as SceneCombat),
         parties
       );

@@ -6,6 +6,7 @@ list you can read, rather than something discovered by grepping for `game.` when
 | File                     | What it is                                                |
 | ------------------------ | --------------------------------------------------------- |
 | `FoundryAccess.ts`       | Reading Foundry's globals, defensively                    |
+| `foundryGame.ts`         | The shape of Foundry's `game`, as far as we read it       |
 | `FoundryActions.ts`      | Doing things to Foundry: control, pan, open               |
 | `CanvasReaders.ts`       | Board size, grid, stage transform                         |
 | `CharacterSheet.ts`      | Opening an actor's sheet                                  |

@@ -9,6 +9,7 @@ import { watchCause } from './causeWatch.js';
 import type { CauseHooks } from './causeWatch.js';
 import { combatCampaign } from './combatCampaign.js';
 import { withWorldCampaign } from './partyCampaign.js';
+import { withFormerCampaign } from './formerCampaign.js';
 import { combatScenes, withSceneCampaign } from './sceneCampaign.js';
 import type { StartGlobals } from './startBands.js';
 import { activity } from './activityLog.js';
@@ -43,7 +44,10 @@ export function sharedBandPorts(hooks: CauseHooks, globals: StartGlobals): Share
       const combat = combatOfToken(globals, tokenUuid);
       const parties = readPartyCampaigns({ getGame: () => game });
       return withSceneCampaign(
-        withWorldCampaign(combatCampaign(combat, parties), game?.world?.id),
+        withWorldCampaign(
+          withFormerCampaign(parties, (listed) => combatCampaign(combat, listed)),
+          game?.world?.id
+        ),
         combatScenes(readScenes(game), combat),
         parties
       );

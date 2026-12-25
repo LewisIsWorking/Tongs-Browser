@@ -13,6 +13,7 @@ player character is hurt: the damage, from what, and the HP left, with the chara
 | `attackerView.ts`       | Whether players may be told who dealt a hit, and with which picture           |
 | `partyCampaign.ts`      | Which campaign a combat belongs to, from its player characters' parties       |
 | `combatCampaign.ts`     | Reading those parties' campaign flags from the encounter a creature is in     |
+| `formerCampaign.ts`     | The campaign COO's server noted for a character it moved to a "Former" party  |
 | `sceneCampaign.ts`      | The campaign a scene is named for, when no campaign's party lists a character |
 | `partyCampaignsMenu.ts` | The GM-only menu that sets each party's campaign                              |
 | `settingsMenu.ts`       | A GM-only settings button that opens something, as an ApplicationV2           |
@@ -89,7 +90,9 @@ player character is hurt: the damage, from what, and the HP left, with the chara
 
 - Lewis moved two characters into a "Former" party and still wants their HP changes and fights told. That party holds
   characters of every campaign in a shared world, so it can carry no single code.
-- When no party or world name answers, the scene does: "C06 | 10/The Sun Temple of Kibwe" is C06
+- COO's server makes that party and notes each character's campaign on it (`flags.coo.former`), so that note is asked
+  first (`withFormerCampaign`), and it holds wherever the token stands. It never turns a coded party's fight mixed.
+- A GM can also make such a party by hand, with no notes. When no party, note or world name answers, the scene does: "C06 | 10/The Sun Temple of Kibwe" is C06
   (`withSceneCampaign`). The code must come before a `|` and belong to a party in the world, and a character with
   tokens on two campaigns' scenes is still not placed. Used by bands, hits, the HP record, breathers and the tracker.
 
