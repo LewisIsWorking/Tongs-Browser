@@ -48,6 +48,11 @@ export interface FoundryGame {
   /** PF2e adds `party`: the world's active party, "The Party" unless a GM chose another. */
   readonly actors?: Iterable<ActorLike> & { readonly party?: ActorLike | null };
   readonly users?: Iterable<UserLike>;
+  readonly scenes?: Iterable<{
+    readonly id?: string;
+    readonly name?: string;
+    readonly tokens?: Iterable<{ readonly actorId?: string | null }>;
+  }>;
   readonly user?: UserLike;
   /** The running world, "c05": a world named for one campaign is that campaign's (`withWorldCampaign`). */
   readonly world?: { readonly id?: string };
@@ -165,6 +170,24 @@ export function readPartyCampaigns(options: PartyAccessOptions): PartyCampaignEn
     }
   }
   return entries;
+}
+
+/** A scene's name and the world actors with a token on it. */
+export interface SceneEntry {
+  readonly id: string;
+  readonly name: string;
+  readonly actorIds: readonly string[];
+}
+
+/** Every scene, for `bands/sceneCampaign.ts`. ⛔ GM ONLY, as above: a scene's name can spoil what is coming. */
+export function readScenes(game: FoundryGame | undefined): SceneEntry[] {
+  return game?.user?.isGM !== true
+    ? []
+    : [...(game.scenes ?? [])].map((scene) => ({
+        id: scene.id ?? '',
+        name: scene.name ?? '',
+        actorIds: [...(scene.tokens ?? [])].flatMap(({ actorId }) => actorId ?? []),
+      }));
 }
 
 /** Who is asking. Absent or unidentifiable reads as a player, which is the safer of the two. */

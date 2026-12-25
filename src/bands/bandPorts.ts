@@ -1,5 +1,5 @@
 import { automationRole } from '../automation/automationRole.js';
-import { readPartyCampaigns } from '../foundry/PartyAccess.js';
+import { readPartyCampaigns, readScenes } from '../foundry/PartyAccess.js';
 import type { FoundryGame } from '../foundry/PartyAccess.js';
 import { readSeenAttacker } from './attackerView.js';
 import { MANUAL_CAUSE } from './bandCause.js';
@@ -9,6 +9,7 @@ import { watchCause } from './causeWatch.js';
 import type { CauseHooks } from './causeWatch.js';
 import { combatCampaign } from './combatCampaign.js';
 import { withWorldCampaign } from './partyCampaign.js';
+import { combatScenes, withSceneCampaign } from './sceneCampaign.js';
 import type { StartGlobals } from './startBands.js';
 import { activity } from './activityLog.js';
 
@@ -37,14 +38,16 @@ export function sharedBandPorts(hooks: CauseHooks, globals: StartGlobals): Share
   };
   return {
     role: () => automationRole(globals),
-    campaign: (tokenUuid) =>
-      withWorldCampaign(
-        combatCampaign(
-          combatOfToken(globals, tokenUuid),
-          readPartyCampaigns({ getGame: () => globals.game as FoundryGame | undefined })
-        ),
-        globals.game?.world?.id
-      ),
+    campaign: (tokenUuid) => {
+      const game = globals.game as FoundryGame | undefined;
+      const combat = combatOfToken(globals, tokenUuid);
+      const parties = readPartyCampaigns({ getGame: () => game });
+      return withSceneCampaign(
+        withWorldCampaign(combatCampaign(combat, parties), game?.world?.id),
+        combatScenes(readScenes(game), combat),
+        parties
+      );
+    },
     causeFor: async (actor) => {
       const uuid = uuidOf(actor);
       return uuid === null
