@@ -1,5 +1,11 @@
 # tongs-browser
 
+## 0.75.0
+
+### Minor Changes
+
+- [#544](https://github.com/LewisIsWorking/Tongs-Browser/pull/544) [`8990925`](https://github.com/LewisIsWorking/Tongs-Browser/commit/899092535fd188f7bb74e1029cb0fda230e5253d) Thanks [@LewisIsWorking](https://github.com/LewisIsWorking)! - Characters ComeOnOver moved to a "Former" party keep posting to the campaign they came from, on any map: Tongs now reads the campaign ComeOnOver noted for each of them, and only falls back to the scene's name when there is no note.
+
 ## 0.74.0
 
 ### Minor Changes
