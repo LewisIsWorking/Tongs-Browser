@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { HpLogQueue } from '../../src/bands/hpLogQueue.js';
 import { HpLogReporter } from '../../src/bands/HpLogReporter.js';
 import type { HpLogOutcome } from '../../src/bands/HpLogReporter.js';
 import type { CampaignChoice } from '../../src/bands/partyCampaign.js';
@@ -14,6 +15,15 @@ const lorn = (hp: number) => ({
   system: { attributes: { hp: { value: hp, max: 52 } } },
 });
 
+const memoryQueue = (warnings: string[]) =>
+  new HpLogQueue({
+    load: () => null,
+    save: () => undefined,
+    warn: (message) => warnings.push(message),
+  });
+
+const timers = { set: () => 0, clear: () => undefined };
+
 const reporter = (choice: CampaignChoice, post: () => Promise<HpLogOutcome>) => {
   const warnings: string[] = [];
   const log = new HpLogReporter({
@@ -24,6 +34,9 @@ const reporter = (choice: CampaignChoice, post: () => Promise<HpLogOutcome>) => 
     causeFor: () => Promise.resolve({ gm: 'manual change', shown: null }),
     warn: (message) => warnings.push(message),
     now: () => 0,
+    newChangeId: () => 'change-1',
+    pending: memoryQueue(warnings),
+    timers,
   });
   const hurt = async (hp: number) =>
     log.onActorUpdated(lorn(hp), { system: { attributes: { hp: { value: hp } } } });
@@ -43,7 +56,7 @@ describe('an HP change that cannot be recorded', () => {
     ]);
   });
 
-  it('tells the GM every time a post fails or throws', async () => {
+  it('warns once when a post fails or throws, and keeps trying', async () => {
     let calls = 0;
     const { warnings, hurt } = reporter({ kind: 'one', code: 'C06' }, () =>
       ++calls === 1 ? Promise.resolve('failed') : Promise.reject(new Error('offline'))
@@ -53,8 +66,7 @@ describe('an HP change that cannot be recorded', () => {
     await hurt(30);
 
     expect(warnings).toEqual([
-      "Tongs Browser could not add Lorn's HP change to their HP history.",
-      "Tongs Browser could not add Lorn's HP change to their HP history.",
+      'Tongs Browser could not record the HP change of Lorn. Tongs Browser will keep trying.',
     ]);
   });
 
@@ -81,6 +93,9 @@ describe('an HP change that cannot be recorded', () => {
       causeFor: () => Promise.resolve({ gm: 'manual change', shown: null }),
       warn: () => undefined,
       now: () => 0,
+      newChangeId: () => 'change-1',
+      pending: memoryQueue([]),
+      timers,
     });
     const odd = { ...lorn(10), id: undefined, name: undefined };
 
@@ -103,6 +118,9 @@ describe('an HP change that cannot be recorded', () => {
       causeFor: () => Promise.resolve({ gm: 'manual change', shown: null }),
       warn: () => undefined,
       now: () => 0,
+      newChangeId: () => 'change-1',
+      pending: memoryQueue([]),
+      timers,
     });
     log.seed();
     await log.onActorUpdated(lorn(40), { system: { attributes: { hp: { value: 40 } } } });
