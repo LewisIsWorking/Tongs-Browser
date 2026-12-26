@@ -32,6 +32,8 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+      # To start auto-merge.yml once the Version Packages PR is there (the last step of this job).
+      actions: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -99,6 +101,17 @@ jobs:
           # URL of a SPECIFIC release, which does not exist unless it is attached here.
           gh release upload "v${VERSION}" module.zip module.json --clobber
           echo "Attached module.zip and module.json to v${VERSION}."
+
+      # 2026-12-26: the Version Packages PR gets no checks, and a Release started by the bot token raises no
+      # workflow_run, so nothing told the sweep it was there. It waited for GitHub's timer, which fires hours
+      # apart, and a fix could miss Foundry's nightly module update. A dispatch may still start the sweep.
+      - name: Have the version pull request merged
+        if: steps.changesets.outputs.hasChangesets == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BASE: ${{ github.ref_name }}
+        run: gh api -X POST "repos/$REPO/actions/workflows/auto-merge.yml/dispatches" -f ref="$BASE"
 
   attach:
     name: Attach module.zip to an existing tag
