@@ -44,15 +44,27 @@ export class LoadingHistory {
 
   /** The typical seconds of each stage for `worldId`, or for the world opened last when it is not known yet. */
   public typical(worldId?: string | null): StageSeconds {
+    return this.perStage(worldId, median);
+  }
+
+  /** The seconds after which each stage of `worldId` counts as slow; nothing for a stage never timed. */
+  public slowAfter(worldId?: string | null): StageSeconds {
+    return this.perStage(worldId, slowLimit);
+  }
+
+  private perStage(
+    worldId: string | null | undefined,
+    of: (samples: readonly number[]) => number | null
+  ): StageSeconds {
     const stored = this.read();
     const id = worldId ?? stored.last;
     const world = id === undefined ? undefined : stored.worlds[id];
-    const typical: StageSeconds = {};
+    const seconds: StageSeconds = {};
     for (const stage of LOADING_ORDER) {
-      const middle = median(world?.stages[stage] ?? []);
-      if (middle !== null) typical[stage] = middle;
+      const value = of(world?.stages[stage] ?? []);
+      if (value !== null) seconds[stage] = value;
     }
-    return typical;
+    return seconds;
   }
 
   /** Adds one finished load of `worldId`, keeping the newest few per stage and forgetting the oldest worlds. */
@@ -113,6 +125,19 @@ function parse(value: unknown): Stored {
 
 function isDuration(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value) && value >= 0;
+}
+
+/**
+ * How long a stage may run before it counts as slow: a quarter past the slowest recent load. Never under half as long
+ * again as the middle one, nor under ten seconds past it, so a short stage gets some room; and otherwise never over
+ * three times the middle one, so one stuck load does not hide the next. Null for none.
+ * ⚠️ The COO portal's world launch bar uses the same rule (FoundryLaunchEstimate in ComeOnOverUno). Change both.
+ */
+export function slowLimit(values: readonly number[]): number | null {
+  const middle = median(values);
+  if (middle === null) return null;
+  const least = Math.max(middle * 1.5, middle + 10);
+  return Math.max(least, Math.min(Math.max(...values) * 1.25, middle * 3));
 }
 
 /** The middle value, or the mean of the middle two; null for none. */

@@ -91,6 +91,16 @@ describe('the loading screen percentage', () => {
     vi.advanceTimersByTime(10_000);
     expect(line()).toBe('Preparing characters and items: 40%, about 30 seconds left');
     vi.advanceTimersByTime(11_000);
+    expect(line()).toMatch(/^Preparing characters and items: \d+%$/);
+  });
+
+  it('says a load is slow only well past the slowest recent one', () => {
+    for (const init of [18, 20, 32]) load('w', [10, init, 5, 10, 5]);
+    const hooks = opening('w');
+    hooks.fire('init');
+    vi.advanceTimersByTime(39_000); // over the usual 20 s and the slowest 32 s, but not by a quarter
+    expect(line()).toMatch(/^Preparing characters and items: \d+%$/);
+    vi.advanceTimersByTime(2_000);
     expect(line()).toMatch(/^Preparing characters and items: \d+%, taking longer than usual$/);
   });
 
