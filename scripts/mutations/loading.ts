@@ -83,4 +83,34 @@ export const LOADING_MUTATIONS: readonly RecordedMutation[] = [
       'any progress notice on the page moves the bar while characters are still being prepared',
     tests: ['tests/dom/loadingOverlayProgress.test.ts'],
   },
+  {
+    file: 'src/loadtimes/loadTimesMenu.ts',
+    find: '  if (globals.game?.user?.role !== GAMEMASTER_ROLE) return [];',
+    replace: '  if (!globals.game?.user) return [];',
+    defect: "any player can read everybody's loading times and graphics cards",
+    tests: ['tests/dom/loadTimesMenu.test.ts'],
+  },
+  {
+    file: 'src/loadtimes/LoadRecorder.ts',
+    find: '    if (this.endedAt === null) this.saveDraft();',
+    replace: '',
+    defect:
+      'a player who gives up on a slow load and refreshes leaves no trace of how long they waited',
+    tests: ['tests/dom/loadRecorderUnfinished.test.ts'],
+  },
+  {
+    file: 'src/loadtimes/startLoadRecorder.ts',
+    find: '      busy.stop();',
+    replace: '',
+    defect: 'the list of busy stretches grows for as long as the game stays open',
+    tests: ['tests/dom/loadRecorder.test.ts'],
+  },
+  {
+    file: 'src/loadtimes/loadRecord.ts',
+    find: '    const start = Math.max(span.from, reached);',
+    replace: '    const start = Math.max(span.from, from);',
+    defect:
+      'files fetched side by side are counted twice, so a stage downloads for longer than it lasted',
+    tests: ['tests/unit/loadRecord.test.ts'],
+  },
 ];

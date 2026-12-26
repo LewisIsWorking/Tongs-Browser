@@ -40,6 +40,7 @@ The module itself. Everything shipped in `dist/tongs-browser.js` comes from here
 | `facing/`       | New tokens mirrored both ways, free to turn |
 | `levels/`       | A level a script left, applied through PF2e |
 | `viewport/`     | The interface kept inside the real window   |
+| `loadtimes/`    | How long each player's load took, and where |
 
 ## The composition root is separate from the parts
 

@@ -50,6 +50,11 @@ const BOUNDARY: readonly string[] = [
    */
   'src/foundry/PartyAccess.ts',
   /*
+   * ⚠️ Added 2026-12-26. It lists USERS, for the GM's "Player loading times" button. It answers an empty list
+   * unless the viewer's own role is full GM, and it reads one flag and the name, never a document of the world.
+   */
+  'src/loadtimes/loadTimesMenu.ts',
+  /*
    * ⚠️ Added 2026-09-06, and it is the one entry that does NOT enumerate. It resolves a single user
    * by an id already in hand and reads one flag off them, to prove a create request came from the
    * user it names. It lists nothing and renders nothing: the value is compared for equality and

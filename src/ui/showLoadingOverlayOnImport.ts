@@ -1,3 +1,4 @@
+import '../loadtimes/recordLoadOnImport.js';
 import { startLoadingOverlay } from './startLoadingOverlay.js';
 
 /**
