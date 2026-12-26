@@ -12,6 +12,7 @@ Fixtures shared by the DOM tests. Nothing here asserts anything.
 | `welcomePlayer.ts`       | A player's browser for the new-player welcome             |
 | `dualClassWorld.ts`      | A player's browser with dual class started                |
 | `autoDamageWorld.ts`     | A GM whose Strikes hit, every damage button press kept    |
+| `loadingPage.ts`         | A page being loaded, its clock and hooks driven by hand   |
 
 ## Why `touchEvents.ts` builds plain `Event`s
 
