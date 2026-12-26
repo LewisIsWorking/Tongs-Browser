@@ -68,6 +68,14 @@ jobs:
           merged=''
           for n in $(gh api "repos/$REPO/pulls?state=open&base=$base&per_page=100" --jq 'sort_by(.number) | .[].number'); do
             pr=$(gh api "repos/$REPO/pulls/$n")
+            # 2026-12-26: GitHub forgets whether a PR can merge each time the base moves, and works it out only
+            # once asked, answering null meanwhile. The sweep that follows a merge always asked in that moment:
+            # #555, green, was passed over 13 seconds after #554 merged. So ask again for a few seconds.
+            for _ in 1 2 3 4 5; do
+              if [ "$(jq -r .mergeable <<<"$pr")" != null ]; then break; fi
+              sleep 3
+              pr=$(gh api "repos/$REPO/pulls/$n")
+            done
             title=$(jq -r .title <<<"$pr"); author=$(jq -r .user.login <<<"$pr"); sha=$(jq -r .head.sha <<<"$pr")
             labels=",$(jq -r '[.labels[].name | ascii_downcase] | join(",")' <<<"$pr"),"
             why=''
