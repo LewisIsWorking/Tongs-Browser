@@ -1,5 +1,11 @@
 # tongs-browser
 
+## 0.76.3
+
+### Patch Changes
+
+- [#553](https://github.com/LewisIsWorking/Tongs-Browser/pull/553) [`bdb543b`](https://github.com/LewisIsWorking/Tongs-Browser/commit/bdb543b30936842ace4b125eade8030c9139c166) Thanks [@LewisIsWorking](https://github.com/LewisIsWorking)! - The loading screen no longer says "taking longer than usual" on ordinary loads. It compared each stage with the middle of the recent ones, which half of all stages pass. It now waits until a stage is well past the slowest recent load, and shows only the percentage until then.
+
 ## 0.76.2
 
 ### Patch Changes
