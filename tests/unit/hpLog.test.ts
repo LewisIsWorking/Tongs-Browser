@@ -136,7 +136,7 @@ describe('the HP log', () => {
 
     expect(posts).toEqual([]);
     expect(warnings).toEqual([
-      "Tongs Browser did not record Daichi Kenshin's HP change: no party with a Path Wars campaign lists them.",
+      "Tongs Browser did not add Daichi Kenshin's HP change to their HP history: no party with a Path Wars campaign lists them. Add them to one.",
     ]);
   });
 

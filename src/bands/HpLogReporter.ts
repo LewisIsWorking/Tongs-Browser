@@ -43,14 +43,17 @@ export const NOT_DEPLOYED =
   'ComeOnOverUno does not keep HP records yet (the server has not been updated), so Tongs Browser is not ' +
   'recording HP and Stamina changes. Nothing else is affected.';
 
-/** Why a character's change could not be recorded, for the GM. */
+/**
+ * Why a character's change could not be recorded, for the GM. ⚠️ It says "HP history", because the same hit can
+ * still reach the combat topic: "did not record" alone read as if the hit had been lost (Lewis, 2026-12-25).
+ */
 function hpLogProblem(
   name: string,
   choice: Exclude<CampaignChoice, { readonly kind: 'one' }>
 ): string {
   return choice.kind === 'mixed'
-    ? `Tongs Browser did not record ${name}'s HP change: their parties are in ${choice.codes.join(' and ')}, so it cannot tell which campaign it belongs to.`
-    : `Tongs Browser did not record ${name}'s HP change: no party with a Path Wars campaign lists them.`;
+    ? `Tongs Browser did not add ${name}'s HP change to their HP history: their parties are in ${choice.codes.join(' and ')}, so it cannot tell which campaign it belongs to.`
+    : `Tongs Browser did not add ${name}'s HP change to their HP history: no party with a Path Wars campaign lists them. Add them to one.`;
 }
 
 export class HpLogReporter {
@@ -139,7 +142,9 @@ export class HpLogReporter {
       if (outcome === 'not-deployed') {
         this.warnOnce('not-deployed', NOT_DEPLOYED);
       } else if (outcome === 'failed') {
-        this.ports.warn(`Tongs Browser could not record the HP change of ${change.name}.`);
+        this.ports.warn(
+          `Tongs Browser could not add ${change.name}'s HP change to their HP history.`
+        );
       }
     });
     return this.queue;
