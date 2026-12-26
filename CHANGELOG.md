@@ -1,5 +1,11 @@
 # tongs-browser
 
+## 0.76.1
+
+### Patch Changes
+
+- [#548](https://github.com/LewisIsWorking/Tongs-Browser/pull/548) [`f036c2a`](https://github.com/LewisIsWorking/Tongs-Browser/commit/f036c2a4acd7c29a5ad98025f3abbc65fc5c310a) Thanks [@LewisIsWorking](https://github.com/LewisIsWorking)! - A hit that reaches the combat topic no longer comes with a warning that no campaign's party lists the character. The HP history now takes the campaign from the fight when the character's own party has none, so the change is recorded too, and the warning that remains says it is about the HP history.
+
 ## 0.76.0
 
 ### Minor Changes
