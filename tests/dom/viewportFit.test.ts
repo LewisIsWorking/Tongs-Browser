@@ -5,6 +5,7 @@ import {
   checkViewport,
   startViewportFit,
 } from '../../src/viewport/startViewportFit.js';
+import type { PointerPlace } from '../../src/viewport/pageZoom.js';
 import type { ViewportGlobals } from '../../src/viewport/startViewportFit.js';
 
 /** Narrowing #interface when the browser's page is wider than its window (2026-12-13). */
@@ -35,24 +36,24 @@ describe('checkViewport', () => {
     const el = iface();
     const localStorage = store();
     const globals = { innerWidth: 2012, outerWidth: 2048, localStorage };
-    expect(checkViewport(globals, document)).toBeNull();
+    expect(checkViewport(globals, document, 1)).toBeNull();
     expect(localStorage.data.get(GAP_STORAGE_KEY)).toBe('36');
     expect(el.style.width).toBe('');
 
-    expect(checkViewport({ ...globals, innerWidth: 2208 }, document)).toBe(2012);
+    expect(checkViewport({ ...globals, innerWidth: 2208 }, document, 1)).toBe(2012);
     expect(el.style.width).toBe('2012px');
     expect(el.style.getPropertyPriority('width')).toBe('important');
   });
 
   it('lets go of #interface once the numbers are believable again', () => {
     const el = iface();
-    checkViewport({ innerWidth: 2247, outerWidth: 2048, innerHeight: 1023 }, document);
+    checkViewport({ innerWidth: 2247, outerWidth: 2048, innerHeight: 1023 }, document, 1);
     expect(el.style.width).toBe('2000px');
     expect(el.style.height).toBe('911px');
     expect(el.style.minWidth).toBe('2000px');
     expect(el.style.maxWidth).toBe('2000px');
     expect(el.style.minHeight).toBe('911px');
-    checkViewport({ innerWidth: 2000, outerWidth: 2048, innerHeight: 1023 }, document);
+    checkViewport({ innerWidth: 2000, outerWidth: 2048, innerHeight: 1023 }, document, 1);
     expect(el.style.width).toBe('');
     expect(el.style.height).toBe('');
     expect(el.style.minWidth).toBe('');
@@ -63,31 +64,76 @@ describe('checkViewport', () => {
   it('never touches a width it did not set', () => {
     const el = iface();
     el.style.width = '123px';
-    checkViewport({ innerWidth: 2000, outerWidth: 2048 }, document);
+    checkViewport({ innerWidth: 2000, outerWidth: 2048 }, document, 1);
     expect(el.style.width).toBe('123px');
   });
 });
 
+type Run = (event: PointerPlace) => void;
+
+/** Runs the real start-up against a made-up window, with a pointer to cross it. */
+function start(extra: Partial<ViewportGlobals>): {
+  info: ReturnType<typeof vi.fn>;
+  resize: () => void;
+  cross: (zoom: number) => void;
+  tick: () => void;
+} {
+  const info = vi.fn();
+  const listeners = new Map<string, Run>();
+  const timers: (() => void)[] = [];
+  const globals: ViewportGlobals = {
+    innerWidth: 2208,
+    outerWidth: 2048,
+    addEventListener: (type, run) => listeners.set(type, run),
+    ui: { notifications: { info } },
+    ...extra,
+  };
+  startViewportFit(globals, document, (run) => timers.push(run));
+  return {
+    info,
+    resize: () => listeners.get('resize')?.({ screenX: 0, clientX: 0 }),
+    cross: (zoom) => {
+      listeners.get('pointermove')?.({ screenX: 0, clientX: 0 });
+      listeners.get('pointermove')?.({ screenX: 1000 * zoom, clientX: 1000 });
+    },
+    tick: () => {
+      timers[0]?.();
+    },
+  };
+}
+
 describe('startViewportFit', () => {
-  it('checks at once, on resize and on a timer, and says so only once', () => {
-    iface();
-    const info = vi.fn();
+  it('waits for the pointer, then fits a page that overruns its window and says so only once', () => {
+    const el = iface();
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    const listeners: (() => void)[] = [];
-    const timers: (() => void)[] = [];
-    const globals: ViewportGlobals = {
-      innerWidth: 2208,
-      outerWidth: 2048,
-      addEventListener: (_type, run) => listeners.push(run),
-      ui: { notifications: { info } },
-    };
-    startViewportFit(globals, document, (run) => timers.push(run));
-    listeners[0]?.();
-    timers[0]?.();
-    expect(info).toHaveBeenCalledTimes(1);
+    const page = start({});
+    page.tick();
+    expect(el.style.width).toBe('');
+    page.cross(1);
+    page.resize();
+    page.tick();
+    expect(el.style.width).toBe('2000px');
+    expect(page.info).toHaveBeenCalledTimes(1);
     expect(warn).toHaveBeenCalledTimes(1);
-    expect(document.getElementById('interface')?.style.width).toBe('2000px');
+    expect(warn.mock.calls[0]?.[0]).toContain('2208 px wide at 100% zoom');
     warn.mockRestore();
+  });
+
+  it('never squeezes a page that is only zoomed out (2026-12-26)', () => {
+    const el = iface();
+    const page = start({ innerWidth: 1707, outerWidth: 1536, devicePixelRatio: 1.125 });
+    page.cross(0.9);
+    page.tick();
+    expect(el.style.width).toBe('');
+    expect(page.info).not.toHaveBeenCalled();
+  });
+
+  it('reads nothing from the pointer while the page is pinched', () => {
+    const el = iface();
+    const page = start({ visualViewport: { scale: 1.5 } });
+    page.cross(1.5);
+    page.tick();
+    expect(el.style.width).toBe('');
   });
 });
 
@@ -102,10 +148,10 @@ describe('when the page will not cooperate', () => {
       },
     };
     expect(
-      checkViewport({ innerWidth: 2000, outerWidth: 2048, localStorage: broken }, document)
+      checkViewport({ innerWidth: 2000, outerWidth: 2048, localStorage: broken }, document, 1)
     ).toBeNull();
     expect(
-      checkViewport({ innerWidth: 2208, outerWidth: 2048, localStorage: broken }, document)
+      checkViewport({ innerWidth: 2208, outerWidth: 2048, localStorage: broken }, document, 1)
     ).toBe(2000);
   });
 

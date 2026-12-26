@@ -1,11 +1,13 @@
+import { PageZoom } from './pageZoom.js';
+import type { PointerPlace } from './pageZoom.js';
 import { DEFAULT_GAP_PX, fittedWidth, healthyGap } from './viewportFit.js';
 import type { WindowSize } from './viewportFit.js';
 
 /**
- * Keeping Foundry's interface inside the real window when the browser reports a page wider than it.
- * Added 2026-12-13 (see viewportFit.ts for why).
+ * Keeping Foundry's interface inside the real window when the browser lays the page out wider than it.
+ * Added 2026-12-13, corrected 2026-12-26 (see viewportFit.ts for why).
  *
- * ⭐ ON FOR EVERYONE, NO SETTING. It only acts on numbers that cannot be true, and then only narrows
+ * ⭐ ON FOR EVERYONE, NO SETTING. It only acts on a page measured to overrun its window, and then only narrows
  *    `#interface`; the canvas behind it is left as it is, so the map simply runs under the panel strip.
  * ⚠️ Checked on every resize AND every two seconds, because the browser's mistake does not come with a
  *    resize event.
@@ -20,16 +22,26 @@ export interface ViewportGlobals {
   readonly innerWidth: number;
   readonly outerWidth: number;
   readonly innerHeight?: number;
+  readonly devicePixelRatio?: number;
+  /** Pinch zoom, which moves the pointer's places apart without the page being any wider. */
+  readonly visualViewport?: { readonly scale: number } | null;
   readonly localStorage?: Pick<Storage, 'getItem' | 'setItem'>;
   readonly matchMedia?: (query: string) => { readonly matches: boolean };
-  readonly addEventListener?: (type: string, run: () => void) => void;
+  readonly addEventListener?: (
+    type: string,
+    run: (event: PointerPlace) => void,
+    options?: { readonly capture: boolean; readonly passive: boolean }
+  ) => void;
   readonly ui?: { readonly notifications?: { info?: (text: string) => unknown } };
 }
 
-function readSize(globals: ViewportGlobals, document: Document): WindowSize {
+const ratioOf = (globals: ViewportGlobals): number => globals.devicePixelRatio ?? 1;
+
+function readSize(globals: ViewportGlobals, document: Document, zoom: number | null): WindowSize {
   return {
     inner: globals.innerWidth,
     outer: globals.outerWidth,
+    zoom,
     fullscreen:
       Boolean(document.fullscreenElement as Element | null | undefined) ||
       globals.matchMedia?.('(display-mode: fullscreen)').matches === true,
@@ -46,8 +58,12 @@ function storedGap(globals: ViewportGlobals): number {
 }
 
 /** One check: remember a healthy gap, then fit or release `#interface`. Returns the width set, if any. */
-export function checkViewport(globals: ViewportGlobals, document: Document): number | null {
-  const size = readSize(globals, document);
+export function checkViewport(
+  globals: ViewportGlobals,
+  document: Document,
+  zoom: number | null
+): number | null {
+  const size = readSize(globals, document, zoom);
   const gap = healthyGap(size);
   if (gap !== null) {
     try {
@@ -94,16 +110,18 @@ export function startViewportFit(
   every: (run: () => void, ms: number) => unknown = (run, ms) => setInterval(run, ms)
 ): void {
   let told = false;
+  const pageZoom = new PageZoom();
   const run = (): void => {
     try {
-      const width = checkViewport(globals, document);
+      const zoom = pageZoom.read(ratioOf(globals));
+      const width = checkViewport(globals, document, zoom);
       if (width !== null && !told) {
         told = true;
         console.warn(
-          `Tongs Browser | The browser says this page is ${String(globals.innerWidth)} px wide inside a ${String(globals.outerWidth)} px window. Foundry's interface is held to ${String(width)} px so the sidebar stays on screen.`
+          `Tongs Browser | This page is ${String(globals.innerWidth)} px wide at ${String(Math.round(Number(zoom) * 100))}% zoom, too wide for its ${String(globals.outerWidth)} px window. Foundry's interface is held to ${String(width)} px so the sidebar stays on screen.`
         );
         globals.ui?.notifications?.info?.(
-          "Tongs Browser: your browser reported a page wider than its window, so Foundry's sidebar was pulled back on screen."
+          "Tongs Browser: your browser made this page wider than its window, so Foundry's sidebar was pulled back on screen."
         );
       }
     } catch {
@@ -111,6 +129,15 @@ export function startViewportFit(
     }
   };
   globals.addEventListener?.('resize', run);
+  globals.addEventListener?.(
+    'pointermove',
+    (event) => {
+      if ((globals.visualViewport?.scale ?? 1) === 1) {
+        pageZoom.see(event, ratioOf(globals));
+      }
+    },
+    { capture: true, passive: true }
+  );
   every(run, CHECK_EVERY_MS);
   run();
 }
