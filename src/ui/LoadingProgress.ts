@@ -21,6 +21,7 @@ export class LoadingProgress {
   private readonly took: StageSeconds = {};
   private worldId: string | null = null;
   private typical: StageSeconds;
+  private slowAfter: StageSeconds;
   private finished = false;
 
   public constructor(
@@ -29,6 +30,7 @@ export class LoadingProgress {
   ) {
     this.stageAt = now();
     this.typical = history.typical();
+    this.slowAfter = history.slowAfter();
   }
 
   public get current(): LoadingStage {
@@ -44,6 +46,7 @@ export class LoadingProgress {
     if (!id || this.worldId !== null) return;
     this.worldId = id;
     this.typical = this.history.typical(id);
+    this.slowAfter = this.history.slowAfter(id);
   }
 
   /** Moves on to `next`. Never backwards, and ignored once the load is over. */
@@ -61,7 +64,11 @@ export class LoadingProgress {
   /** How far the load has got now; `realShare` is the current stage's own progress when Foundry gives one. */
   public view(realShare: number | null = null): LoadingView {
     const elapsedSeconds = (this.now() - this.stageAt) / 1000;
-    return estimateLoading({ stage: this.stage, elapsedSeconds, realShare }, this.typical);
+    return estimateLoading(
+      { stage: this.stage, elapsedSeconds, realShare },
+      this.typical,
+      this.slowAfter
+    );
   }
 
   /** `ready`: the last stage ends, and the stages this load ran in full are remembered for this world. */

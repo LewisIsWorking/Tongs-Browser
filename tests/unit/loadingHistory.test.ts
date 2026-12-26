@@ -6,6 +6,7 @@ import {
   LoadingHistory,
   type LoadingStore,
   median,
+  slowLimit,
 } from '../../src/ui/loadingHistory.js';
 
 /**
@@ -49,6 +50,14 @@ describe('the loading history', () => {
     for (const init of [900, 800, 10, 11, 700, 12, 13]) history(store).record('w', { init });
     expect(LOADING_SAMPLES).toBe(5);
     expect(history(store).typical('w').init).toBe(12); // newest five: 10, 11, 700, 12, 13
+  });
+
+  it('says when each stage of a world counts as slow, and nothing for one it never timed', () => {
+    const store = new MemoryStore();
+    for (const init of [20, 32, 18]) history(store).record('w', { init });
+    expect(history(store).slowAfter('w')).toEqual({ init: 40 }); // a quarter past the slowest
+    expect(history(store).slowAfter()).toEqual({ init: 40 });
+    expect(history(store).slowAfter('other')).toEqual({});
   });
 
   it('forgets the world opened longest ago once it remembers eight', () => {
@@ -110,5 +119,21 @@ describe('median', () => {
     expect(median([3, 1, 2])).toBe(2);
     expect(median([4, 1, 3, 2])).toBe(2.5);
     expect(median([])).toBeNull();
+  });
+});
+
+describe('when a stage counts as slow', () => {
+  it.each([
+    ['a quarter past the slowest recent load', [40, 60, 40], 75],
+    ['half as long again as the middle one when they are all alike', [40, 40, 40], 60],
+    ['ten seconds past the middle one for a short stage', [2, 1, 2], 12],
+    ['three times the middle one after a stuck load', [40, 600, 40], 120],
+    ['ten seconds past even that when the stage is very short', [2, 600, 2], 12],
+  ])('is %s', (_why, samples, limit) => {
+    expect(slowLimit(samples)).toBe(limit);
+  });
+
+  it('is never, with nothing timed', () => {
+    expect(slowLimit([])).toBeNull();
   });
 });

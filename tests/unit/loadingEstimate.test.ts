@@ -41,8 +41,20 @@ describe('the loading estimate', () => {
     expect(view.fill).toBeLessThanOrEqual(95);
   });
 
-  it('drops the time left and says so once a stage runs past its usual length', () => {
-    const view = estimateLoading({ stage: 'init', elapsedSeconds: 25 }, HISTORY);
+  it('drops the time left past the usual length, without calling an ordinary stage slow', () => {
+    const view = estimateLoading({ stage: 'init', elapsedSeconds: 25 }, HISTORY, { init: 36 });
+    expect(view.slow).toBe(false);
+    expect(view.secondsLeft).toBeNull();
+    expect(progressText(view)).toBe(`${String(view.percent)}%`);
+  });
+
+  it('never calls a stage slow when nothing says what slow is for it', () => {
+    const view = estimateLoading({ stage: 'init', elapsedSeconds: 10_000 }, HISTORY, { draw: 9 });
+    expect(view.slow).toBe(false);
+  });
+
+  it('says so once a stage runs well past the slowest recent load', () => {
+    const view = estimateLoading({ stage: 'init', elapsedSeconds: 37 }, HISTORY, { init: 36 });
     expect(view.slow).toBe(true);
     expect(view.secondsLeft).toBeNull();
     expect(progressText(view)).toBe(`${String(view.percent)}%, taking longer than usual`);
@@ -58,7 +70,9 @@ describe('the loading estimate', () => {
     expect(view.percent).toBe(80);
     expect(view.secondsLeft).toBe(10); // half of 10 s, then draw's 5
     expect(
-      estimateLoading({ stage: 'textures', elapsedSeconds: 30, realShare: 0.5 }, HISTORY).slow
+      estimateLoading({ stage: 'textures', elapsedSeconds: 30, realShare: 0.5 }, HISTORY, {
+        textures: 15,
+      }).slow
     ).toBe(false);
   });
 

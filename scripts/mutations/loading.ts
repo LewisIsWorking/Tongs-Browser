@@ -17,10 +17,26 @@ export const LOADING_MUTATIONS: readonly RecordedMutation[] = [
   },
   {
     file: 'src/ui/loadingEstimate.ts',
-    find: '  const slow = measured && real === null && elapsed > usual;',
-    replace: '  const slow = false;',
-    defect: 'a load running long still says "a few seconds left" long after they have gone',
+    find: '  const slow = real === null && elapsed > (slowAfter[at.stage] ?? Infinity);',
+    replace: '  const slow = real === null && elapsed > usual;',
+    defect:
+      'an ordinary load says it is taking longer than usual, as nine in ten did until 2026-12-26',
     tests: ['tests/unit/loadingEstimate.test.ts'],
+  },
+  {
+    file: 'src/ui/loadingEstimate.ts',
+    find: '  if (measured && !slow && (real !== null || elapsed <= usual)) {',
+    replace: '  if (measured && !slow) {',
+    defect:
+      'a stage past its usual length still says "a few seconds left" long after they have gone',
+    tests: ['tests/unit/loadingEstimate.test.ts'],
+  },
+  {
+    file: 'src/ui/loadingHistory.ts',
+    find: 'Math.min(Math.max(...values) * 1.25, middle * 3)',
+    replace: 'Math.max(...values) * 1.25',
+    defect: 'one stuck load hides every slow one until five more have pushed it out',
+    tests: ['tests/unit/loadingHistory.test.ts'],
   },
   {
     file: 'src/ui/loadingEstimate.ts',

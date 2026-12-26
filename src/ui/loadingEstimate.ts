@@ -7,9 +7,13 @@
  *    Inside a stage Foundry reports nothing (except the map's pictures, whose own progress is used when it can be
  *    read), so a stage's share is its elapsed time over its median on past loads of this world.
  * ⛔ NEVER CLAIMS DONE EARLY, AND NEVER PARKS AT 99%. Capped at 95% until `ready`; past 85% of a stage it slows
- *    down instead of stopping, and once a stage runs past its usual length the time left is dropped for "taking
- *    longer than usual". Without history there is no time left at all, only the percentage. This is the same
- *    rule, curve and wording as the portal (FoundryLaunchEstimate and foundry-portal.html in ComeOnOverUno).
+ *    down instead of stopping, and once a stage runs past its usual length the time left is dropped. Without
+ *    history there is no time left at all, only the percentage. This is the same rule, curve and wording as the portal
+ *    (FoundryLaunchEstimate and foundry-portal.html in ComeOnOverUno).
+ * ⚠️ PAST THE MIDDLE IS NOT SLOW. "Taking longer than usual" used to show as soon as a stage passed its median,
+ *    which half of all ordinary stages do, so over nine loads in ten said it (found 2026-12-26, when a player took
+ *    it for a fault). It now waits until a stage is well past the slowest recent load (LoadingHistory.slowAfter);
+ *    between the two there is only the percentage.
  */
 
 /** Foundry's start-up, in order: import to `init`, `init` to `setup`, `setup` to the map, its pictures, drawing. */
@@ -54,9 +58,9 @@ export interface LoadingView {
   readonly percent: number;
   /** The same, unrounded, for the bar. */
   readonly fill: number;
-  /** Null when there is no honest figure: no history yet, or running long. */
+  /** Null when there is no honest figure: no history yet, or past this stage's usual length. */
   readonly secondsLeft: number | null;
-  /** This stage has run past its usual length. */
+  /** This stage has run well past the slowest of the recent loads. */
   readonly slow: boolean;
   readonly glide: LoadingGlide;
 }
@@ -67,8 +71,15 @@ export function stageShare(fraction: number): number {
   return STRAIGHT + (STEP_CAP - STRAIGHT) * (1 - Math.exp(-(fraction - STRAIGHT) / 1.5));
 }
 
-/** How far the load has got at `at`, from this world's typical stage lengths (missing ones use the defaults). */
-export function estimateLoading(at: LoadingMoment, typical: StageSeconds): LoadingView {
+/**
+ * How far the load has got at `at`, from this world's typical stage lengths (missing ones use the defaults).
+ * `slowAfter` is when each stage counts as slow; a stage without one never does.
+ */
+export function estimateLoading(
+  at: LoadingMoment,
+  typical: StageSeconds,
+  slowAfter: StageSeconds = {}
+): LoadingView {
   const length = (stage: LoadingStage): number => typical[stage] ?? DEFAULT_STAGE_SECONDS[stage];
   const index = LOADING_ORDER.indexOf(at.stage);
   const total = LOADING_ORDER.reduce((sum, stage) => sum + length(stage), 0);
@@ -83,9 +94,9 @@ export function estimateLoading(at: LoadingMoment, typical: StageSeconds): Loadi
   const fill = Math.min(MAX_PERCENT, Math.max(1, start + width * share));
 
   const measured = LOADING_ORDER.slice(index).every((stage) => typical[stage] !== undefined);
-  const slow = measured && real === null && elapsed > usual;
+  const slow = real === null && elapsed > (slowAfter[at.stage] ?? Infinity);
   let secondsLeft: number | null = null;
-  if (measured && !slow) {
+  if (measured && !slow && (real !== null || elapsed <= usual)) {
     const inStage = real === null ? usual - elapsed : usual * (1 - real);
     secondsLeft = Math.ceil(Math.max(0, inStage) + later);
   }
