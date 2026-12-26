@@ -1,5 +1,11 @@
 # tongs-browser
 
+## 0.76.2
+
+### Patch Changes
+
+- [#551](https://github.com/LewisIsWorking/Tongs-Browser/pull/551) [`b208fe5`](https://github.com/LewisIsWorking/Tongs-Browser/commit/b208fe507f8051659f03c9686cfb6304004f4142) Thanks [@LewisIsWorking](https://github.com/LewisIsWorking)! - Foundry's interface fills the window again when the browser is zoomed below 100%. The sidebar safeguard mistook any zoomed-out page for one wider than its window and left an empty strip down the right and along the bottom. It now measures the zoom from the pointer first, and only steps in when the page really overruns the window.
+
 ## 0.76.1
 
 ### Patch Changes
