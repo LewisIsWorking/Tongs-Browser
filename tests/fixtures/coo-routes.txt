@@ -1,0 +1,16 @@
+# Every COO path Tongs calls. When you change this list, change ComeOnOverUno's ServerFoundryCorsPipelineTests.EveryRouteTongsCalls too.
+/api/auth/pair
+/api/auth/pair/telegram
+/api/auth/refresh
+/api/foundry/live-users/created
+/api/foundry/presence
+/api/foundry/swap/{id}/decision
+/api/foundry/tongs/waiting
+/api/foundry/worlds/{id}/size
+/api/pathwars/campaigns/{id}/breather
+/api/pathwars/campaigns/{id}/combat-band
+/api/pathwars/campaigns/{id}/encounter
+/api/pathwars/campaigns/{id}/hp-change
+/api/pathwars/campaigns/{id}/player-hit
+/api/pathwars/players
+/api/tongs/status
