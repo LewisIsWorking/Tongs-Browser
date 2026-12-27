@@ -49,6 +49,8 @@ import type { FacingGlobals } from './facing/startTokenFacing.js';
 import { pendingLevelApi, startPendingLevels } from './levels/startPendingLevels.js';
 import { startAutomationsRelay } from './helper/startAutomationsRelay.js';
 import type { LevelGlobals } from './levels/startPendingLevels.js';
+import { startResourceLog } from './resources/startResourceLog.js';
+import type { ResourceGlobals } from './resources/startResourceLog.js';
 
 /**
  * Starting everything that waits for `ready`. Extracted from main.ts 2026-09-20, when adding world
@@ -121,6 +123,8 @@ export function startFeatures(parts: FeatureParts): void {
   startPendingLevels(hooks, globals as LevelGlobals);
   /* PF2e Automations' GM-only messages, kept with no GM online and replayed by one (2026-12-01, src/helper). */
   startAutomationsRelay(hooks, globals);
+  /* Spell slots, Focus and Hero Points (2026-11-29): kept on the character, sent by a GM. See src/resources. */
+  startResourceLog(hooks, globals as ResourceGlobals, client);
   /* Idle GM sign-out: frees the world whether or not COO is signed in, so it starts before that check. */
   const idleSeconds = startAfkGuard(settings, globals, {
     target: parts.document,
