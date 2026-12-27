@@ -49,6 +49,7 @@ import type { FacingGlobals } from './facing/startTokenFacing.js';
 import { pendingLevelApi, startPendingLevels } from './levels/startPendingLevels.js';
 import { startAutomationsRelay } from './helper/startAutomationsRelay.js';
 import type { LevelGlobals } from './levels/startPendingLevels.js';
+import { harmApi, startHarmMacro } from './harm/harmMacro.js';
 import { startResourceLog } from './resources/startResourceLog.js';
 import type { ResourceGlobals } from './resources/startResourceLog.js';
 
@@ -81,6 +82,7 @@ export function featureApi(globals: object): object {
     ...facingApi(globals),
     ...pendingLevelApi(globals),
     ...dualClassApi(globals),
+    ...harmApi(globals),
   };
 }
 
@@ -123,8 +125,13 @@ export function startFeatures(parts: FeatureParts): void {
   startPendingLevels(hooks, globals as LevelGlobals);
   /* PF2e Automations' GM-only messages, kept with no GM online and replayed by one (2026-12-01, src/helper). */
   startAutomationsRelay(hooks, globals);
-  /* Spell slots, Focus and Hero Points (2026-11-29): kept on the character, sent by a GM. See src/resources. */
-  startResourceLog(hooks, globals as ResourceGlobals, client);
+  /* Spell slots, Focus and Hero Points (2026-11-29): kept on the character, sent by a GM. See src/resources.
+     A harm charge (2026-12-27) also goes to the combat topic, so with no GM online the helper is asked for. */
+  const resources = startResourceLog(hooks, globals as ResourceGlobals, client, () => {
+    void helper.call?.summon().catch(() => undefined);
+  });
+  /* The Harm Charges macro (2026-12-27), in worlds where a character has them. See src/harm. */
+  startHarmMacro(globals);
   /* Idle GM sign-out: frees the world whether or not COO is signed in, so it starts before that check. */
   const idleSeconds = startAfkGuard(settings, globals, {
     target: parts.document,
@@ -160,11 +167,14 @@ export function startFeatures(parts: FeatureParts): void {
         ? [PARTY_LIST_WORK]
         : []),
       ...(client.pending > 0 ? [POSTS_WORK] : []),
+      ...(resources?.harmWaiting() ?? []),
     ],
     storeExtra,
     storeOwners,
     (key) => {
       client.useVisitKey(key);
+      /* Without the key the launch run was refused; now what players' browsers kept can go. */
+      void resources?.flush();
     }
   );
   /* 🫁 Each No-Limit Stamina breather, told to the character's campaign's combat topic (2026-11-02). */

@@ -48,6 +48,11 @@ const BOUNDARY: readonly string[] = [
    * warning to that GM.
    */
   'src/resources/startResourceLog.ts',
+  /*
+   * ⚠️ Added 2026-12-27 with harm charges. Only the acting GM's browser looks through the characters, for a yes
+   * or no on whether any has harm charges, so the macro is made only where it is of use. It renders nothing.
+   */
+  'src/harm/harmMacro.ts',
   'src/foundry/FoundryActions.ts',
   /*
    * ⚠️ Added 2026-09-02 with the party pickers. It is the boundary this guard was written FOR, ahead

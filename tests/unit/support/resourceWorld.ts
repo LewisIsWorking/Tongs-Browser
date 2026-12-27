@@ -63,7 +63,8 @@ export const browser = (
   actors: unknown[],
   user: { id: string; name: string; isGM: boolean },
   activeGM: { id: string } | null,
-  call: unknown
+  call: unknown,
+  harmKept?: () => void
 ) => {
   const hooks = hooksFor();
   const warn = vi.fn();
@@ -74,7 +75,8 @@ export const browser = (
       foundry: { utils: { randomID: () => `id${String((ids += 1))}` } },
       ui: { notifications: { warn } },
     },
-    call === null ? null : ({ call } as never)
+    call === null ? null : ({ call } as never),
+    harmKept
   );
   return { hooks, warn, sender };
 };

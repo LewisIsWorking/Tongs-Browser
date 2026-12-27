@@ -6,6 +6,7 @@ import { campaignOfCharacter } from '../bands/startHpLog.js';
 import { readGmPresence } from '../foundry/DesignatedGm.js';
 import type { GmGame } from '../foundry/DesignatedGm.js';
 import type { FoundryGame } from '../foundry/PartyAccess.js';
+import { CHARGE_NAME } from '../harm/harmRules.js';
 import { LEDGER_FLAG, overflow, touchesLedger, waitingChanges } from './resourceLedger.js';
 import type { ResourceChange } from './resourceLedger.js';
 import { ResourceSender } from './ResourceSender.js';
@@ -45,9 +46,17 @@ const RESOURCE_PATH = (campaign: string) =>
 async function postResourceChange(
   client: Pick<CooClient, 'call'>,
   campaign: string,
-  change: ResourceChange
+  change: ResourceChange,
+  warn: (message: string) => void
 ): Promise<SendOutcome> {
-  const response = await client.call('POST', RESOURCE_PATH(campaign), change);
+  const { harm, reason, ...record } = change;
+  /* 🖤 A harm charge is told to the combat topic too: COO writes the line, from these words (2026-12-27). */
+  const announce = { ...CHARGE_NAME, ...(reason === undefined ? {} : { reason }) };
+  const response = await client.call(
+    'POST',
+    RESOURCE_PATH(campaign),
+    harm === true ? { ...record, announce } : record
+  );
   if (response === 'signed-out') {
     return response;
   }
@@ -65,7 +74,16 @@ async function postResourceChange(
     return 'failed';
   }
   /* An older server answers an unknown POST with its web app's page, a 200 that is not a record. */
-  const body = (await response.json().catch(() => null)) as { recorded?: unknown } | null;
+  const body = (await response.json().catch(() => null)) as {
+    recorded?: unknown;
+    posted?: unknown;
+    duplicate?: unknown;
+  } | null;
+  if (harm === true && body?.posted === false && body.duplicate !== true) {
+    warn(
+      `${change.name}'s ${CHARGE_NAME.one} change was recorded, but Telegram did not take the combat topic post.`
+    );
+  }
   return body?.recorded === true ? 'sent' : 'not-deployed';
 }
 
@@ -89,7 +107,8 @@ async function keepChanges(character: unknown, changes: readonly ResourceChange[
 export function startResourceLog(
   hooks: Pick<FoundryHooks, 'on'>,
   globals: ResourceGlobals,
-  client: Pick<CooClient, 'call'> | null
+  client: Pick<CooClient, 'call'> | null,
+  harmKept: () => void = () => undefined
 ): ResourceSender | null {
   const failed = (what: string) => (error: unknown) => {
     logger.warn(`${what} failed: ${error instanceof Error ? error.message : String(error)}`);
@@ -100,7 +119,12 @@ export function startResourceLog(
     now: () => Date.now(),
     newId: () => globals.foundry?.utils?.randomID?.(16) ?? fallbackId(),
     keep: keepChanges,
+    harmKept,
   });
+  const warn = (message: string): void => {
+    activity.record('warning', message);
+    globals.ui?.notifications?.warn?.(message);
+  };
   const sender =
     client === null
       ? null
@@ -115,14 +139,11 @@ export function startResourceLog(
               : [],
           campaignOf: (character) =>
             campaignOfCharacter(character, globals.game as FoundryGame | undefined),
-          post: async (campaign, change) => postResourceChange(client, campaign, change),
+          post: async (campaign, change) => postResourceChange(client, campaign, change, warn),
           clear: async (character, changeId) => {
             await (character as CharacterDoc).unsetFlag(MODULE_ID, `${LEDGER_FLAG}.${changeId}`);
           },
-          warn: (message) => {
-            activity.record('warning', message);
-            globals.ui?.notifications?.warn?.(message);
-          },
+          warn,
         });
   hooks.on('preUpdateActor', (actor: unknown) => {
     watch.beforeUpdate('actor', actor);
@@ -139,8 +160,8 @@ export function startResourceLog(
       }
     }
   );
-  hooks.on('updateItem', (item: unknown, _changes: unknown, _options: unknown, userId: unknown) => {
-    watch.afterUpdate('item', item, userId).catch(failed('Resource tracking'));
+  hooks.on('updateItem', (item: unknown, _changes: unknown, options: unknown, userId: unknown) => {
+    watch.afterUpdate('item', item, userId, options).catch(failed('Resource tracking'));
   });
   sender?.flush().catch(failed('Resource records'));
   return sender;

@@ -1,3 +1,6 @@
+import { MODULE_ID } from '../constants.js';
+import { isHarmEntry } from '../harm/harmPool.js';
+import { REASON_OPTION } from '../harm/harmPowers.js';
 import type { ResourceChange } from './resourceLedger.js';
 import { actorReadings, changedReadings, itemReadings } from './resourceReadings.js';
 import type { Readings } from './resourceReadings.js';
@@ -32,6 +35,17 @@ export interface WatchPorts {
   readonly newId: () => string;
   /** Keeps the changes on the character, in one update. */
   readonly keep: (character: unknown, changes: readonly ResourceChange[]) => Promise<void>;
+  /** A harm charge was just kept: with no GM online, somebody has to come and tell the topic. */
+  readonly harmKept: () => void;
+}
+
+/** What an update was for, when the harm window made it and put the reason in the update's options. */
+function reasonIn(options: unknown): string | null {
+  const ours = (
+    options as Record<string, Record<string, unknown> | undefined> | null | undefined
+  )?.[MODULE_ID];
+  const reason = ours?.[REASON_OPTION];
+  return typeof reason === 'string' && reason !== '' ? reason : null;
 }
 
 const readingsOf = (kind: WatchedKind, doc: unknown): Readings =>
@@ -54,7 +68,12 @@ export class ResourceWatch {
   }
 
   /** Foundry's `updateActor` or `updateItem`. Keeps what moved when this browser's user made the change. */
-  public async afterUpdate(kind: WatchedKind, doc: unknown, userId: unknown): Promise<void> {
+  public async afterUpdate(
+    kind: WatchedKind,
+    doc: unknown,
+    userId: unknown,
+    options?: unknown
+  ): Promise<void> {
     const found = doc as DocumentLike | null;
     if (typeof found?.uuid !== 'string') {
       return;
@@ -78,6 +97,8 @@ export class ResourceWatch {
     const name = typeof character.name === 'string' ? character.name : 'An unnamed character';
     const by = this.ports.myName();
     const actorId = character.id;
+    const harm = kind === 'item' && isHarmEntry(doc);
+    const reason = harm ? reasonIn(options) : null;
     await this.ports.keep(
       character,
       deltas.map((delta) => ({
@@ -91,7 +112,12 @@ export class ResourceWatch {
         ...(delta.max === null ? {} : { max: delta.max }),
         by,
         at,
+        ...(harm ? { harm } : {}),
+        ...(reason === null ? {} : { reason }),
       }))
     );
+    if (harm) {
+      this.ports.harmKept();
+    }
   }
 }

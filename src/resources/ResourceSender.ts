@@ -1,4 +1,5 @@
 import type { CampaignChoice } from '../bands/partyCampaign.js';
+import { CHARGE_NAME } from '../harm/harmRules.js';
 import type { ResourceChange } from './resourceLedger.js';
 import { waitingChanges } from './resourceLedger.js';
 
@@ -57,6 +58,18 @@ export class ResourceSender {
   public async flush(): Promise<void> {
     this.queue = this.queue.then(async () => this.run()).catch(() => undefined);
     return this.queue;
+  }
+
+  /** Harm charges a visit can still tell the topic about, in words, for the helper GM's `waiting()`. */
+  public harmWaiting(): string[] {
+    return [...this.ports.characters()].flatMap((character) => {
+      const first = waitingChanges(character).find(
+        (change) => change.harm === true && !this.sent.has(change.changeId)
+      );
+      return first === undefined || this.ports.campaignOf(character).kind !== 'one'
+        ? []
+        : [`${first.name}'s ${CHARGE_NAME.many}`];
+    });
   }
 
   private async run(): Promise<void> {
