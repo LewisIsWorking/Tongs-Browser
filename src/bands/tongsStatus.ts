@@ -50,7 +50,7 @@ export function statusReport(globals: StatusGlobals, ports: StatusPorts): object
     events.push({
       at: new Date().toISOString(),
       kind: 'hp-log',
-      text: `${String(waiting.count)} HP changes waiting to be recorded, the oldest from ${waiting.oldestAt}`,
+      text: `${String(waiting.count)} HP ${waiting.count === 1 ? 'change' : 'changes'} waiting to be recorded, the oldest from ${waiting.oldestAt}`,
     });
   }
   return {

@@ -9,14 +9,14 @@ import { FIRST_REPORT_MS, STATUS_PATH } from '../../src/bands/tongsStatus.js';
 class BoundClient {
   public readonly sent: [string, object][] = [];
 
-  public async call(): Promise<'signed-out'> {
-    return 'signed-out';
+  public call(): Promise<'signed-out'> {
+    return Promise.resolve('signed-out');
   }
 
   /** Like CooClient.tell, this method needs its own `this` to reach the network. */
-  public async tell(path: string, body: object): Promise<number> {
+  public tell(path: string, body: object): Promise<number> {
     this.sent.push([path, body]);
-    return 204;
+    return Promise.resolve(204);
   }
 }
 
@@ -35,7 +35,7 @@ describe('the heartbeat the HP log starts', () => {
         {
           game: {
             world: { id: 'C06' },
-            user: { id: 'gm', role: 4, name: 'GM' },
+            user: { id: 'gm', role: 4 },
             users: { activeGM: { id: 'gm', role: 4 } },
             modules: { get: () => ({ version: '0.77.0' }) },
           },

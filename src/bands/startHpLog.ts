@@ -175,8 +175,10 @@ export function buildHpLog(
     },
   });
   onQueue?.(pending);
-  if (heartbeat !== undefined && client.tell !== undefined) {
-    startStatusHeartbeat({ tell: client.tell }, globals, {
+  const tell = client.tell;
+  if (heartbeat !== undefined && tell !== undefined) {
+    /* A class method loses `this` when passed bare, so call it with `client` as its receiver. */
+    startStatusHeartbeat({ tell: (path, body) => tell.call(client, path, body) }, globals, {
       ...heartbeat,
       /* The heartbeat's times stay UTC ISO for COO, unlike the Coo tab's local HH:MM line. */
       hpWaiting: () => ({ count: pending.size(), oldestAt: pending.oldestAt() }),
