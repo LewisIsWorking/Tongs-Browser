@@ -113,6 +113,42 @@ describe('the status heartbeat', () => {
     expect(isSignedIn({ get: () => '' })).toBe(false);
     expect(isSignedIn({})).toBe(false);
   });
+
+  it('reports waiting HP changes as one hp-log event', () => {
+    const p = ports();
+    p.log.record('warning', 'not signed in');
+    const report = statusReport(globals(gm), {
+      ...p,
+      hpWaiting: () => ({ count: 3, oldestAt: '2026-12-27T04:10:00.000Z' }),
+    }) as { events: { at: string; kind: string; text: string }[] };
+
+    expect(report.events).toHaveLength(2);
+    expect(report.events[1]?.kind).toBe('hp-log');
+    expect(report.events[1]?.text).toBe(
+      '3 HP changes waiting to be recorded, the oldest from 2026-12-27T04:10:00.000Z'
+    );
+    expect(report.events[1]?.at).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
+  });
+
+  it('adds no hp-log event when nothing waits', () => {
+    const p = ports();
+    expect(
+      statusReport(globals(gm), { ...p, hpWaiting: () => ({ count: 0, oldestAt: null }) })
+    ).toMatchObject({ events: [] });
+    expect(statusReport(globals(gm), p)).toMatchObject({ events: [] });
+  });
+
+  it('names no character in the hp-log event', () => {
+    const p = ports();
+    const report = statusReport(globals(gm), {
+      ...p,
+      hpWaiting: () => ({ count: 1, oldestAt: '2026-12-27T04:10:00.000Z' }),
+    }) as { events: { text: string }[] };
+
+    expect(report.events[0]?.text).toBe(
+      '1 HP changes waiting to be recorded, the oldest from 2026-12-27T04:10:00.000Z'
+    );
+  });
 });
 
 describe('the Tongs activity menu', () => {
