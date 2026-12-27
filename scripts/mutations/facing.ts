@@ -30,4 +30,18 @@ export const FACING_MUTATIONS: readonly RecordedMutation[] = [
       "a player's macro calling the API rewrites the token facing of every actor it can reach",
     tests: ['tests/unit/applyTokenFacing.test.ts'],
   },
+  {
+    file: 'src/facing/partyNames.ts',
+    find: "  if (actor?.type !== 'character' || (actor.parties?.size ?? 0) === 0) {",
+    replace: "  if (actor?.type !== 'character') {",
+    defect: 'a character in no party, such as a secret NPC, has its name shown to every player',
+    tests: ['tests/unit/partyNames.test.ts'],
+  },
+  {
+    file: 'src/facing/partyNames.ts',
+    find: '  if (token._source?.flags?.[MODULE_ID]?.[NAMED_FLAG] === true) {',
+    replace: '  if (false) {',
+    defect: 'a name the GM hid by hand comes back each time a scene opens',
+    tests: ['tests/unit/partyNames.test.ts'],
+  },
 ];
