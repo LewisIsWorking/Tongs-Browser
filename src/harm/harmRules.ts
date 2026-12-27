@@ -25,7 +25,8 @@ export const SHACKLE = {
     'Unwilling undead take only the bleed, and nothing happens to a creature that has no blood or is immune to bleed.',
     '<strong>Blood Tether</strong> While the target bleeds from this, a stream of blood joins it to the caster, up to ' +
       '1,000 ft (300 m). Using it to Track the target succeeds automatically. The target always knows where the caster ' +
-      'is, and anyone who can see the tether can follow it.',
+      'is, and anyone who can see the tether can follow it. If the two are ever further apart than that, the tether ' +
+      'snaps and the bleed ends.',
     'The caster can end the bleed as a free action on their turn.',
   ],
 } as const;
