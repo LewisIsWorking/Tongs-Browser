@@ -122,6 +122,7 @@ describe('hooks', () => {
       'canvasReady',
       'createCombatant',
       'updateActor',
+      'updateChatMessage',
       'updateCombat',
     ]);
 

@@ -61,7 +61,7 @@ export const ENEMIES_MUTATIONS: readonly RecordedMutation[] = [
   },
   {
     file: 'src/bands/startBands.ts',
-    find: "    hits.onActorUpdated(actor, changes).catch(failed('Player hits'));",
+    find: "    hits.onActorUpdated(actor, changes, options).catch(logFailure('Player hits'));",
     replace: '    void hits;',
     defect: 'no hit on a player character ever reaches the combat topic, and nothing says so',
     tests: ['tests/unit/playerHitWiring.test.ts'],

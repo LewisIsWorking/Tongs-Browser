@@ -34,6 +34,7 @@ const reporter = (start: Partial<TokenView>) => {
       posts.push([code, hit]);
       return Promise.resolve('sent');
     },
+    historyFor: () => [],
     causeFor: () => Promise.resolve({ gm: 'gm words', shown: null }),
     warn: () => undefined,
   });

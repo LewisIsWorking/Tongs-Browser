@@ -28,6 +28,10 @@ export interface PublicCause {
 export interface BandCause {
   readonly gm: string;
   readonly shown: PublicCause | null;
+  /** The Foundry chat card it was read from, so a later undo can be told as a reply to this hit's post. */
+  readonly hitId?: string;
+  /** The change took this hit (or healing) back, with PF2e's undo button; see `damageUndo.ts`. */
+  readonly undone?: true;
 }
 
 /** COO refuses a longer cause, and a DM line that long is unreadable anyway. */
@@ -46,6 +50,14 @@ export interface CauseFacts {
   readonly iwr: readonly IwrApplication[];
 }
 
+const capped = (text: string) =>
+  text.length > MAX_CAUSE_LENGTH ? `${text.slice(0, MAX_CAUSE_LENGTH - 3)}...` : text;
+
+/** "undone: Longsword from Lai", for the GM's DM and the HP history, still within COO's limit. */
+export function undoneText(cause: Pick<BandCause, 'undone'>, text: string): string {
+  return cause.undone === true ? capped(`undone: ${text}`) : text;
+}
+
 const signed = (value: number) => (value > 0 ? `+${String(value)}` : String(value));
 
 /** "Longsword from Lai; resistance fire -5", "healed by Heal from Kyra", or "manual change". */
@@ -62,7 +74,7 @@ export function describeCause(facts: CauseFacts | null): string {
     : (source ?? 'damage applied');
   const iwr = facts.iwr.map((each) => `${each.category} ${each.type} ${signed(each.adjustment)}`);
   const text = iwr.length === 0 ? what : `${what}; ${iwr.join(', ')}`;
-  return text.length > MAX_CAUSE_LENGTH ? `${text.slice(0, MAX_CAUSE_LENGTH - 3)}...` : text;
+  return capped(text);
 }
 
 /**
@@ -77,5 +89,5 @@ export function describePublicCause(
 ): string {
   const source = itemName === null ? attackerName : `${itemName} from ${attackerName}`;
   const text = healing ? `healed by ${source}` : source;
-  return text.length > MAX_CAUSE_LENGTH ? `${text.slice(0, MAX_CAUSE_LENGTH - 3)}...` : text;
+  return capped(text);
 }

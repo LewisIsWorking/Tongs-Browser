@@ -1,4 +1,4 @@
-import { MANUAL_CAUSE } from './bandCause.js';
+import { MANUAL_CAUSE, undoneText } from './bandCause.js';
 import type { BandCause } from './bandCause.js';
 
 /**
@@ -97,9 +97,14 @@ export function readHpChange(
 
 /**
  * Why, in words anyone may read: "Electrical Bolt from Chamber of Scribing", "healed by Heal from Kyra",
- * "Persistent Electricity" (the character's own condition), or "manual change" when PF2e posted no card.
+ * "Persistent Electricity" (the character's own condition), or "manual change" when PF2e posted no card. A hit
+ * taken back reads "undone: " and then what it was.
  */
 export function hpChangeReason(cause: BandCause, characterName: string): string {
+  return undoneText(cause, reasonOf(cause, characterName));
+}
+
+function reasonOf(cause: BandCause, characterName: string): string {
   if (cause.gm === MANUAL_CAUSE) {
     return MANUAL_CAUSE;
   }

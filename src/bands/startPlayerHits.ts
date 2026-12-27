@@ -1,7 +1,8 @@
 import { MODULE_ID } from '../constants.js';
-import type { SharedBandPorts } from './bandPorts.js';
+import type { CardPorts, SharedBandPorts } from './bandPorts.js';
 import { combatViews, viewsForActor } from './bandTokens.js';
 import type { CooClient } from './CooClient.js';
+import { healthHistory } from './healthHistory.js';
 import { PlayerHitReporter } from './PlayerHitReporter.js';
 import type { BandSettings, StartGlobals } from './startBands.js';
 
@@ -27,18 +28,26 @@ export function registerPlayerHitSetting(settings: Pick<BandSettings, 'register'
   });
 }
 
+export function playerHitsOn(settings: Pick<BandSettings, 'get'>): boolean {
+  return settings.get(MODULE_ID, PLAYER_HITS_SETTING) !== false;
+}
+
 /** ⚠️ Foundry's hooks are `startBands`'s: one handler per event drives both reporters, in order. */
 export function buildPlayerHits(
   settings: Pick<BandSettings, 'get'>,
   globals: StartGlobals,
   client: CooClient,
-  shared: SharedBandPorts
+  shared: SharedBandPorts & CardPorts
 ): PlayerHitReporter {
   const reporter = new PlayerHitReporter({
     ...shared,
-    enabled: () => settings.get(MODULE_ID, PLAYER_HITS_SETTING) !== false,
+    enabled: () => playerHitsOn(settings),
     viewsFor: (actor) => viewsForActor(actor, globals),
     combatViews: () => combatViews(globals),
+    historyFor: (actor) => {
+      const uuid = (actor as { uuid?: unknown }).uuid;
+      return typeof uuid === 'string' ? healthHistory(uuid, globals, shared.shownFor) : [];
+    },
     post: async (campaign, hit) => {
       const response = await client.call(
         'POST',

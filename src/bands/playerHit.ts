@@ -1,4 +1,5 @@
 import type { PublicCause } from './bandCause.js';
+import type { HistoryEntry } from './healthHistory.js';
 import type { TokenView } from './bandSubject.js';
 
 /**
@@ -39,7 +40,11 @@ export interface PlayerHitPost {
   readonly maxSp?: number;
   readonly attacker?: string;
   readonly weapon?: string;
+  /** The Foundry chat card this came from, so COO can reply to this post if the hit is undone. */
+  readonly hitId?: string;
   readonly characterImage?: string;
+  /** The character's last hits and heals, this one last; see `healthHistory.ts`. */
+  readonly history?: readonly HistoryEntry[];
 }
 
 /** The hit, without its cause, or null: not a character, not fighting, hidden, or no loss of HP and SP. */
@@ -76,11 +81,13 @@ export function readPlayerHit(
 /** Who hit it and with what, when players may know; nothing at all for a manual change. */
 export function withCause(
   hit: Omit<PlayerHitPost, 'attacker' | 'weapon'>,
-  shown: PublicCause | null
+  shown: PublicCause | null,
+  hitId?: string
 ): PlayerHitPost {
   return {
     ...hit,
     ...(shown === null ? {} : { attacker: shown.attacker.name }),
     ...(shown?.item ? { weapon: shown.item } : {}),
+    ...(hitId === undefined ? {} : { hitId }),
   };
 }

@@ -75,6 +75,11 @@ const BOUNDARY: readonly string[] = [
    */
   'src/automation/recentStrikeMessages.ts',
   /*
+   * ⚠️ Added 2026-12-27. It reads a player character's damage cards for the history sent with each hit. GM only and
+   * `visible === true`, both failing closed, and a source players may not see is left unnamed.
+   */
+  'src/bands/healthHistory.ts',
+  /*
    * ⚠️ Added 2026-09-27 with live-add. Like `BuildRequestProof`, it does NOT enumerate: it resolves
    * one user by the id COO sent, only in a GM's browser, to set a password instead of creating them
    * twice. It lists nothing and renders nothing. If it ever grows a listing, it must grow a filter.

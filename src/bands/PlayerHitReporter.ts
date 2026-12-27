@@ -1,9 +1,12 @@
 import type { AutomationRole } from '../automation/automationRole.js';
 import type { BandCause } from './bandCause.js';
+import { withHistory } from './healthHistory.js';
+import type { HistoryEntry } from './healthHistory.js';
 import type { TokenView } from './bandSubject.js';
 import type { PostOutcome } from './cooTypes.js';
 import { campaignProblem } from './partyCampaign.js';
 import type { CampaignChoice } from './partyCampaign.js';
+import { isUndo } from './damageUndo.js';
 import { healthOf, readPlayerHit, withCause } from './playerHit.js';
 import type { Health, PlayerHitPost } from './playerHit.js';
 
@@ -33,7 +36,9 @@ export interface PlayerHitPorts {
   readonly combatViews: () => readonly (TokenView | null)[];
   readonly post: (campaign: string, hit: PlayerHitPost) => Promise<PostOutcome>;
   /** Called at once, awaited later; see `causeWatch.ts`. */
-  readonly causeFor: (actor: unknown) => Promise<BandCause>;
+  readonly causeFor: (actor: unknown, undone: boolean) => Promise<BandCause>;
+  /** Read once the cause is known, so it ends with this hit's own card; see `healthHistory.ts`. */
+  readonly historyFor: (actor: unknown) => readonly HistoryEntry[];
   readonly warn: (message: string) => void;
 }
 
@@ -56,8 +61,11 @@ export class PlayerHitReporter {
     }
   }
 
-  /** Foundry's `updateActor`: only a change to HP or Stamina Points is looked at. */
-  public async onActorUpdated(actor: unknown, changes: unknown): Promise<void> {
+  /**
+   * Foundry's `updateActor`: only a change to HP or Stamina Points is looked at. ⛔ An undo is remembered and never
+   * a hit: undoing HEALING lowers HP, and read as a hit it told the table of damage nobody dealt.
+   */
+  public async onActorUpdated(actor: unknown, changes: unknown, options?: unknown): Promise<void> {
     const hp = (
       changes as {
         system?: { attributes?: { hp?: { value?: unknown; sp?: { value?: unknown } } } };
@@ -71,7 +79,13 @@ export class PlayerHitReporter {
     if (views.length === 0) {
       return;
     }
-    const cause = this.ports.causeFor(actor);
+    if (isUndo(options)) {
+      for (const view of views) {
+        if (view !== null) this.health.set(view.tokenUuid, healthOf(view));
+      }
+      return;
+    }
+    const cause = this.ports.causeFor(actor, false);
     for (const view of views) {
       if (view === null) {
         continue;
@@ -86,7 +100,7 @@ export class PlayerHitReporter {
         this.warnProblem(choice);
         continue;
       }
-      await this.enqueue(choice.code, hit, cause);
+      await this.enqueue(choice.code, hit, cause, () => this.ports.historyFor(actor));
     }
   }
 
@@ -101,12 +115,13 @@ export class PlayerHitReporter {
   private async enqueue(
     campaign: string,
     hit: Parameters<typeof withCause>[0],
-    cause: Promise<BandCause>
+    cause: Promise<BandCause>,
+    history: () => readonly HistoryEntry[]
   ): Promise<void> {
     this.queue = this.queue.then(async () => {
-      const { shown } = await cause;
+      const { shown, hitId } = await cause;
       const outcome = await this.ports
-        .post(campaign, withCause(hit, shown))
+        .post(campaign, { ...withCause(hit, shown, hitId), ...withHistory(history()) })
         .catch((): PostOutcome => 'failed');
       /* Signed out is the band reporter's to say: one sign-in serves both, and one warning is enough. */
       if (outcome === 'failed') {

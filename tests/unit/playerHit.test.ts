@@ -81,6 +81,7 @@ const reporter = (overrides: Partial<PlayerHitPorts> = {}) => {
       posts.push([code, hit]);
       return Promise.resolve('sent');
     },
+    historyFor: () => [],
     causeFor: () => Promise.resolve({ gm: 'gm words', shown: vex }),
     warn,
     ...overrides,
