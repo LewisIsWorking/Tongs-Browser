@@ -91,9 +91,13 @@ export class HpLogQueue {
     this.persist();
   }
 
-  public removeFirst(): void {
-    this.entries = this.entries.slice(1);
-    this.persist();
+  /** Removes only the entry with this id, if it is still waiting: a cap drop can remove it first. */
+  public remove(changeId: string): void {
+    const index = this.entries.findIndex((entry) => entry.change.changeId === changeId);
+    if (index !== -1) {
+      this.entries.splice(index, 1);
+      this.persist();
+    }
   }
 
   private persist(): void {

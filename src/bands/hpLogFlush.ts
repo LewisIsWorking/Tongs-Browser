@@ -46,6 +46,10 @@ export class HpLogFlusher {
   public flush(): Promise<void> {
     this.flushing ??= this.flushOnce().finally(() => {
       this.flushing = null;
+      /* A change added after flushOnce saw an empty queue needs its own retry timer. */
+      if (this.timer === null && this.ports.pending.size() > 0) {
+        this.schedule();
+      }
     });
     return this.flushing;
   }
@@ -59,12 +63,12 @@ export class HpLogFlusher {
           .post(first.campaign, first.change)
           .catch((): HpLogOutcome => 'failed');
         if (outcome === 'sent') {
-          this.ports.pending.removeFirst();
+          this.ports.pending.remove(first.change.changeId);
           this.outageWarned = false;
           continue;
         }
         if (outcome === 'refused') {
-          this.ports.pending.removeFirst();
+          this.ports.pending.remove(first.change.changeId);
           this.ports.warn(refusedWarning(first.change));
           continue;
         }
