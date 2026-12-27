@@ -30,4 +30,18 @@ export const DAMAGE_UNDO_MUTATIONS: readonly RecordedMutation[] = [
     defect: "an enemy's damage amounts are listed in a player character's health history",
     tests: ['tests/unit/healthHistory.test.ts'],
   },
+  {
+    file: 'src/hpcheck/startHpCheck.ts',
+    find: '    if (found === null || chat?.create === undefined || gms.length === 0) {',
+    replace: '    if (found === null || chat?.create === undefined) {',
+    defect: "a note about a character's wrong HP is shown to every player when no GM is found",
+    tests: ['tests/unit/hpCheck.test.ts'],
+  },
+  {
+    file: 'src/hpcheck/doubleHp.ts',
+    find: '    return index === -1;',
+    replace: '    return true;',
+    defect: 'ordinary healing is called a hand edit, so every undo after a heal is flagged',
+    tests: ['tests/unit/doubleHp.test.ts'],
+  },
 ];

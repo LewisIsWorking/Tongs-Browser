@@ -2,6 +2,7 @@ import type { FoundryGame } from '../foundry/PartyAccess.js';
 import type { CardPorts } from './bandPorts.js';
 import type { DamageTakenMessage } from './causeWatch.js';
 import { readDamageCard, sourceOf } from './damageUndo.js';
+import type { DamageCard } from './damageUndo.js';
 import type { StartGlobals } from './startBands.js';
 
 /**
@@ -34,12 +35,11 @@ export const HISTORY_LENGTH = 6;
 
 type ListedMessage = DamageTakenMessage & { readonly visible?: boolean };
 
-/** Oldest first, ending with the newest card. */
-export function healthHistory(
+/** Every damage card of one actor still in the chat log, oldest first; none at all for anybody but a GM. */
+export function damageCardsOf(
   actorUuid: string,
-  globals: StartGlobals,
-  shownFor: CardPorts['shownFor']
-): HistoryEntry[] {
+  globals: StartGlobals
+): { readonly message: DamageTakenMessage; readonly card: DamageCard }[] {
   const game = globals.game as
     | (FoundryGame & {
         readonly user?: { readonly isGM?: boolean };
@@ -50,11 +50,19 @@ export function healthHistory(
     return [];
   }
   const systemId = globals.game?.system?.id ?? '';
-  return (game.messages?.contents ?? [])
-    .flatMap((message) => {
-      const card = message.visible === true ? readDamageCard(message, systemId) : null;
-      return card?.actorUuid === actorUuid ? [{ message, card }] : [];
-    })
+  return (game.messages?.contents ?? []).flatMap((message) => {
+    const card = message.visible === true ? readDamageCard(message, systemId) : null;
+    return card?.actorUuid === actorUuid ? [{ message, card }] : [];
+  });
+}
+
+/** Oldest first, ending with the newest card. */
+export function healthHistory(
+  actorUuid: string,
+  globals: StartGlobals,
+  shownFor: CardPorts['shownFor']
+): HistoryEntry[] {
+  return damageCardsOf(actorUuid, globals)
     .slice(-HISTORY_LENGTH)
     .map(({ message, card }) => ({
       at: card.hitAt,

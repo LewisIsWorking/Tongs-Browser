@@ -6,6 +6,7 @@ Fixtures shared by the pure tests. No DOM, no assertions.
 | ------------------------ | ------------------------------------------------------------- |
 | `gestureHarness.ts`      | A gesture machine plus a clock you control                    |
 | `gestureController.ts`   | A controller with its collaborators stubbed                   |
+| `hpCheckWorld.ts`        | One character hit, undone and edited by hand, whispers kept   |
 | `undoWorld.ts`           | A damage card undone in Foundry, posts to ComeOnOverUno kept  |
 | `sequenceHarness.ts`     | Building and inspecting event sequences                       |
 | `buildAutoApplyWorld.ts` | The Foundry behind the strike automation's ports              |
