@@ -5,9 +5,11 @@ The JSON sources of the compendium packs Tongs ships. Added 2026-11-03.
 Lewis looked for "Take a Breather (No-Limit Stamina)" in the Compendium tab and it was not there: Tongs only
 made it in the world's Macro Directory. So it ships in a pack too, beside that world copy.
 
-| Folder / file                                | What it is                                                    |
-| -------------------------------------------- | ------------------------------------------------------------- |
-| `tongs-macros/take-a-breather-no-limit.json` | The "Tongs Macros" pack's one macro, calling the module `api` |
+| Folder / file                                | What it is                                                              |
+| -------------------------------------------- | ----------------------------------------------------------------------- |
+| `tongs-macros/take-a-breather-no-limit.json` | A "Tongs Macros" macro, calling the module `api`                        |
+| `tongs-macros/void-embers.json`              | "Void Embers" (`src/harm`, 2026-12-27)                                  |
+| `tongs-effects/`                             | "Tongs Effects": Void Nightmare's three durations, linked from its card |
 
 ## How it is built
 

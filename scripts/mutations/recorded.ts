@@ -15,6 +15,8 @@ import { WELCOME_IMPORT_MUTATIONS } from './welcomeImport.ts';
 import { DUAL_CLASS_MUTATIONS } from './dualClass.ts';
 import { FACING_MUTATIONS } from './facing.ts';
 import { LEVEL_MUTATIONS } from './levels.ts';
+import { HARM_MUTATIONS } from './harm.ts';
+import { RESOURCE_MUTATIONS } from './resources.ts';
 import type { RecordedMutation } from './shape.ts';
 
 export type { RecordedMutation } from './shape.ts';
@@ -42,5 +44,7 @@ export const RECORDED: readonly RecordedMutation[] = [
   ...DUAL_CLASS_MUTATIONS,
   ...FACING_MUTATIONS,
   ...LEVEL_MUTATIONS,
+  ...RESOURCE_MUTATIONS,
+  ...HARM_MUTATIONS,
   ...LOADING_MUTATIONS,
 ];
