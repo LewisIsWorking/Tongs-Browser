@@ -5,12 +5,14 @@ import type { WindowSize } from './viewportFit.js';
 
 /**
  * Keeping Foundry's interface inside the real window when the browser lays the page out wider than it.
- * Added 2026-12-13, corrected 2026-12-26 (see viewportFit.ts for why).
+ * Added 2026-12-13, corrected 2026-12-26 and 2026-12-27 (see viewportFit.ts and pageZoom.ts for why).
  *
  * ⭐ ON FOR EVERYONE, NO SETTING. It only acts on a page measured to overrun its window, and then only narrows
  *    `#interface`; the canvas behind it is left as it is, so the map simply runs under the panel strip.
  * ⚠️ Checked on every resize AND every two seconds, because the browser's mistake does not come with a
  *    resize event.
+ * ⚠️ Sizes count only once two timed checks in a row have seen the same ones. While a window changes size the page's
+ *    width and the window's can be from different moments, and until they settle Foundry is left alone.
  */
 const CHECK_EVERY_MS = 2000;
 export const GAP_STORAGE_KEY = 'tongs-browser.viewportGap';
@@ -110,10 +112,15 @@ export function startViewportFit(
   every: (run: () => void, ms: number) => unknown = (run, ms) => setInterval(run, ms)
 ): void {
   let told = false;
+  let settled = '';
   const pageZoom = new PageZoom();
-  const run = (): void => {
+  const run = (timed: boolean): void => {
     try {
-      const zoom = pageZoom.read(ratioOf(globals));
+      const sizes = `${String(globals.innerWidth)} in ${String(globals.outerWidth)}`;
+      const zoom = sizes === settled ? pageZoom.read(ratioOf(globals)) : null;
+      if (timed) {
+        settled = sizes;
+      }
       const width = checkViewport(globals, document, zoom);
       if (width !== null && !told) {
         told = true;
@@ -128,7 +135,9 @@ export function startViewportFit(
       /* A check that cannot run must never surface as an error in Foundry. */
     }
   };
-  globals.addEventListener?.('resize', run);
+  globals.addEventListener?.('resize', () => {
+    run(false);
+  });
   globals.addEventListener?.(
     'pointermove',
     (event) => {
@@ -138,6 +147,8 @@ export function startViewportFit(
     },
     { capture: true, passive: true }
   );
-  every(run, CHECK_EVERY_MS);
-  run();
+  every(() => {
+    run(true);
+  }, CHECK_EVERY_MS);
+  run(true);
 }
