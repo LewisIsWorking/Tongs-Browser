@@ -4,11 +4,12 @@ A "Coo" tab on every PF2e and SF2e character sheet its user owns: ComeOnOver's o
 Lewis, 2026-12-08: "It would be great to add the dual class button or something like that, to the character
 sheets, maybe a Coo tab on the character sheets would be good?"
 
-| File                | What it is                                                                              |
-| ------------------- | --------------------------------------------------------------------------------------- |
-| `cooTab.ts`         | The tab itself, pure DOM: a nav icon before PF2e's "manage tabs" and a panel of buttons |
-| `startCooTab.ts`    | What the tab holds for this sheet and user, and the `renderActorSheet` hook             |
-| `cooTabCampaign.ts` | Which Path Wars campaign the character's hits post to, and the GM's warning when none   |
+| File                 | What it is                                                                              |
+| -------------------- | --------------------------------------------------------------------------------------- |
+| `cooTab.ts`          | The tab itself, pure DOM: a nav icon before PF2e's "manage tabs" and a panel of buttons |
+| `startCooTab.ts`     | What the tab holds for this sheet and user, and the `renderActorSheet` hook             |
+| `cooTabCampaign.ts`  | Which Path Wars campaign the character's hits post to, and the GM's warning when none   |
+| `cooTabHpWaiting.ts` | The active GM's line about HP changes waiting for ComeOnOverUno                         |
 
 ## Decided 2026-12-08
 

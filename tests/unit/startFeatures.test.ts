@@ -81,7 +81,13 @@ describe('what ready starts', () => {
     expect(startSaveSummary).toHaveBeenCalledTimes(1);
     expect(vi.mocked(startSpellDamage).mock.calls[0]?.[4]).toBe('told');
     /* Health bands take the client and handle a null themselves: signed out is a state they show. */
-    expect(startBands).toHaveBeenCalledWith(expect.anything(), expect.anything(), globalThis, null);
+    expect(startBands).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.anything(),
+      globalThis,
+      null,
+      expect.any(Function)
+    );
     expect(startEncounterSync).not.toHaveBeenCalled();
     expect(startWorldSwaps).not.toHaveBeenCalled();
   });

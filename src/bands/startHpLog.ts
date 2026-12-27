@@ -123,11 +123,29 @@ export function buildHpLog(
     };
   },
   client: Pick<CooClient, 'call'>,
-  shared: SharedBandPorts
+  shared: SharedBandPorts,
+  onQueue?: (queue: HpLogQueue) => void
 ): HpLogReporter {
   const game = () => globals.game as FoundryGame | undefined;
   const key = `tongs-browser.hpLog.pending.${game()?.world?.id ?? 'unknown'}`;
   let nextId = 0;
+  const pending = new HpLogQueue({
+    load: () => {
+      try {
+        return globals.localStorage?.getItem(key) ?? null;
+      } catch {
+        return null;
+      }
+    },
+    save: (text) => {
+      try {
+        globals.localStorage?.setItem(key, text);
+      } catch {
+        /* A browser that refuses storage still keeps the queue in memory. */
+      }
+    },
+    warn: shared.warn,
+  });
   const reporter = new HpLogReporter({
     role: shared.role,
     causeFor: shared.causeFor,
@@ -145,23 +163,7 @@ export function buildHpLog(
       const user = (game()?.user?.id ?? 'anon').replace(/[^a-zA-Z0-9-]/g, '').slice(0, 32);
       return `${user || 'anon'}-${Date.now().toString(36)}-${String(nextId)}`;
     },
-    pending: new HpLogQueue({
-      load: () => {
-        try {
-          return globals.localStorage?.getItem(key) ?? null;
-        } catch {
-          return null;
-        }
-      },
-      save: (text) => {
-        try {
-          globals.localStorage?.setItem(key, text);
-        } catch {
-          /* A browser that refuses storage still keeps the queue in memory. */
-        }
-      },
-      warn: shared.warn,
-    }),
+    pending,
     timers: {
       set: (run, ms) => globalThis.setTimeout(run, ms),
       clear: (handle) => {
@@ -169,6 +171,7 @@ export function buildHpLog(
       },
     },
   });
+  onQueue?.(pending);
   reporter.seed();
   /* Once at start, after the first seed; the later re-seeds in startBands do not flush. */
   void reporter.flush();

@@ -47,6 +47,7 @@ function isPending(value: unknown): value is PendingHpChange {
 export class HpLogQueue {
   private readonly ports: HpLogQueuePorts;
   private entries: PendingHpChange[];
+  private readonly listeners = new Set<() => void>();
   private droppedWarned = false;
 
   public constructor(ports: HpLogQueuePorts) {
@@ -79,6 +80,16 @@ export class HpLogQueue {
     return this.entries[0];
   }
 
+  /** The `at` of the oldest waiting change, in UTC ISO 8601; null when none waits. */
+  public oldestAt(): string | null {
+    return this.entries[0]?.change.at ?? null;
+  }
+
+  /** Called after each add or remove, so the open Coo tab can refresh without polling. */
+  public onChange(listener: () => void): void {
+    this.listeners.add(listener);
+  }
+
   public add(entry: PendingHpChange): void {
     this.entries.push(entry);
     if (this.entries.length > MAX_PENDING) {
@@ -89,6 +100,7 @@ export class HpLogQueue {
       }
     }
     this.persist();
+    this.notify();
   }
 
   /** Removes only the entry with this id, if it is still waiting: a cap drop can remove it first. */
@@ -97,6 +109,13 @@ export class HpLogQueue {
     if (index !== -1) {
       this.entries.splice(index, 1);
       this.persist();
+      this.notify();
+    }
+  }
+
+  private notify(): void {
+    for (const listener of this.listeners) {
+      listener();
     }
   }
 

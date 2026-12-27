@@ -45,6 +45,7 @@ describe('the Coo tab waiting HP line', () => {
 
   it('shows nothing with an empty queue', () => {
     expect(line({ count: 0 })).toBeNull();
+    expect(hpWaitingOf(undefined, () => 'act')).toBeUndefined();
   });
 
   it('shows nothing to a player', () => {

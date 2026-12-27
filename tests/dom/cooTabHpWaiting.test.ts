@@ -1,7 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import type { HpChangePost } from '../../src/bands/hpChange.js';
 import { HpLogQueue } from '../../src/bands/hpLogQueue.js';
+import { logger } from '../../src/core/Logger.js';
 import { COO_TAB, injectCooTab } from '../../src/cootab/cooTab.js';
 import { startCooTab } from '../../src/cootab/startCooTab.js';
 import type { CooTabGlobals, SheetApp } from '../../src/cootab/startCooTab.js';
@@ -46,6 +47,13 @@ describe('the Coo tab waiting HP line', () => {
     expect(html.querySelector('.tongs-coo-tab')?.textContent).toContain(
       'Tongs Browser is waiting to record 2 HP changes (the oldest from 19:30). They go to ComeOnOverUno as soon as it answers.'
     );
+
+    injectCooTab(html, doc, {
+      notes: [],
+      actions: [],
+      hpWaiting: { count: 0, oldestAt: '2026-09-01T19:30:00.000Z' },
+    });
+    expect(html.querySelector('.tongs-coo-tab')?.textContent).not.toContain('waiting to record');
   });
 
   it('refreshes the open tab on queue changes for the active GM', () => {
@@ -75,5 +83,26 @@ describe('the Coo tab waiting HP line', () => {
     queue.remove('id-1');
     queue.remove('id-2');
     expect(html.querySelector('.tongs-coo-tab')?.textContent).not.toContain('waiting to record');
+
+    const warn = vi.spyOn(logger, 'warn').mockImplementation(() => undefined);
+    Object.defineProperty(app.actor, 'type', {
+      get: () => {
+        throw new Error('sheet gone');
+      },
+    });
+    queue.add({ campaign: 'C06', change: post('id-3') });
+    expect(warn).toHaveBeenCalledWith('The Coo tab did not refresh: sheet gone');
+    warn.mockRestore();
+    Object.defineProperty(app.actor, 'type', { value: 'character' });
+
+    html.querySelector('.tongs-coo-tab')?.remove();
+    queue.add({ campaign: 'C06', change: post('id-4') });
+    expect(html.querySelector('.tongs-coo-tab')).toBeNull();
+
+    /* A sheet with no root, or one the user no longer owns, leaves the refresh set. */
+    handlers[0]?.(app as never, null);
+    handlers[0]?.({ ...app, actor: { ...app.actor, isOwner: false } } as never, html);
+    queue.add({ campaign: 'C06', change: post('id-5') });
+    expect(html.querySelector('.tongs-coo-tab')).toBeNull();
   });
 });
