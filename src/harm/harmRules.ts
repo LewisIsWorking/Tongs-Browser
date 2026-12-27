@@ -43,6 +43,8 @@ export const NIGHTMARE = {
   rules: [
     '<strong>3 actions</strong>, 1 creature the caster can see that is not concealed or invisible. The target is ' +
       'off-guard and takes a -2 circumstance penalty to attacks, checks and saves.',
+    'While the nightmare lasts, the target has an imprecise sense of the caster within 1,000 ft (300 m): the caster ' +
+      'can be hidden from it, but not undetected.',
   ],
   nameLabel: "Knows the target's given or true name",
   nameKnown:

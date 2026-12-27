@@ -125,6 +125,7 @@ describe('spending and gaining', () => {
     expect(bind).toContain('@Check[will]');
     expect(bind).toContain('your transfer to me');
     expect(nightmare).toContain('The cell is the same');
+    expect(nightmare).toContain('imprecise sense of the caster within 1,000 ft (300 m)');
     expect(ChatMessage.create.mock.calls[0]![0]).toMatchObject({ speaker: { alias: 'Selenor' } });
   });
 
