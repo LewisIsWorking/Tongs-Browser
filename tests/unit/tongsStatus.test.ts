@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { ActivityLog, MAX_EVENTS, requestText } from '../../src/bands/activityLog.js';
-import type { CooClient } from '../../src/bands/CooClient.js';
 import { isSignedIn } from '../../src/bands/startBands.js';
 import {
   activityHtml,
@@ -99,7 +98,7 @@ describe('the status heartbeat', () => {
   it('reports soon after the world loads, then every few minutes, and shrugs off a failure', async () => {
     const tell = vi.fn(() => Promise.reject(new Error('offline')));
     const p = ports();
-    startStatusHeartbeat({ tell } as unknown as CooClient, globals(gm), p);
+    startStatusHeartbeat({ tell }, globals(gm), p);
 
     expect(p.later).toHaveBeenCalledWith(expect.any(Function), FIRST_REPORT_MS);
     expect(p.every).toHaveBeenCalledWith(expect.any(Function), HEARTBEAT_MS);

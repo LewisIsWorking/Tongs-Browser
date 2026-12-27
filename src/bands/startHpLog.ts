@@ -12,6 +12,8 @@ import type { CampaignChoice } from './partyCampaign.js';
 import { withFormerCampaign } from './formerCampaign.js';
 import { characterScenes, withSceneCampaign } from './sceneCampaign.js';
 import type { StartGlobals } from './startBands.js';
+import { startStatusHeartbeat } from './tongsStatus.js';
+import type { StatusPorts } from './tongsStatus.js';
 
 /**
  * Connecting the HP log to Foundry and ComeOnOverUno. Added 2026-10-17.
@@ -122,9 +124,10 @@ export function buildHpLog(
       readonly setItem: (key: string, value: string) => void;
     };
   },
-  client: Pick<CooClient, 'call'>,
+  client: Pick<CooClient, 'call'> & Partial<Pick<CooClient, 'tell'>>,
   shared: SharedBandPorts,
-  onQueue?: (queue: HpLogQueue) => void
+  onQueue?: (queue: HpLogQueue) => void,
+  heartbeat?: StatusPorts
 ): HpLogReporter {
   const game = () => globals.game as FoundryGame | undefined;
   const key = `tongs-browser.hpLog.pending.${game()?.world?.id ?? 'unknown'}`;
@@ -172,6 +175,13 @@ export function buildHpLog(
     },
   });
   onQueue?.(pending);
+  if (heartbeat !== undefined && client.tell !== undefined) {
+    startStatusHeartbeat({ tell: client.tell }, globals, {
+      ...heartbeat,
+      /* The heartbeat's times stay UTC ISO for COO, unlike the Coo tab's local HH:MM line. */
+      hpWaiting: () => ({ count: pending.size(), oldestAt: pending.oldestAt() }),
+    });
+  }
   reporter.seed();
   /* Once at start, after the first seed; the later re-seeds in startBands do not flush. */
   void reporter.flush();
