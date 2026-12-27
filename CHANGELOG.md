@@ -1,5 +1,11 @@
 # tongs-browser
 
+## 0.78.0
+
+### Minor Changes
+
+- [#563](https://github.com/LewisIsWorking/Tongs-Browser/pull/563) [`f219fba`](https://github.com/LewisIsWorking/Tongs-Browser/commit/f219fba2e2f784b1691101b0f50b877ddf0cc6ea) Thanks [@LewisIsWorking](https://github.com/LewisIsWorking)! - Party characters' tokens now always show their name, to everyone. Sheets made for new players had no name setting, so their tokens showed none. A new world setting, on by default, switches the name on when a party character's token is placed, and when a GM opens a scene it is already on. Each token is set once, so a name a GM hides afterwards stays hidden. NPCs and characters in no party are not touched.
+
 ## 0.77.2
 
 ### Patch Changes
