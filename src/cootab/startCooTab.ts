@@ -173,7 +173,7 @@ export function startCooTab(
   /* Only re-render sheets that still show the Coo panel; no polling. */
   waiting?.onChange(() => {
     for (const [root, { app, html }] of open) {
-      if (root.querySelector(`div.tab[data-tab="${COO_TAB}"]`) === null) {
+      if (!doc.contains(root) || root.querySelector(`div.tab[data-tab="${COO_TAB}"]`) === null) {
         open.delete(root);
         continue;
       }

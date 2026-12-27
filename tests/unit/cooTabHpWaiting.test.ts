@@ -9,14 +9,14 @@ import { makeChange } from './support/hpLogHarness.js';
  * The Coo tab's line about HP changes waiting for ComeOnOverUno. Added 2026-12-27.
  * ⚠️ The note names the oldest change's local HH:MM, on the GM's own clock.
  */
-const ORIGINAL_TZ = process.env.TZ;
+const ORIGINAL_TZ = process.env['TZ'];
 beforeAll(() => {
   /* A zone hours from UTC, so a UTC HH:MM cannot pass this suite by accident. */
-  process.env.TZ = 'Pacific/Auckland';
+  process.env['TZ'] = 'Pacific/Auckland';
 });
 afterAll(() => {
-  if (ORIGINAL_TZ === undefined) delete process.env.TZ;
-  else process.env.TZ = ORIGINAL_TZ;
+  if (ORIGINAL_TZ === undefined) delete process.env['TZ'];
+  else process.env['TZ'] = ORIGINAL_TZ;
 });
 
 function localHHMM(iso: string): string {

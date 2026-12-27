@@ -4,7 +4,8 @@ import type { CooTabContent } from './cooTab.js';
 
 /** The one Coo tab line about HP changes waiting for ComeOnOverUno. Added 2026-12-27. */
 export function hpWaitingNote(count: number, oldestAt: string): string {
-  const hhmm = oldestAt.slice(11, 16);
+  const at = new Date(oldestAt);
+  const hhmm = `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`;
   return `Tongs Browser is waiting to record ${String(count)} HP ${count === 1 ? 'change' : 'changes'} (the oldest from ${hhmm}). They go to ComeOnOverUno as soon as it answers.`;
 }
 
