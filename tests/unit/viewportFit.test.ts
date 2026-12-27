@@ -65,38 +65,75 @@ describe('healthyGap', () => {
 });
 
 describe('PageZoom', () => {
-  it('reads the zoom from how far the pointer moved on the screen and on the page', () => {
+  /** Moves the pointer through these page places, on a page at this zoom whose left edge is at `left`. */
+  function travel(zoom: PageZoom, places: number[], scale: number, left = 0, ratio = scale): void {
+    for (const clientX of places) {
+      zoom.see({ screenX: left + clientX * scale, clientX }, ratio);
+    }
+  }
+
+  it('reads the zoom from how far the pointer moved, once three crossings agree', () => {
     const zoom = new PageZoom();
-    zoom.see({ screenX: 100, clientX: 100 }, 1.125);
-    expect(zoom.read(1.125)).toBeNull();
-    zoom.see({ screenX: 190, clientX: 200 }, 1.125);
-    expect(zoom.read(1.125)).toBeNull();
-    zoom.see({ screenX: 280, clientX: 300 }, 1.125);
-    expect(zoom.read(1.125)).toBeCloseTo(0.9);
+    travel(zoom, [100, 200, 300, 500], 0.9);
+    expect(zoom.read(0.9)).toBeNull();
+    travel(zoom, [700], 0.9);
+    expect(zoom.read(0.9)).toBeCloseTo(0.9);
   });
 
-  it('works whichever way the pointer goes', () => {
+  it('works whichever way the pointer goes, back to where it began included', () => {
     const zoom = new PageZoom();
-    zoom.see({ screenX: 1000, clientX: 800 }, 1);
-    zoom.see({ screenX: 500, clientX: 300 }, 1);
+    travel(zoom, [800, 300, 550, 800], 1, 200);
     expect(zoom.read(1)).toBe(1);
+  });
+
+  it('forgives whole-pixel rounding', () => {
+    const zoom = new PageZoom();
+    for (const [screenX, clientX] of [
+      [0, 0],
+      [181, 200],
+      [359, 400],
+      [541, 600],
+    ] as const) {
+      zoom.see({ screenX, clientX }, 0.9);
+    }
+    expect(zoom.read(0.9)).toBeCloseTo(0.9, 2);
   });
 
   it('forgets the zoom when the browser is zoomed again', () => {
     const zoom = new PageZoom();
-    zoom.see({ screenX: 0, clientX: 0 }, 1);
-    zoom.see({ screenX: 400, clientX: 400 }, 1);
+    travel(zoom, [0, 400, 0, 400], 1);
     expect(zoom.read(1)).toBe(1);
     expect(zoom.read(0.9)).toBeNull();
-    zoom.see({ screenX: 360, clientX: 400 }, 0.9);
+    travel(zoom, [400], 0.9);
     expect(zoom.read(0.9)).toBeNull();
   });
 
-  it('drops a measurement that cannot be a zoom, such as a window moved in between', () => {
+  it('never reports the crossing during which the page itself moved (2026-12-27)', () => {
     const zoom = new PageZoom();
-    zoom.see({ screenX: 0, clientX: 0 }, 1);
-    zoom.see({ screenX: 400, clientX: 400 }, 1);
-    zoom.see({ screenX: 100, clientX: 800 }, 1);
+    travel(zoom, [0, 550], 1);
+    travel(zoom, [0], 1, -300);
     expect(zoom.read(1)).toBeNull();
+    travel(zoom, [550, 0], 1, -300);
+    expect(zoom.read(1)).toBeNull();
+    travel(zoom, [550], 1, -300);
+    expect(zoom.read(1)).toBe(1);
+    /* And with the zoom already known, it goes back to not knowing. */
+    travel(zoom, [0], 1);
+    expect(zoom.read(1)).toBeNull();
+  });
+
+  it('drops a measurement that cannot be a zoom', () => {
+    const zoom = new PageZoom();
+    travel(zoom, [0, 400, 0, 400], 1);
+    zoom.see({ screenX: 700, clientX: 0 }, 1);
+    expect(zoom.read(1)).toBeNull();
+  });
+
+  it('ignores pointer events made by a script', () => {
+    const zoom = new PageZoom();
+    for (const clientX of [0, 400, 0, 400]) {
+      zoom.see({ screenX: clientX, clientX, isTrusted: false }, 0.9);
+    }
+    expect(zoom.read(0.9)).toBeNull();
   });
 });
