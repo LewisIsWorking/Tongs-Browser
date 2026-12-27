@@ -145,7 +145,7 @@ describe('the status heartbeat', () => {
     }) as { events: { text: string }[] };
 
     expect(report.events[0]?.text).toBe(
-      '1 HP changes waiting to be recorded, the oldest from 2026-12-27T04:10:00.000Z'
+      '1 HP change waiting to be recorded, the oldest from 2026-12-27T04:10:00.000Z'
     );
   });
 });
