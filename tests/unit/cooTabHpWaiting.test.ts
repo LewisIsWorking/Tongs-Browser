@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import type { AutomationRole } from '../../src/automation/automationRole.js';
 import { HpLogQueue } from '../../src/bands/hpLogQueue.js';
@@ -7,8 +7,27 @@ import { makeChange } from './support/hpLogHarness.js';
 
 /**
  * The Coo tab's line about HP changes waiting for ComeOnOverUno. Added 2026-12-27.
- * ⚠️ The note names the oldest change's UTC HH:MM, the same clock its `at` was stamped with.
+ * ⚠️ The note names the oldest change's local HH:MM, on the GM's own clock.
  */
+const ORIGINAL_TZ = process.env.TZ;
+beforeAll(() => {
+  /* A zone hours from UTC, so a UTC HH:MM cannot pass this suite by accident. */
+  process.env.TZ = 'Pacific/Auckland';
+});
+afterAll(() => {
+  if (ORIGINAL_TZ === undefined) delete process.env.TZ;
+  else process.env.TZ = ORIGINAL_TZ;
+});
+
+function localHHMM(iso: string): string {
+  const at = new Date(iso);
+  return `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`;
+}
+
+function note(count: number): string {
+  return `Tongs Browser is waiting to record ${String(count)} HP ${count === 1 ? 'change' : 'changes'} (the oldest from ${localHHMM(makeChange('P1', 1).at)}). They go to ComeOnOverUno as soon as it answers.`;
+}
+
 function queue(entries: readonly [string, number][]): HpLogQueue {
   const pending = new HpLogQueue({
     load: () => null,
@@ -32,15 +51,12 @@ function line(over: { count?: number; role?: AutomationRole } = {}): string | nu
 
 describe('the Coo tab waiting HP line', () => {
   it('shows the waiting count to the active GM', () => {
-    expect(line()).toBe(
-      'Tongs Browser is waiting to record 2 HP changes (the oldest from 19:30). They go to ComeOnOverUno as soon as it answers.'
-    );
+    expect(line()).toBe(note(2));
+    expect(line()).not.toContain('19:30');
   });
 
   it('says "1 HP change" for one', () => {
-    expect(line({ count: 1 })).toBe(
-      'Tongs Browser is waiting to record 1 HP change (the oldest from 19:30). They go to ComeOnOverUno as soon as it answers.'
-    );
+    expect(line({ count: 1 })).toBe(note(1));
   });
 
   it('shows nothing with an empty queue', () => {
@@ -67,11 +83,6 @@ describe('the Coo tab waiting HP line', () => {
     pending.remove('id-P1-1');
     pending.remove('id-P2-2');
 
-    expect(shown).toEqual([
-      'Tongs Browser is waiting to record 1 HP change (the oldest from 19:30). They go to ComeOnOverUno as soon as it answers.',
-      'Tongs Browser is waiting to record 2 HP changes (the oldest from 19:30). They go to ComeOnOverUno as soon as it answers.',
-      'Tongs Browser is waiting to record 1 HP change (the oldest from 19:30). They go to ComeOnOverUno as soon as it answers.',
-      null,
-    ]);
+    expect(shown).toEqual([note(1), note(2), note(1), null]);
   });
 });
