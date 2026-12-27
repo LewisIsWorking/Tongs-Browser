@@ -47,6 +47,7 @@ import type { MacroGlobals } from './breather/breatherMacro.js';
 import { startBreatherPosts } from './breather/breatherPost.js';
 import { facingApi, startTokenFacing } from './facing/startTokenFacing.js';
 import type { FacingGlobals } from './facing/startTokenFacing.js';
+import { startPartyNames } from './facing/partyNames.js';
 import { pendingLevelApi, startPendingLevels } from './levels/startPendingLevels.js';
 import { startAutomationsRelay } from './helper/startAutomationsRelay.js';
 import type { LevelGlobals } from './levels/startPendingLevels.js';
@@ -121,6 +122,8 @@ export function startFeatures(parts: FeatureParts): void {
   startBreatherMacro(settings, globals as MacroGlobals);
   /* Default token facing (2026-11-14): new tokens mirrored both ways and free to turn. See src/facing. */
   startTokenFacing(hooks, settings, globals as FacingGlobals);
+  /* Party characters' tokens always show their name (2026-12-27). See src/facing/partyNames.ts. */
+  startPartyNames(hooks, settings, globals);
   /* Pending levels (2026-11-14): a level a script left on an actor, applied by one GM. See src/levels. */
   startPendingLevels(hooks, globals as LevelGlobals);
   /* PF2e Automations' GM-only messages, kept with no GM online and replayed by one (2026-12-01, src/helper). */

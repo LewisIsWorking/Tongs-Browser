@@ -9,6 +9,7 @@ Default token facing: every new token mirrored both ways and free to rotate. Add
 | `tokenVision.ts`      | The vision rule: on, at 160 degrees unless someone chose another angle                      |
 | `startTokenFacing.ts` | The world setting, the creation hooks, the Mirror tick fix                                  |
 | `applyTokenFacing.ts` | The GM's button and API call: facing and vision for every actor, vision for placed tokens   |
+| `partyNames.ts`       | Party characters' tokens always show their name                                             |
 
 ## What it does
 
@@ -36,6 +37,16 @@ gives tokens already on a scene the vision only (their mirror and rotation are n
 ⚠️ PF2e switches vision off for NPCs, hazards and loot when they are made. This turns it on for every token,
 as asked: a GM sees everything regardless, and a player sees only through tokens they can observe. It also
 matters outside Foundry: the Nudge bot's /map draws what the party's tokens can see, cone included.
+
+## Party names (2026-12-27)
+
+The world setting **"Party characters' tokens always show their name"** (`partyNames.ts`) is on by default. A
+token whose sheet is a character in any party gets `displayName` 50 (always, for everyone) when it is
+placed, and when the designated GM's browser opens a scene it is already on. Before this nothing set it:
+sheets COO makes for new players carry no name setting, which Foundry reads as "never shown".
+
+Each token is marked (`flags.tongs-browser.nameShown`) and set only once, so a name a GM hides afterwards
+stays hidden. NPCs, and characters in no party, are never touched.
 
 ## Why it is needed
 
