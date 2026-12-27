@@ -1,5 +1,11 @@
 # tongs-browser
 
+## 0.77.1
+
+### Patch Changes
+
+- [#558](https://github.com/LewisIsWorking/Tongs-Browser/pull/558) [`5ef207c`](https://github.com/LewisIsWorking/Tongs-Browser/commit/5ef207c831ddcdda303cc38d14087092a2aac4b6) Thanks [@LewisIsWorking](https://github.com/LewisIsWorking)! - HP and Stamina changes now wait in the active GM's browser when ComeOnOverUno cannot record them, and are sent again in order with the same change id until COO records them. They survive a page reload; a change COO refuses with 400 is removed with a warning naming it.
+
 ## 0.77.0
 
 ### Minor Changes
