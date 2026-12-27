@@ -25,8 +25,8 @@ export const DAMAGE_UNDO_MUTATIONS: readonly RecordedMutation[] = [
   },
   {
     file: 'src/bands/healthHistory.ts',
-    find: '      return card?.actorUuid === actorUuid ? [{ message, card }] : [];',
-    replace: '      return card !== null ? [{ message, card }] : [];',
+    find: '    return card?.actorUuid === actorUuid ? [{ message, card }] : [];',
+    replace: '    return card !== null ? [{ message, card }] : [];',
     defect: "an enemy's damage amounts are listed in a player character's health history",
     tests: ['tests/unit/healthHistory.test.ts'],
   },
