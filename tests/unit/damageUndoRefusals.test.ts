@@ -68,6 +68,11 @@ describe('when it cannot be told', () => {
       () => Promise.resolve({ status: 200, json: () => Promise.reject(new Error('html')) }),
       UNDO_NOT_DEPLOYED,
     ],
+    [
+      'a post Telegram refused',
+      () => Promise.resolve(answer(200, { posted: false })),
+      expect.stringContaining("Goblin's hit"),
+    ],
     ['an error', () => Promise.resolve(answer(500)), expect.stringContaining("Goblin's hit")],
     ['no network', () => Promise.reject(new Error('x')), expect.stringContaining("Goblin's hit")],
   ])('warns the GM of %s', async (_what, reply: Answer, warning) => {

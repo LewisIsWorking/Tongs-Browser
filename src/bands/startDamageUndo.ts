@@ -103,9 +103,10 @@ export function startDamageUndo(
       response?.status === 200
         ? ((await response.json().catch(() => null)) as { posted?: unknown } | null)
         : null;
-    if (response?.status === 404 || (response?.status === 200 && body?.posted !== true)) {
+    /* ⚠️ `posted: false` is COO's own answer that Telegram refused it, not an old server. */
+    if (response?.status === 404 || (response?.status === 200 && body?.posted === undefined)) {
       ports.warn(UNDO_NOT_DEPLOYED);
-    } else if (response?.status !== 200) {
+    } else if (body?.posted !== true) {
       ports.warn(
         `Tongs Browser could not tell the combat topic that ${post.name}'s hit was undone.`
       );
