@@ -35,7 +35,7 @@ export interface WatchPorts {
   readonly newId: () => string;
   /** Keeps the changes on the character, in one update. */
   readonly keep: (character: unknown, changes: readonly ResourceChange[]) => Promise<void>;
-  /** A harm charge was just kept: with no GM online, somebody has to come and tell the topic. */
+  /** A Void Ember was just kept: with no GM online, somebody has to come and tell the topic. */
   readonly harmKept: () => void;
 }
 

@@ -1,5 +1,5 @@
 /**
- * Harm charges: which slots on a sheet they are, and what they are called. Added 2026-12-27.
+ * Void Embers: which slots on a sheet they are, and what they are called. Added 2026-12-27.
  *
  * Lewis, 2026-12-27: "We should also provide a macro for handling harm charges and the bleeding harm and void
  * nightmare", and "It would be nice when Selenor gains and/or loses a charge that it gets posted to the combat topic."
@@ -55,7 +55,7 @@ const MAX_RANK = 10;
 const isHarm = (spell: SpellLike): boolean =>
   spell.slug === 'harm' || (typeof spell.name === 'string' && /^harm$/i.test(spell.name.trim()));
 
-/** Whether a spellcasting entry holds harm charges: spontaneous, and Harm is its only spell but cantrips. */
+/** Whether a spellcasting entry holds Void Embers: spontaneous, and Harm is its only spell but cantrips. */
 export function isHarmEntry(item: unknown): boolean {
   const entry = item as EntryLike | null;
   if (entry?.type !== 'spellcastingEntry' || entry.system?.prepared?.value !== 'spontaneous') {
@@ -71,7 +71,7 @@ export function isHarmEntry(item: unknown): boolean {
   return spells.length > 0 && spells.every(isHarm);
 }
 
-/** A character's harm charges: the highest rank of slot the entry has, or null when they have none. */
+/** A character's Void Embers: the highest rank of slot the entry has, or null when they have none. */
 export function harmPool(actor: unknown): HarmPool | null {
   for (const item of (actor as WardenLike | null)?.items ?? []) {
     if (!isHarmEntry(item)) {

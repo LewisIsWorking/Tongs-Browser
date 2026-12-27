@@ -36,7 +36,7 @@ export interface ResourceChange {
   readonly by: string;
   /** When Foundry made it, ISO 8601 UTC. */
   readonly at: string;
-  /** A harm charge (2026-12-27): told to the campaign's combat topic too, not only recorded. */
+  /** A Void Ember (2026-12-27): told to the campaign's combat topic too, not only recorded. */
   readonly harm?: true;
   /** What the charge went on, or came from, when Tongs' own window knows: "Void Nightmare". */
   readonly reason?: string;

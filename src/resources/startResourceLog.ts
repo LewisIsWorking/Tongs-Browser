@@ -50,7 +50,7 @@ async function postResourceChange(
   warn: (message: string) => void
 ): Promise<SendOutcome> {
   const { harm, reason, ...record } = change;
-  /* 🖤 A harm charge is told to the combat topic too: COO writes the line, from these words (2026-12-27). */
+  /* 🖤 A Void Ember is told to the combat topic too: COO writes the line, from these words (2026-12-27). */
   const announce = { ...CHARGE_NAME, ...(reason === undefined ? {} : { reason }) };
   const response = await client.call(
     'POST',

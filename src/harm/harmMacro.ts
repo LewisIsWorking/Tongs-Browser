@@ -9,26 +9,26 @@ import type { PowerGlobals } from './harmPowers.js';
 import { HarmWindow } from './HarmWindow.js';
 
 /**
- * The "Harm Charges" macro, and the module API call behind it. Added 2026-12-27.
+ * The "Void Embers" macro, and the module API call behind it. Added 2026-12-27.
  *
  * It opens the window for the selected token, else the user's assigned character, as PF2e's own macros pick.
  * The "Tongs Macros" compendium ships it, and its command must stay equal to HARM_COMMAND. A world with a
- * character who has harm charges also gets it in its Macro Directory, made by the active full GM's browser
+ * character who has Void Embers also gets it in its Macro Directory, made by the active full GM's browser
  * whenever it is missing, because that is where players look.
  *
  * ⚠️ In `check:documents`' BOUNDARY: it looks through `game.actors` only in the acting GM's browser, for whether
- *    any has harm charges, and shows nobody anything.
+ *    any has Void Embers, and shows nobody anything.
  */
-export const HARM_TITLE = 'Harm Charges';
+export const HARM_TITLE = 'Void Embers';
 const MACRO_FLAG = 'harmCharges';
 
 export const HARM_COMMAND =
   "const tongs = game.modules.get('tongs-browser');\n" +
   'if (tongs?.active && tongs.api?.openHarmCharges) tongs.api.openHarmCharges();\n' +
-  "else ui.notifications.warn('Harm Charges needs the Tongs Browser module switched on.');";
+  "else ui.notifications.warn('Void Embers needs the Tongs Browser module switched on.');";
 
 export const NO_WARDEN =
-  'Select the token of a character who has harm charges first (a spellcasting entry whose only spell is Harm).';
+  'Select the token of a character who has Void Embers first (a spellcasting entry whose only spell is Harm).';
 
 interface MacroLike {
   readonly name?: string;
@@ -54,7 +54,7 @@ export type HarmGlobals = RoleGlobals &
     readonly Macro?: MacroClass & { readonly implementation?: MacroClass };
   };
 
-/** The selected character with harm charges that this user may change, else their own; null for neither. */
+/** The selected character with Void Embers that this user may change, else their own; null for neither. */
 function chosenWarden(globals: HarmGlobals): WardenLike | null {
   const user = globals.game?.user;
   const actors = [
@@ -93,7 +93,7 @@ export function openHarmCharges(globals: HarmGlobals): boolean {
       })
       .catch((error: unknown) => {
         const reason = error instanceof Error ? error.message : String(error);
-        logger.warn(`Harm charges failed: ${reason}`);
+        logger.warn(`Void Embers failed: ${reason}`);
         show(`That did not work: ${reason}`);
       });
   });
@@ -136,7 +136,7 @@ export async function ensureHarmMacro(globals: HarmGlobals): Promise<boolean> {
 export function startHarmMacro(globals: HarmGlobals): void {
   ensureHarmMacro(globals).catch((error: unknown) => {
     logger.warn(
-      `The harm charges macro was not made: ${error instanceof Error ? error.message : String(error)}`
+      `The Void Embers macro was not made: ${error instanceof Error ? error.message : String(error)}`
     );
   });
 }

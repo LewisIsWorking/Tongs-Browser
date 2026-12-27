@@ -126,11 +126,11 @@ export function startFeatures(parts: FeatureParts): void {
   /* PF2e Automations' GM-only messages, kept with no GM online and replayed by one (2026-12-01, src/helper). */
   startAutomationsRelay(hooks, globals);
   /* Spell slots, Focus and Hero Points (2026-11-29): kept on the character, sent by a GM. See src/resources.
-     A harm charge (2026-12-27) also goes to the combat topic, so with no GM online the helper is asked for. */
+     A Void Ember (2026-12-27) also goes to the combat topic, so with no GM online the helper is asked for. */
   const resources = startResourceLog(hooks, globals as ResourceGlobals, client, () => {
     void helper.call?.summon().catch(() => undefined);
   });
-  /* The Harm Charges macro (2026-12-27), in worlds where a character has them. See src/harm. */
+  /* The Void Embers macro (2026-12-27), in worlds where a character has them. See src/harm. */
   startHarmMacro(globals);
   /* Idle GM sign-out: frees the world whether or not COO is signed in, so it starts before that check. */
   const idleSeconds = startAfkGuard(settings, globals, {

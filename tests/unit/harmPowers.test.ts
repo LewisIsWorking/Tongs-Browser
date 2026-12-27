@@ -7,8 +7,8 @@ import { diceToGiveUp, usePower } from '../../src/harm/harmPowers.js';
 import { NIGHTMARE_EFFECTS } from '../../src/harm/harmRules.js';
 import { chat, makeWarden } from './support/harmWorld.js';
 
-/** Harm charges: which slots they are, what spends them, and the cards. Written 2026-12-27. */
-describe('which slots are harm charges', () => {
+/** Void Embers: which slots they are, what spends them, and the cards. Written 2026-12-27. */
+describe('which slots are Void Embers', () => {
   it('reads the rank 7 slots of a spontaneous entry whose only spell is Harm', () => {
     const { actor, entry } = makeWarden();
     expect(harmPool(actor)).toEqual({ entry, rank: 7, value: 6, max: 7, dc: 31 });
@@ -56,9 +56,9 @@ describe('which slots are harm charges', () => {
 
   it('says one charge and several', () => {
     expect([chargesText(1), chargesText(0), chargesText(6)]).toEqual([
-      '1 harm charge',
-      '0 harm charges',
-      '6 harm charges',
+      '1 Void Ember',
+      '0 Void Embers',
+      '6 Void Embers',
     ]);
   });
 });
@@ -123,6 +123,8 @@ describe('spending and gaining', () => {
     const [nightmare, bind] = ChatMessage.create.mock.calls.map(([data]) => data.content);
     expect(nightmare).not.toContain('one worse');
     expect(bind).toContain('@Check[will]');
+    expect(bind).toContain('your transfer to me');
+    expect(nightmare).toContain('The cell is the same');
     expect(ChatMessage.create.mock.calls[0]![0]).toMatchObject({ speaker: { alias: 'Selenor' } });
   });
 
@@ -145,7 +147,7 @@ describe('spending and gaining', () => {
     expect(await usePower(empty.actor, { kind: 'bind' }, {})).toContain('none to spend');
     const full = makeWarden({ value: 7 });
     expect(await usePower(full.actor, { kind: 'gain', reason: '' }, {})).toContain('no room');
-    expect(await usePower({ items: [] }, { kind: 'bind' }, {})).toContain('no harm charges');
+    expect(await usePower({ items: [] }, { kind: 'bind' }, {})).toContain('no Void Embers');
     expect(empty.entry.update).not.toHaveBeenCalled();
     expect(full.entry.update).not.toHaveBeenCalled();
   });

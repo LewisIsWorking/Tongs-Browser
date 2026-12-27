@@ -4,7 +4,7 @@ import { waitingChanges } from '../../src/resources/resourceLedger.js';
 import { makeWarden } from './support/harmWorld.js';
 import { browser, makeWorld } from './support/resourceWorld.js';
 
-/** A harm charge spent or regained reaches ComeOnOverUno with the words for the combat topic. 2026-12-27. */
+/** A Void Ember spent or regained reaches ComeOnOverUno with the words for the combat topic. 2026-12-27. */
 const LEWIS = { id: 'gm', name: 'Lewis', isGM: true };
 const PLAYER = { id: 'sam', name: 'Sam', isGM: false };
 
@@ -34,7 +34,7 @@ async function spent(campaign: unknown, options: unknown, call: ReturnType<typeo
   return { gm, waiting, lorn };
 }
 
-describe('telling the combat topic about a harm charge', () => {
+describe('telling the combat topic about a Void Ember', () => {
   it('sends the charges’ name and the reason, and the helper sees it waiting until then', async () => {
     const call = answer({ recorded: true, posted: true });
     const { gm, waiting, lorn } = await spent(
@@ -42,7 +42,7 @@ describe('telling the combat topic about a harm charge', () => {
       { 'tongs-browser': { reason: 'Void Nightmare' } },
       call
     );
-    expect(waiting).toEqual(["Lorn's harm charges"]);
+    expect(waiting).toEqual(["Lorn's Void Embers"]);
     expect(call).toHaveBeenCalledTimes(1);
     const [, path, body] = call.mock.calls[0]!;
     expect(path).toBe('/api/pathwars/campaigns/C01/resource-change');
@@ -50,7 +50,7 @@ describe('telling the combat topic about a harm charge', () => {
       before: 6,
       after: 5,
       max: 7,
-      announce: { one: 'harm charge', many: 'harm charges', reason: 'Void Nightmare' },
+      announce: { one: 'Void Ember', many: 'Void Embers', reason: 'Void Nightmare' },
     });
     expect(body).not.toHaveProperty('harm');
     expect(body).not.toHaveProperty('reason');
@@ -64,7 +64,7 @@ describe('telling the combat topic about a harm charge', () => {
       const call = answer({ recorded: true, posted: false });
       const { gm } = await spent('C01', options, call);
       expect(call.mock.calls[0]![2]).toMatchObject({
-        announce: { one: 'harm charge', many: 'harm charges' },
+        announce: { one: 'Void Ember', many: 'Void Embers' },
       });
       expect(call.mock.calls[0]![2]).not.toHaveProperty('announce.reason');
       expect(gm.warn).toHaveBeenCalledWith(expect.stringContaining('Telegram did not take'));

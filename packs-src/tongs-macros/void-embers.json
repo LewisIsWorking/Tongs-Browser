@@ -1,11 +1,11 @@
 {
   "_id": "TongsHarmCharges",
   "_key": "!macros!TongsHarmCharges",
-  "name": "Harm Charges",
+  "name": "Void Embers",
   "type": "script",
   "scope": "global",
   "img": "icons/svg/skull.svg",
-  "command": "const tongs = game.modules.get('tongs-browser');\nif (tongs?.active && tongs.api?.openHarmCharges) tongs.api.openHarmCharges();\nelse ui.notifications.warn('Harm Charges needs the Tongs Browser module switched on.');",
+  "command": "const tongs = game.modules.get('tongs-browser');\nif (tongs?.active && tongs.api?.openHarmCharges) tongs.api.openHarmCharges();\nelse ui.notifications.warn('Void Embers needs the Tongs Browser module switched on.');",
   "folder": null,
   "sort": 0,
   "ownership": {

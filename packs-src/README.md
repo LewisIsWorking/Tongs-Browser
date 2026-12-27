@@ -8,7 +8,7 @@ made it in the world's Macro Directory. So it ships in a pack too, beside that w
 | Folder / file                                | What it is                                                              |
 | -------------------------------------------- | ----------------------------------------------------------------------- |
 | `tongs-macros/take-a-breather-no-limit.json` | A "Tongs Macros" macro, calling the module `api`                        |
-| `tongs-macros/harm-charges.json`             | "Harm Charges" (`src/harm`, 2026-12-27)                                 |
+| `tongs-macros/void-embers.json`              | "Void Embers" (`src/harm`, 2026-12-27)                                  |
 | `tongs-effects/`                             | "Tongs Effects": Void Nightmare's three durations, linked from its card |
 
 ## How it is built

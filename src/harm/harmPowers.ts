@@ -4,7 +4,7 @@ import type { HarmPool, WardenLike } from './harmPool.js';
 import { BIND, NIGHTMARE, SHACKLE } from './harmRules.js';
 
 /**
- * The Eternal Warden's powers that spend a harm charge, as chat cards. Added 2026-12-27.
+ * The Eternal Warden's powers that spend a Void Ember, as chat cards. Added 2026-12-27.
  *
  * The names and rules are in `harmRules.ts`; this only spends the charge and lays the card out.
  *
@@ -72,6 +72,7 @@ function shackleCard(pool: HarmPool, given: number, die: string): string {
 
 const nightmareCard = (pool: HarmPool, nameKnown: boolean): string =>
   [
+    NIGHTMARE.quote,
     ...NIGHTMARE.rules,
     save('will', pool.dc, `|traits:${NIGHTMARE.traits}`),
     ...(nameKnown ? [NIGHTMARE.nameKnown] : []),
@@ -82,7 +83,9 @@ const nightmareCard = (pool: HarmPool, nameKnown: boolean): string =>
     .join('');
 
 const bindCard = (pool: HarmPool): string =>
-  [...BIND.rules, save('will', pool.dc), BIND.results.join('<br>')].map(paragraph).join('');
+  [BIND.quote, ...BIND.rules, save('will', pool.dc), BIND.results.join('<br>')]
+    .map(paragraph)
+    .join('');
 
 /** What the combat topic says a charge went on, or came from. */
 function reasonOf(power: HarmPower): string {
@@ -120,7 +123,7 @@ export async function usePower(
   /* Read again here: the window may have been open while the sheet changed. */
   const pool = harmPool(actor);
   if (pool === null) {
-    return 'This character has no harm charges any more.';
+    return 'This character has no Void Embers any more.';
   }
   const after = pool.value + (power.kind === 'gain' ? 1 : -1);
   if (after < 0 || after > pool.max) {

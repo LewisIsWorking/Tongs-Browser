@@ -5,7 +5,7 @@ import type { FeatureParts } from '../../src/StartFeatures.js';
 import { startHelperCall } from '../../src/helper/startHelperCall.js';
 import { startResourceLog } from '../../src/resources/startResourceLog.js';
 
-/** With no GM online, a harm charge still reaches the combat topic: the helper is called, and sends. 2026-12-27. */
+/** With no GM online, a Void Ember still reaches the combat topic: the helper is called, and sends. 2026-12-27. */
 const { summon, flush } = vi.hoisted(() => ({
   summon: vi.fn(async () => Promise.resolve()),
   flush: vi.fn(async () => Promise.resolve()),
@@ -14,10 +14,10 @@ vi.mock('../../src/helper/startHelperCall.js', () => ({
   startHelperCall: vi.fn(() => ({ summon })),
 }));
 vi.mock('../../src/resources/startResourceLog.js', () => ({
-  startResourceLog: vi.fn(() => ({ flush, harmWaiting: () => ["Selenor's harm charges"] })),
+  startResourceLog: vi.fn(() => ({ flush, harmWaiting: () => ["Selenor's Void Embers"] })),
 }));
 
-describe('a harm charge with no GM online', () => {
+describe('a Void Ember with no GM online', () => {
   it('calls the helper, keeps it while charges wait, and sends them once its key arrives', async () => {
     const client = { call: vi.fn(), pending: 0, useVisitKey: vi.fn() };
     startFeatures({
@@ -38,7 +38,7 @@ describe('a harm charge with no GM online', () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
 
     const args = vi.mocked(startHelperCall).mock.calls[0]!;
-    expect(args[5]?.()).toEqual(["Selenor's harm charges"]);
+    expect(args[5]?.()).toEqual(["Selenor's Void Embers"]);
     expect(flush).not.toHaveBeenCalled();
     args[8]?.('k3y');
     expect(client.useVisitKey).toHaveBeenCalledWith('k3y');

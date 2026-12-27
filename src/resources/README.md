@@ -25,7 +25,7 @@ the world. Added 2026-11-29.
 - **No setting**, as for the HP log. HP and Stamina Points stay with the HP log, which knows their cause.
 - **At most 300 waiting per character**; past that the oldest goes, so a world nobody opens stays small.
 
-## Decided 2026-12-27: harm charges go to the combat topic
+## Decided 2026-12-27: Void Embers go to the combat topic
 
 - **Lewis: "It would be nice when Selenor gains and/or loses a charge that it gets posted to the combat topic."**
   A change to a harm entry's slots (`src/harm/harmPool.ts`) is kept with `harm: true`, and sent with `announce`, the

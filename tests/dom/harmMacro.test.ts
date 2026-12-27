@@ -14,7 +14,7 @@ import {
 import type { HarmGlobals } from '../../src/harm/harmMacro.js';
 import { chat, makeWarden } from '../unit/support/harmWorld.js';
 
-/** The Harm Charges window and macro, driven through their real buttons. Written 2026-12-27. */
+/** The Void Embers window and macro, driven through their real buttons. Written 2026-12-27. */
 afterEach(() => {
   document.body.innerHTML = '';
 });
@@ -40,7 +40,7 @@ describe('the window', () => {
   it('shows what is left and casts Blood Shackle with the dice picked, then shows the new count', async () => {
     const { globals, ChatMessage, slot } = world();
     expect(harmApi(globals).openHarmCharges()).toBe(true);
-    expect(root()?.textContent).toContain('6 harm charges left of 7.');
+    expect(root()?.textContent).toContain('6 Void Embers left of 7.');
     const select = root()!.querySelector('select')!;
     expect([...select.options].map((option) => option.textContent)).toEqual([
       '5d8 void + 1d10 bleed',
@@ -52,7 +52,7 @@ describe('the window', () => {
     /* A double tap on a phone: the second press finds every button dead. */
     button('Blood Shackle').click();
     await vi.waitFor(() => {
-      expect(root()?.textContent).toContain('5 harm charges left of 7.');
+      expect(root()?.textContent).toContain('5 Void Embers left of 7.');
     });
     expect(slot.value).toBe(5);
     expect(ChatMessage.create.mock.calls[0]![0].content).toContain('(3d8)[void]');
@@ -63,13 +63,13 @@ describe('the window', () => {
     openHarmCharges(globals);
     const count = async (left: number) =>
       vi.waitFor(() => {
-        expect(root()?.textContent).toContain(`${String(left)} harm charges left`);
+        expect(root()?.textContent).toContain(`${String(left)} Void Embers left`);
       });
     root()!.querySelector<HTMLInputElement>('input[type=checkbox]')!.checked = true;
     button('Void Nightmare').click();
     await count(5);
     expect(ChatMessage.create.mock.calls[0]![0].content).toContain('Name known');
-    button('Bind the undead').click();
+    button('Grave Sentence').click();
     await count(4);
     root()!.querySelector<HTMLInputElement>('input[type=text]')!.value = 'a grave';
     button('Gain 1').click();
@@ -166,7 +166,7 @@ describe('the macro', () => {
       })
     );
     const shipped = JSON.parse(
-      readFileSync('packs-src/tongs-macros/harm-charges.json', 'utf8')
+      readFileSync('packs-src/tongs-macros/void-embers.json', 'utf8')
     ) as Record<string, unknown>;
     expect(shipped).toMatchObject({
       name: HARM_TITLE,

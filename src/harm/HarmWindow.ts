@@ -5,7 +5,7 @@ import type { HarmPower } from './harmPowers.js';
 import { BIND, NIGHTMARE, SHACKLE } from './harmRules.js';
 
 /**
- * The harm charges window: how many are left, and a button for each thing that spends or gains one. Added
+ * The Void Embers window: how many are left, and a button for each thing that spends or gains one. Added
  * 2026-12-27. It only draws; `harmPowers.ts` does the work and `harmMacro.ts` shows it again afterwards.
  */
 const ROOT_ID = 'tongs-harm';

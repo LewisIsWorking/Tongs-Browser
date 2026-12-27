@@ -1,14 +1,14 @@
 # src/harm
 
-Harm charges, and the Eternal Warden's powers that spend them (C01's Selenor). Added 2026-12-27.
+Void Embers, and the Eternal Warden's powers that spend them (C01's Selenor). Added 2026-12-27.
 
-| File            | What it is                                                                        |
-| --------------- | --------------------------------------------------------------------------------- |
-| `harmRules.ts`  | ⭐ Every name, number and line of rules, and the charges' name, in one place      |
-| `harmPool.ts`   | Which slots on a sheet are harm charges, and Harm's die                           |
-| `harmPowers.ts` | Spending or gaining one, and the cards for each power, with PF2e's inline rolls   |
-| `HarmWindow.ts` | The window: what is left, and a button for each power                             |
-| `harmMacro.ts`  | The "Harm Charges" macro, its `api.openHarmCharges()` call, and whose sheet it is |
+| File            | What it is                                                                       |
+| --------------- | -------------------------------------------------------------------------------- |
+| `harmRules.ts`  | ⭐ Every name, number and line of rules, and the charges' name, in one place     |
+| `harmPool.ts`   | Which slots on a sheet are Void Embers, and Harm's die                           |
+| `harmPowers.ts` | Spending or gaining one, and the cards for each power, with PF2e's inline rolls  |
+| `HarmWindow.ts` | The window: what is left, and a button for each power                            |
+| `harmMacro.ts`  | The "Void Embers" macro, its `api.openHarmCharges()` call, and whose sheet it is |
 
 - **Lewis, 2026-12-27**: "We should also provide a macro for handling harm charges and the bleeding harm and void
   nightmare etc etc. Maybe build it all into TONGs? It would be nice when Selenor gains and/or loses a charge that it

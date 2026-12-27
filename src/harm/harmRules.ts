@@ -1,13 +1,13 @@
 /**
- * ⭐ EVERY NAME, NUMBER AND LINE OF RULES for the powers that spend a harm charge, in this one file. Added 2026-12-27.
+ * ⭐ EVERY NAME, NUMBER AND LINE OF RULES for the powers that spend a Void Ember, in this one file. Added 2026-12-27.
  *
  * Copied from the public wiki page C01-Eternal-Warden-Overview, which is where a rule changes first. Lewis is still
- * renaming and reworking these (Bleeding harm became Blood Shackle the day this was written), so nothing elsewhere in
+ * renaming and reworking these (five of them the day this was written), so nothing elsewhere in
  * `src/harm` holds a power's name or a number. ⛔ What the page does not say, this does not say either.
  */
 
-/** What one and several charges are called. "Embers of the Void" is one of Lewis's ideas for a new name. */
-export const CHARGE_NAME = { one: 'harm charge', many: 'harm charges' } as const;
+/** What one and several of the charges are called: "harm charges" until Lewis renamed them on 2026-12-27. */
+export const CHARGE_NAME = { one: 'Void Ember', many: 'Void Embers' } as const;
 
 /** The pack's effects, by how long the target's save makes Void Nightmare last (`packs-src/tongs-effects`). */
 export const NIGHTMARE_EFFECTS = {
@@ -38,6 +38,7 @@ const effect = ({ id, label }: { readonly id: string; readonly label: string }):
 
 export const NIGHTMARE = {
   name: 'Void Nightmare',
+  quote: '<em>"Close your eyes or keep them open. The cell is the same either way..."</em>',
   traits: 'concentrate,divine,illusion,manipulate,mental',
   rules: [
     '<strong>3 actions</strong>, 1 creature the caster can see that is not concealed or invisible. The target is ' +
@@ -56,7 +57,8 @@ export const NIGHTMARE = {
 } as const;
 
 export const BIND = {
-  name: 'Bind the undead',
+  name: 'Grave Sentence',
+  quote: '<em>"Death was not your release. It was only your transfer to me..."</em>',
   label: "An undead of the warden's level or lower",
   rules: [
     "An undead creature of the warden's level or lower. If someone else controls it, its result is 1 step better.",

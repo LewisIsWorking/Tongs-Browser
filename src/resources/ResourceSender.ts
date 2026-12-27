@@ -60,7 +60,7 @@ export class ResourceSender {
     return this.queue;
   }
 
-  /** Harm charges a visit can still tell the topic about, in words, for the helper GM's `waiting()`. */
+  /** Void Embers a visit can still tell the topic about, in words, for the helper GM's `waiting()`. */
   public harmWaiting(): string[] {
     return [...this.ports.characters()].flatMap((character) => {
       const first = waitingChanges(character).find(

@@ -41,7 +41,7 @@ The module itself. Everything shipped in `dist/tongs-browser.js` comes from here
 | `levels/`       | A level a script left, applied through PF2e |
 | `viewport/`     | The interface kept inside the real window   |
 | `loadtimes/`    | How long each player's load took, and where |
-| `harm/`         | Harm charges, and the powers that spend one |
+| `harm/`         | Void Embers, and the powers that spend one  |
 | `resources/`    | Spell slots, Focus and Hero Points recorded |
 
 ## The composition root is separate from the parts
