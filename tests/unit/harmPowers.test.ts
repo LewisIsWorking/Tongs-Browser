@@ -94,6 +94,7 @@ describe('spending and gaining', () => {
     const { content } = ChatMessage.create.mock.calls[0]![0];
     expect(content).toContain('@Damage[(4d10)[persistent,bleed]]');
     expect(content).toContain('Blood Tether');
+    expect(content).toContain('escape my hunger in this life');
   });
 
   it('offers dice in twos', () => {

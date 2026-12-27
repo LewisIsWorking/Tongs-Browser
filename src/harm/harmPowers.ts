@@ -60,6 +60,7 @@ function shackleCard(pool: HarmPool, given: number, die: string): string {
     `(${dice.bleed})[persistent,bleed]`,
   ].join(',');
   return [
+    SHACKLE.quote,
     `A rank ${String(pool.rank)} harm with ${String(given)} of its ${String(pool.rank)} dice given up.`,
     `@Damage[${damage}]`,
     save('fortitude', pool.dc, '|basic'),

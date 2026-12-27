@@ -18,6 +18,8 @@ export const NIGHTMARE_EFFECTS = {
 
 export const SHACKLE = {
   name: 'Blood Shackle',
+  quote:
+    '<em>"You can\'t escape my hunger in this life, as you cannot escape the void in your next life..."</em>',
   /** Harm dice given up for each die of bleed. */
   dicePerBleed: 2,
   bleedDie: 'd10',
