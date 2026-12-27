@@ -1,5 +1,11 @@
 # tongs-browser
 
+## 0.77.2
+
+### Patch Changes
+
+- [#562](https://github.com/LewisIsWorking/Tongs-Browser/pull/562) [`bd728c6`](https://github.com/LewisIsWorking/Tongs-Browser/commit/bd728c686f4645b627f61b8f120fc95bed0e8e3a) Thanks [@LewisIsWorking](https://github.com/LewisIsWorking)! - The sidebar safeguard no longer squeezes Foundry's whole interface for a moment when a browser panel opens or the window moves. It now needs several matching readings before it acts.
+
 ## 0.77.1
 
 ### Patch Changes
