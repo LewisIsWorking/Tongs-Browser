@@ -42,7 +42,7 @@ export const NIGHTMARE = {
   traits: 'concentrate,divine,illusion,manipulate,mental',
   rules: [
     '<strong>3 actions</strong>, 1 creature the caster can see that is not concealed or invisible. The target is ' +
-      'off-guard and takes a -2 circumstance penalty to attacks, checks and saves.',
+      'off-guard and takes a -2 status penalty to attacks, checks and saves.',
     'While the nightmare lasts, the target has an imprecise sense of the caster within 1,000 ft (300 m): the caster ' +
       'can be hidden from it, but not undetected.',
   ],

@@ -6,7 +6,7 @@
   "img": "icons/magic/control/hypnosis-mesmerism-swirl.webp",
   "system": {
     "description": {
-      "value": "<p>Waking nightmares. The target is off-guard and takes a -2 circumstance penalty to attacks, checks and saves.</p><p>The target has an imprecise sense of the caster within 1,000 ft (300 m): the caster can be hidden from it, but not undetected.</p>"
+      "value": "<p>Waking nightmares. The target is off-guard and takes a -2 status penalty to attacks, checks and saves.</p><p>The target has an imprecise sense of the caster within 1,000 ft (300 m): the caster can be hidden from it, but not undetected.</p>"
     },
     "duration": {
       "expiry": "turn-start",
@@ -26,7 +26,7 @@
       {
         "key": "FlatModifier",
         "selector": ["attack-roll", "perception", "saving-throw", "skill-check"],
-        "type": "circumstance",
+        "type": "status",
         "value": -2
       }
     ],

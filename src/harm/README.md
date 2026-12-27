@@ -18,5 +18,5 @@ Void Embers, and the Eternal Warden's powers that spend them (C01's Selenor). Ad
   this window. The window only adds the reason ("on Void Nightmare").
 - **The rules are the wiki's** (`C01-Eternal-Warden-Overview`). The cards add nothing to them. Change the page first.
 - **Void Nightmare's three durations** are effects in the "Tongs Effects" compendium (`packs-src/tongs-effects`):
-  off-guard, and -2 circumstance to attacks, Perception, skill checks and saves. The GM drags one onto the target.
+  off-guard, and -2 status to attacks, Perception, skill checks and saves. The GM drags one onto the target.
 - **To rename the charges**, change `CHARGE_NAME` in `harmRules.ts`, `HARM_TITLE` and the macro's JSON in `packs-src`.
