@@ -1,11 +1,15 @@
+import { automationRole } from '../automation/automationRole.js';
+import type { RoleGlobals } from '../automation/automationRole.js';
+import type { HpLogQueue } from '../bands/hpLogQueue.js';
 import { logger } from '../core/Logger.js';
 import type { FoundryGame } from '../foundry/PartyAccess.js';
 import { dualClassOf } from '../dualclass/landDualClass.js';
 import type { ClassLike } from '../dualclass/landDualClass.js';
 import { DUAL_CLASS_EVENT } from '../dualclass/startDualClassPlayer.js';
 import { COO_TAB, injectCooTab } from './cooTab.js';
-import type { CooTabAction } from './cooTab.js';
+import type { CooTabAction, CooTabContent } from './cooTab.js';
 import { campaignNote } from './cooTabCampaign.js';
+import { hpWaitingOf } from './cooTabHpWaiting.js';
 
 /**
  * The "Coo" tab on every PF2e and SF2e character sheet a user may change. Added 2026-12-08.
@@ -33,24 +37,22 @@ export interface SheetApp {
   readonly _tabs?: readonly { readonly active?: string | null; activate?(name: string): unknown }[];
 }
 
-export interface CooTabGlobals {
-  readonly game?:
-    | undefined
-    | {
-        readonly system?: { readonly id?: string };
-        readonly modules?: {
-          get?(id: string):
-            | {
-                readonly active?: boolean;
-                readonly api?: {
-                  importInto?: (actor: unknown) => unknown;
-                  canImport?: (actor: unknown) => boolean;
-                };
-              }
-            | undefined;
-        };
-      };
-}
+export type CooTabGlobals = RoleGlobals & {
+  readonly game?: {
+    readonly system?: { readonly id?: string };
+    readonly modules?: {
+      get?(id: string):
+        | {
+            readonly active?: boolean;
+            readonly api?: {
+              importInto?: (actor: unknown) => unknown;
+              canImport?: (actor: unknown) => boolean;
+            };
+          }
+        | undefined;
+    };
+  };
+};
 
 /**
  * The sheet's root element, from Foundry's jQuery or a plain element. ⚠️ A plain element first: a `<form>`
@@ -103,7 +105,8 @@ export function addCooTab(
   app: SheetApp,
   html: unknown,
   globals: CooTabGlobals,
-  doc: Document
+  doc: Document,
+  hpWaiting?: CooTabContent['hpWaiting']
 ): boolean {
   const system = globals.game?.system?.id;
   const actor = app.actor;
@@ -125,6 +128,7 @@ export function addCooTab(
   const added = injectCooTab(root, doc, {
     notes,
     actions: cooTabActions(app, globals, doc),
+    ...(hpWaiting === undefined ? {} : { hpWaiting }),
   });
   const tabs = app._tabs?.[0];
   if (added && tabs?.active === COO_TAB) {
@@ -136,15 +140,50 @@ export function addCooTab(
 export function startCooTab(
   hooks: { on(name: string, fn: (app: SheetApp, html: unknown) => unknown): unknown },
   globals: CooTabGlobals,
-  doc: Document
+  doc: Document,
+  waiting?: HpLogQueue
 ): void {
+  const open = new Map<ParentNode, { app: SheetApp; html: unknown }>();
+  const render = (app: SheetApp, html: unknown): boolean => {
+    const added = addCooTab(
+      app,
+      html,
+      globals,
+      doc,
+      hpWaitingOf(waiting, () => automationRole(globals))
+    );
+    const root = rootOf(html);
+    if (root === null) return false;
+    if (added) {
+      open.set(root, { app, html });
+    } else {
+      open.delete(root);
+    }
+    return added;
+  };
   hooks.on('renderActorSheet', (app, html) => {
     try {
-      addCooTab(app, html, globals, doc);
+      render(app, html);
     } catch (error: unknown) {
       logger.warn(
         `The Coo tab was not added: ${error instanceof Error ? error.message : String(error)}`
       );
+    }
+  });
+  /* Only re-render sheets that still show the Coo panel; no polling. */
+  waiting?.onChange(() => {
+    for (const [root, { app, html }] of open) {
+      if (!doc.contains(root) || root.querySelector(`div.tab[data-tab="${COO_TAB}"]`) === null) {
+        open.delete(root);
+        continue;
+      }
+      try {
+        render(app, html);
+      } catch (error: unknown) {
+        logger.warn(
+          `The Coo tab did not refresh: ${error instanceof Error ? error.message : String(error)}`
+        );
+      }
     }
   });
 }

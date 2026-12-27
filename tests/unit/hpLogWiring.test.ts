@@ -35,6 +35,7 @@ const start = () => {
 };
 
 const change: HpChangePost = {
+  changeId: 'change-1',
   actorId: 'PC',
   name: 'Lorn',
   hpAfter: 52,
@@ -112,14 +113,21 @@ describe('posting one change', () => {
     ).toBe('not-deployed');
   });
 
-  it('reads any other answer as failed, and no session as signed out', async () => {
+  it('reads a 400 as refused, a 403 as forbidden, and no session as signed out', async () => {
     expect(
       await postHpChange(
         answer(400, () => Promise.resolve({})),
         'C06',
         change
       )
-    ).toBe('failed');
+    ).toBe('refused');
+    expect(
+      await postHpChange(
+        answer(403, () => Promise.resolve({})),
+        'C06',
+        change
+      )
+    ).toBe('forbidden');
     expect(
       await postHpChange(
         { call: vi.fn(() => Promise.resolve('signed-out' as const)) },

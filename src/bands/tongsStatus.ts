@@ -34,6 +34,8 @@ export interface StatusPorts {
   readonly version: () => string;
   readonly every: (run: () => void, ms: number) => unknown;
   readonly later: (run: () => void, ms: number) => unknown;
+  /** Waiting HP changes in the GM's browser, reported as one `hp-log` event. */
+  readonly hpWaiting?: () => { readonly count: number; readonly oldestAt: string | null };
 }
 
 /** What this browser reports, or null when it must not (no world, or not a full GM). */
@@ -42,19 +44,28 @@ export function statusReport(globals: StatusGlobals, ports: StatusPorts): object
   if (world === undefined || world === '' || globals.game?.user?.role !== GAMEMASTER_ROLE) {
     return null;
   }
+  const events = [...ports.log.entries()];
+  const waiting = ports.hpWaiting?.();
+  if (waiting !== undefined && waiting.count > 0 && waiting.oldestAt !== null) {
+    events.push({
+      at: new Date().toISOString(),
+      kind: 'hp-log',
+      text: `${String(waiting.count)} HP ${waiting.count === 1 ? 'change' : 'changes'} waiting to be recorded, the oldest from ${waiting.oldestAt}`,
+    });
+  }
   return {
     world,
     version: ports.version(),
     signedIn: ports.signedIn(),
     role: automationRole(globals),
     user: globals.game.user.name ?? '',
-    events: ports.log.entries(),
+    events,
   };
 }
 
 /** Reports now and then every `HEARTBEAT_MS`. A failed report is dropped: the next one carries the same log. */
 export function startStatusHeartbeat(
-  client: CooClient,
+  client: Pick<CooClient, 'tell'>,
   globals: StatusGlobals,
   ports: StatusPorts
 ): void {

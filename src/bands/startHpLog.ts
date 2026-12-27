@@ -4,6 +4,7 @@ import type { SharedBandPorts } from './bandPorts.js';
 import { viewsForActor } from './bandTokens.js';
 import type { CooClient } from './CooClient.js';
 import type { HpChangePost } from './hpChange.js';
+import { HpLogQueue } from './hpLogQueue.js';
 import { HpLogReporter } from './HpLogReporter.js';
 import type { HpLogOutcome } from './HpLogReporter.js';
 import { campaignForCombat, normalizeCampaign, withWorldCampaign } from './partyCampaign.js';
@@ -11,6 +12,8 @@ import type { CampaignChoice } from './partyCampaign.js';
 import { withFormerCampaign } from './formerCampaign.js';
 import { characterScenes, withSceneCampaign } from './sceneCampaign.js';
 import type { StartGlobals } from './startBands.js';
+import { startStatusHeartbeat } from './tongsStatus.js';
+import type { StatusPorts } from './tongsStatus.js';
 
 /**
  * Connecting the HP log to Foundry and ComeOnOverUno. Added 2026-10-17.
@@ -99,6 +102,12 @@ export async function postHpChange(
   if (response.status === 404) {
     return 'not-deployed';
   }
+  if (response.status === 400) {
+    return 'refused';
+  }
+  if (response.status === 403) {
+    return 'forbidden';
+  }
   if (response.status !== 200) {
     return 'failed';
   }
@@ -108,11 +117,38 @@ export async function postHpChange(
 }
 
 export function buildHpLog(
-  globals: StartGlobals,
-  client: Pick<CooClient, 'call'>,
-  shared: SharedBandPorts
+  globals: StartGlobals & {
+    readonly crypto?: { readonly randomUUID?: () => string };
+    readonly localStorage?: {
+      readonly getItem: (key: string) => string | null;
+      readonly setItem: (key: string, value: string) => void;
+    };
+  },
+  client: Pick<CooClient, 'call'> & Partial<Pick<CooClient, 'tell'>>,
+  shared: SharedBandPorts,
+  onQueue?: (queue: HpLogQueue) => void,
+  heartbeat?: StatusPorts
 ): HpLogReporter {
   const game = () => globals.game as FoundryGame | undefined;
+  const key = `tongs-browser.hpLog.pending.${game()?.world?.id ?? 'unknown'}`;
+  let nextId = 0;
+  const pending = new HpLogQueue({
+    load: () => {
+      try {
+        return globals.localStorage?.getItem(key) ?? null;
+      } catch {
+        return null;
+      }
+    },
+    save: (text) => {
+      try {
+        globals.localStorage?.setItem(key, text);
+      } catch {
+        /* A browser that refuses storage still keeps the queue in memory. */
+      }
+    },
+    warn: shared.warn,
+  });
   const reporter = new HpLogReporter({
     role: shared.role,
     causeFor: shared.causeFor,
@@ -122,7 +158,34 @@ export function buildHpLog(
       withFightCampaign(campaignOfCharacter(actor, game()), actor, globals, shared.campaign),
     post: async (campaign, change) => postHpChange(client, campaign, change),
     now: () => Date.now(),
+    newChangeId: () => {
+      /* ⚠️ `randomUUID` needs a secure context; a LAN Foundry over http is how phones usually reach it. */
+      const uuid = globals.crypto?.randomUUID?.();
+      if (uuid !== undefined) return uuid;
+      nextId += 1;
+      const user = (game()?.user?.id ?? 'anon').replace(/[^a-zA-Z0-9-]/g, '').slice(0, 32);
+      return `${user || 'anon'}-${Date.now().toString(36)}-${String(nextId)}`;
+    },
+    pending,
+    timers: {
+      set: (run, ms) => globalThis.setTimeout(run, ms),
+      clear: (handle) => {
+        globalThis.clearTimeout(handle as ReturnType<typeof setTimeout>);
+      },
+    },
   });
+  onQueue?.(pending);
+  const tell = client.tell;
+  if (heartbeat !== undefined && tell !== undefined) {
+    /* A class method loses `this` when passed bare, so call it with `client` as its receiver. */
+    startStatusHeartbeat({ tell: (path, body) => tell.call(client, path, body) }, globals, {
+      ...heartbeat,
+      /* The heartbeat's times stay UTC ISO for COO, unlike the Coo tab's local HH:MM line. */
+      hpWaiting: () => ({ count: pending.size(), oldestAt: pending.oldestAt() }),
+    });
+  }
   reporter.seed();
+  /* Once at start, after the first seed; the later re-seeds in startBands do not flush. */
+  void reporter.flush();
   return reporter;
 }

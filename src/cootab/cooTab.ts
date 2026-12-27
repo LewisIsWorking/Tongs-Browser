@@ -1,3 +1,5 @@
+import { hpWaitingNote } from './cooTabHpWaiting.js';
+
 /**
  * The "Coo" tab itself: one nav icon and one panel put into a PF2e/SF2e character sheet. Added 2026-12-08.
  *
@@ -24,6 +26,8 @@ export interface CooTabContent {
   /** Lines of fact about this sheet, such as its dual class. */
   readonly notes: readonly string[];
   readonly actions: readonly CooTabAction[];
+  /** Waiting HP changes, shown to the active GM only; see `cooTabHpWaiting.ts`. */
+  readonly hpWaiting?: { readonly count: number; readonly oldestAt: string };
 }
 
 /** Puts the tab in once; false when the sheet has no PF2e-style navigation to put it in. */
@@ -55,6 +59,13 @@ export function injectCooTab(root: ParentNode, doc: Document, content: CooTabCon
   for (const note of content.notes) {
     const line = doc.createElement('p');
     line.textContent = note;
+    panel.append(line);
+  }
+  const waiting = content.hpWaiting;
+  if (waiting !== undefined && waiting.count > 0) {
+    const line = doc.createElement('p');
+    line.dataset['cooHpWaiting'] = '';
+    line.textContent = hpWaitingNote(waiting.count, waiting.oldestAt);
     panel.append(line);
   }
   for (const action of content.actions) {

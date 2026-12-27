@@ -37,6 +37,7 @@ import { startPartyOwners } from './owners/startPartyOwners.js';
 import type { HelperCall, HelperGlobals } from './helper/startHelperCall.js';
 import { PARTY_LIST_WORK, partyListBehind } from './welcome/partyListWork.js';
 import type { FoundryGame } from './foundry/PartyAccess.js';
+import type { HpLogQueue } from './bands/hpLogQueue.js';
 import { startCooTab } from './cootab/startCooTab.js';
 import type { CooTabGlobals } from './cootab/startCooTab.js';
 import { dualClassApi } from './dualclass/dualClassMacro.js';
@@ -93,7 +94,10 @@ export function startFeatures(parts: FeatureParts): void {
   const summary = startSaveSummary(hooks, settings, globals);
   startSpellDamage(deck, hooks, settings, globals as AutoGlobals, summary.onDamageApplied);
   /* Health bands: off until a party has a campaign. See bands/startBands.ts. */
-  startBands(hooks, settings, globals, client);
+  const hpLog: { queue?: HpLogQueue } = {};
+  startBands(hooks, settings, globals, client, (queue) => {
+    hpLog.queue = queue;
+  });
   /* Restore owners: a GM button giving players back what their pre-move user owned. See src/owners. */
   startRestoreOwners(settings, globals as OwnerGlobals);
   /* Party owners (2026-10-12): COO's listed users own the primary party sheet, and no other. */
@@ -112,7 +116,7 @@ export function startFeatures(parts: FeatureParts): void {
   /* Dual class (2026-10-12): a player asks, the designated GM builds, the sheet gets it. See src/dualclass. */
   startDualClass(hooks, globals, parts.document);
   /* The Coo tab on character sheets (2026-12-08): dual class and COO import in one place. See src/cootab. */
-  startCooTab(hooks, globals as CooTabGlobals, parts.document);
+  startCooTab(hooks, globals as CooTabGlobals, parts.document, hpLog.queue);
   /* Take a Breather (No-Limit Stamina), 2026-11-02: a GM's browser puts the macro in Stamina worlds. See src/breather. */
   startBreatherMacro(settings, globals as MacroGlobals);
   /* Default token facing (2026-11-14): new tokens mirrored both ways and free to turn. See src/facing. */

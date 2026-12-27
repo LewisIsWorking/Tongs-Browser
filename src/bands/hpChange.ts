@@ -29,6 +29,8 @@ export interface Pools {
 
 /** What `hp-change` takes. Absent "before" values are unknown, not zero. */
 export interface HpChangePost {
+  /** Made once per change, so a retry carries the same id and COO can tell it apart. */
+  readonly changeId: string;
   readonly actorId: string;
   readonly name: string;
   readonly hpBefore?: number;
@@ -75,7 +77,7 @@ export function readHpChange(
   before: Pools | undefined,
   after: Pools,
   at: string
-): Omit<HpChangePost, 'reason'> | null {
+): Omit<HpChangePost, 'reason' | 'changeId'> | null {
   if (before?.hp === after.hp && before.sp === after.sp) {
     return null;
   }

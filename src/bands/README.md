@@ -26,6 +26,8 @@ player character is hurt: the damage, from what, and the HP left, with the chara
 | `startPlayerHits.ts`    | The player-hit setting, and building its reporter                             |
 | `hpChange.ts`           | One HP or Stamina change on a character, and its public reason                |
 | `HpLogReporter.ts`      | Recording every such change in COO, in order, against the pools remembered    |
+| `hpLogQueue.ts`         | Waiting HP changes saved in the GM's browser until COO records them           |
+| `hpLogFlush.ts`         | Sending those changes one at a time, with retries and the GM's warnings       |
 | `startHpLog.ts`         | A character's campaign from its parties, and posting to `hp-change`           |
 | `CooClient.ts`          | Pairing with ComeOnOverUno and posting, keeping only a refresh token          |
 | `cooTypes.ts`           | CooClient's ports, COO's answer and one health band, as types                 |

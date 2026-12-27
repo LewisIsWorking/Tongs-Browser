@@ -4,6 +4,7 @@ import { logger } from '../core/Logger.js';
 import { BandReporter } from './BandReporter.js';
 import { combatSubjects, subjectsForActor } from './bandTokens.js';
 import { sharedBandPorts } from './bandPorts.js';
+import type { HpLogQueue } from './hpLogQueue.js';
 import { registerPlayerHitSetting, buildPlayerHits } from './startPlayerHits.js';
 import { buildHpLog } from './startHpLog.js';
 import { LOST_SESSION, NO_SESSION, registerSignInMenu } from './cooSignIn.js';
@@ -20,7 +21,7 @@ import { CooClient } from './CooClient.js';
 import type { CooPorts } from './cooTypes.js';
 import { activity, requestText } from './activityLog.js';
 import { noteSignOut, registerSignOutSetting, signInHistory } from './signInHistory.js';
-import { registerActivityMenu, startStatusHeartbeat, STATUS_PATH } from './tongsStatus.js';
+import { registerActivityMenu, STATUS_PATH } from './tongsStatus.js';
 
 /**
  * Health bands' settings, and connecting them to Foundry. Added 2026-09-14.
@@ -150,7 +151,8 @@ export function startBands(
   hooks: HooksLike,
   settings: BandSettings,
   globals: StartGlobals,
-  given: CooClient | null
+  given: CooClient | null,
+  onHpLog?: (queue: HpLogQueue) => void
 ): BandReporter {
   /* The sign-in menu's client when init built one: COO rotates refresh tokens, so they must be one. */
   const client = given ?? buildCooClient(settings, globals);
@@ -165,7 +167,13 @@ export function startBands(
   /* ⭐ Hits on player characters, 2026-09-28: the same events, the same sign-in, reported beside the bands. */
   const hits = buildPlayerHits(settings, globals, client, shared);
   /* ❤️ Every HP and Stamina change on a player character, 2026-10-17: recorded in ComeOnOverUno, rises too. */
-  const hpLog = buildHpLog(globals, client, shared);
+  const hpLog = buildHpLog(globals, client, shared, onHpLog, {
+    log: activity,
+    signedIn: () => isSignedIn(settings),
+    version: () => globals.game?.modules?.get?.(MODULE_ID)?.version ?? 'unknown',
+    every: (run, ms) => setInterval(run, ms),
+    later: (run, ms) => setTimeout(run, ms),
+  });
   const failed = (what: string) => (error: unknown) => {
     logger.warn(`${what} failed: ${error instanceof Error ? error.message : String(error)}`);
   };
@@ -186,12 +194,5 @@ export function startBands(
   if (history !== null) {
     activity.record('session', history);
   }
-  startStatusHeartbeat(client, globals, {
-    log: activity,
-    signedIn: () => isSignedIn(settings),
-    version: () => globals.game?.modules?.get?.(MODULE_ID)?.version ?? 'unknown',
-    every: (run, ms) => setInterval(run, ms),
-    later: (run, ms) => setTimeout(run, ms),
-  });
   return reporter;
 }

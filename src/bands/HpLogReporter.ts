@@ -2,7 +2,13 @@ import type { AutomationRole } from '../automation/automationRole.js';
 import type { BandCause } from './bandCause.js';
 import { hpChangeReason, poolsOf, readHpChange } from './hpChange.js';
 import type { HpChangePost, Pools } from './hpChange.js';
+import { HpLogFlusher } from './hpLogFlush.js';
+import type { HpLogOutcome, HpLogTimers } from './hpLogFlush.js';
+import type { HpLogQueue } from './hpLogQueue.js';
 import type { CampaignChoice } from './partyCampaign.js';
+
+export type { HpLogOutcome } from './hpLogFlush.js';
+export { NOT_DEPLOYED } from './hpLogFlush.js';
 
 /**
  * Recording every HP and Stamina change on a player character in ComeOnOverUno. Added 2026-10-17, beside
@@ -15,10 +21,9 @@ import type { CampaignChoice } from './partyCampaign.js';
  * ⚠️ IN OR OUT OF COMBAT, token or not: a sheet edited in the actors directory is a change too. Remembered
  * from every world character at start (`seed`), so the first change after a reload has a "before".
  *
- * ⚠️ One post at a time, in order, so the record reads in the order the changes happened.
+ * ⚠️ One post at a time, in order, and a change COO does not record waits with its `changeId` until a later
+ * send succeeds, so a deploy or a network blip loses nothing. See `hpLogFlush.ts` and `hpLogQueue.ts`.
  */
-export type HpLogOutcome = 'sent' | 'signed-out' | 'failed' | 'not-deployed';
-
 export interface HpLogPorts {
   readonly role: () => AutomationRole;
   /** Every world actor, read live; only characters are kept. */
@@ -30,6 +35,10 @@ export interface HpLogPorts {
   readonly causeFor: (actor: unknown) => Promise<BandCause>;
   readonly warn: (message: string) => void;
   readonly now: () => number;
+  /** Made once per change in `onActorUpdated`, so every retry sends the same id. */
+  readonly newChangeId: () => string;
+  readonly pending: HpLogQueue;
+  readonly timers: HpLogTimers;
 }
 
 interface CharacterLike {
@@ -38,10 +47,6 @@ interface CharacterLike {
   readonly name?: unknown;
   readonly type?: unknown;
 }
-
-export const NOT_DEPLOYED =
-  'ComeOnOverUno does not keep HP records yet (the server has not been updated), so Tongs Browser is not ' +
-  'recording HP and Stamina changes. Nothing else is affected.';
 
 /**
  * Why a character's change could not be recorded, for the GM. ⚠️ It says "HP history", because the same hit can
@@ -58,12 +63,19 @@ function hpLogProblem(
 
 export class HpLogReporter {
   private readonly ports: HpLogPorts;
+  private readonly flusher: HpLogFlusher;
   private readonly pools = new Map<string, Pools>();
   private readonly warned = new Set<string>();
   private queue: Promise<void> = Promise.resolve();
 
   public constructor(ports: HpLogPorts) {
     this.ports = ports;
+    this.flusher = new HpLogFlusher({
+      post: ports.post,
+      warn: ports.warn,
+      pending: ports.pending,
+      timers: ports.timers,
+    });
   }
 
   /** Remembers every world character's pools without recording, so the first change has a "before". */
@@ -121,6 +133,11 @@ export class HpLogReporter {
     await this.enqueue(choice.code, change, this.ports.causeFor(actor));
   }
 
+  /** Sends the changes waiting in the queue, once at start and again on the retry timer. */
+  public flush(): Promise<void> {
+    return this.flusher.flush();
+  }
+
   private warnOnce(key: string, message: string): void {
     if (!this.warned.has(key)) {
       this.warned.add(key);
@@ -130,22 +147,20 @@ export class HpLogReporter {
 
   private async enqueue(
     campaign: string,
-    change: Omit<HpChangePost, 'reason'>,
+    change: Omit<HpChangePost, 'reason' | 'changeId'>,
     cause: Promise<BandCause>
   ): Promise<void> {
+    /*
+     * ⚠️ A promise cannot be saved, so the reason is resolved inside the existing in-order chain before the
+     * complete change is put in the queue. Every entry there survives a reload.
+     */
     this.queue = this.queue.then(async () => {
       const reason = hpChangeReason(await cause, change.name);
-      const outcome = await this.ports
-        .post(campaign, { ...change, reason })
-        .catch((): HpLogOutcome => 'failed');
-      /* Signed out is the band reporter's to say: one sign-in serves all three, and one warning is enough. */
-      if (outcome === 'not-deployed') {
-        this.warnOnce('not-deployed', NOT_DEPLOYED);
-      } else if (outcome === 'failed') {
-        this.ports.warn(
-          `Tongs Browser could not add ${change.name}'s HP change to their HP history.`
-        );
-      }
+      this.ports.pending.add({
+        campaign,
+        change: { ...change, changeId: this.ports.newChangeId(), reason },
+      });
+      await this.flush();
     });
     return this.queue;
   }

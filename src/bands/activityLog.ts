@@ -9,7 +9,7 @@
  * ⛔ PATHS ONLY, never bodies or headers: the refresh token travels in a body and the access token in a
  * header, and neither may ever reach this log.
  */
-export type ActivityKind = 'request' | 'warning' | 'session' | 'load';
+export type ActivityKind = 'request' | 'warning' | 'session' | 'load' | 'hp-log';
 
 export interface ActivityEvent {
   readonly at: string;

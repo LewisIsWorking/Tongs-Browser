@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { ActivityLog, MAX_EVENTS, requestText } from '../../src/bands/activityLog.js';
-import type { CooClient } from '../../src/bands/CooClient.js';
 import { isSignedIn } from '../../src/bands/startBands.js';
 import {
   activityHtml,
@@ -99,7 +98,7 @@ describe('the status heartbeat', () => {
   it('reports soon after the world loads, then every few minutes, and shrugs off a failure', async () => {
     const tell = vi.fn(() => Promise.reject(new Error('offline')));
     const p = ports();
-    startStatusHeartbeat({ tell } as unknown as CooClient, globals(gm), p);
+    startStatusHeartbeat({ tell }, globals(gm), p);
 
     expect(p.later).toHaveBeenCalledWith(expect.any(Function), FIRST_REPORT_MS);
     expect(p.every).toHaveBeenCalledWith(expect.any(Function), HEARTBEAT_MS);
@@ -112,6 +111,42 @@ describe('the status heartbeat', () => {
     expect(isSignedIn({ get: () => ' token ' })).toBe(true);
     expect(isSignedIn({ get: () => '' })).toBe(false);
     expect(isSignedIn({})).toBe(false);
+  });
+
+  it('reports waiting HP changes as one hp-log event', () => {
+    const p = ports();
+    p.log.record('warning', 'not signed in');
+    const report = statusReport(globals(gm), {
+      ...p,
+      hpWaiting: () => ({ count: 3, oldestAt: '2026-12-27T04:10:00.000Z' }),
+    }) as { events: { at: string; kind: string; text: string }[] };
+
+    expect(report.events).toHaveLength(2);
+    expect(report.events[1]?.kind).toBe('hp-log');
+    expect(report.events[1]?.text).toBe(
+      '3 HP changes waiting to be recorded, the oldest from 2026-12-27T04:10:00.000Z'
+    );
+    expect(report.events[1]?.at).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
+  });
+
+  it('adds no hp-log event when nothing waits', () => {
+    const p = ports();
+    expect(
+      statusReport(globals(gm), { ...p, hpWaiting: () => ({ count: 0, oldestAt: null }) })
+    ).toMatchObject({ events: [] });
+    expect(statusReport(globals(gm), p)).toMatchObject({ events: [] });
+  });
+
+  it('names no character in the hp-log event', () => {
+    const p = ports();
+    const report = statusReport(globals(gm), {
+      ...p,
+      hpWaiting: () => ({ count: 1, oldestAt: '2026-12-27T04:10:00.000Z' }),
+    }) as { events: { text: string }[] };
+
+    expect(report.events[0]?.text).toBe(
+      '1 HP change waiting to be recorded, the oldest from 2026-12-27T04:10:00.000Z'
+    );
   });
 });
 
