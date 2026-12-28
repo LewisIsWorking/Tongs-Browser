@@ -27,6 +27,7 @@ import { startImport } from './welcome/startImport.js';
 import type { ImportGlobals } from './welcome/startImport.js';
 import type { SizeGlobals } from './world/startWorldSize.js';
 import { MODULE_ID } from './constants.js';
+import { startCooRolls } from './coorolls/rollForCoo.js';
 import { startHelperCall } from './helper/startHelperCall.js';
 import { POSTS_WORK } from './helper/waitingWork.js';
 import { storePlayerCampaigns } from './welcome/playerCampaigns.js';
@@ -154,13 +155,14 @@ export function startFeatures(parts: FeatureParts): void {
   const storeExtra = async (value: unknown): Promise<void> => storeExtraSheets(settings, value);
   const storeOwners = async (value: unknown): Promise<void> => storePartyOwners(settings, value);
   /* No GM online: ask COO's helper GM to come and do what this browser queued. See src/helper. */
+  const entry = (
+    globals as { game?: { modules?: { get(id: string): object | undefined } } }
+  ).game?.modules?.get(MODULE_ID);
   helper.call = startHelperCall(
     hooks,
     globals as HelperGlobals,
     async (path, body) => client.tell(path, body),
-    (
-      globals as { game?: { modules?: { get(id: string): object | undefined } } }
-    ).game?.modules?.get(MODULE_ID),
+    entry,
     storeCampaigns,
     () => [
       ...(partyListBehind(settings, (globals as { game?: FoundryGame }).game)
@@ -174,6 +176,8 @@ export function startFeatures(parts: FeatureParts): void {
       client.useVisitKey(key);
     }
   );
+  /* A skill check or Treat Wounds the GM asks for outside Foundry (2026-12-28): off per world. See src/coorolls. */
+  startCooRolls(settings, globals, entry);
   /* 🫁 Each No-Limit Stamina breather, told to the character's campaign's combat topic (2026-11-02). */
   startBreatherPosts(hooks, globals, client);
   /* Encounter sync: off per world; its settings exist only if init built the client. */
