@@ -92,9 +92,9 @@ async function strike(
   plan: SmitePlan
 ): Promise<SmiteOutcome> {
   const { font, actions } = plan;
-  const spell = spellFormula(smiter, target.actor, font.spell, font.rank);
+  const formula = spellFormula(smiter, font.spell, font.rank);
   const runId = globals.foundry.utils.randomID();
-  const roll = await new globals.foundry.dice.Roll(spell.formula).evaluate();
+  const roll = await new globals.foundry.dice.Roll(formula).evaluate();
   const amount = smiteDamage(roll.total, actions);
   const damageType = plan.spirit ? 'spirit' : font.spell === 'Heal' ? 'vitality' : 'void';
   const label = `Channel Smite: ${font.spell} (rank ${String(font.rank)})`;
@@ -128,7 +128,7 @@ async function strike(
   await roll.toMessage({
     speaker,
     flavor:
-      `<strong>${label}</strong>${spell.phylactery ? ", with the Phylactery's 2d6" : ''}. ` +
+      `<strong>${label}</strong>. ` +
       (actions === 3
         ? `Half of it, ${dealt}, fills the area.`
         : `${actions === 2 ? 'All' : 'Half'} of it, ${dealt}, is added to the Strike's damage if it hits, ` +

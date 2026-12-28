@@ -12,7 +12,8 @@ export interface SmiteWorldOptions {
   readonly flexible?: boolean;
   readonly target?: { readonly mode?: string; readonly voidHealing?: boolean };
   readonly feats?: readonly string[];
-  readonly phylactery?: string | null;
+  /** Wears PF1e's Phylactery of Positive Channeling, which must count for nothing. */
+  readonly phylactery?: boolean;
   readonly last?: number;
   /** What the window hands back; null is Cancel. */
   readonly answer?: Readonly<Record<string, string>> | null;
@@ -60,7 +61,7 @@ export function smiteWorld(options: SmiteWorldOptions = {}) {
     flags: {},
     type: 'equipment',
     name: 'Phylactery of Positive Channeling (+2D6 To Undead!)',
-    system: { equipped: { carryType: options.phylactery ?? 'worn' } },
+    system: { equipped: { carryType: 'worn' } },
   };
   const spell = (id: string, location: string) => ({
     id,
@@ -74,7 +75,7 @@ export function smiteWorld(options: SmiteWorldOptions = {}) {
     get items() {
       return [
         ...feats.map((slug) => ({ type: 'feat', slug, name: slug, flags: {} })),
-        ...(options.phylactery === null ? [] : [gear]),
+        ...(options.phylactery === true ? [gear] : []),
         ...effects,
       ];
     },

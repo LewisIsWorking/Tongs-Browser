@@ -31,6 +31,6 @@ A Hero Point reroll on the attack card just works: press Damage if it now hits.
 - ⛔ **Never roll the Strike's damage here.** Tongs rolls a GM's hit by itself (`src/automation/startAutoDamage.ts`).
   The first version rolled it again, and the second damage roll for one hit is refused as already rolled.
 - ⛔ **Clerics+ is a paid book and this repository is public.** Our own words only, never the book's.
-- ⚠️ **The Phylactery of Positive Channeling is a PF1e item** with no rules in PF2e. The smite adds its 2d6 to Heal
-  against undead when an item of that name is worn. When Lewis converts it to PF2e, change `smiteRules.ts`.
-- ⚠️ **Not yet seen live** (2026-12-27): built against PF2e 8.7.2's source and tested on made-up characters.
+- ⛔ **PF1e's Phylactery of Positive Channeling adds nothing** (Lewis, 2026-12-28). It has no rules in PF2e, and the
+  first version added its 2d6 anyway. Leave it out until Lewis picks a PF2e version.
+- **Seen live 2026-12-28** in C01: 2 actions, a miss rerolled into a hit with a Hero Point, damage applied right.

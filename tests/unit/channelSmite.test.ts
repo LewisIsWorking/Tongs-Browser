@@ -11,7 +11,7 @@ describe('Channel Smite, the Clerics+ version', () => {
     const w = smiteWorld();
     expect(await channelSmite(w.globals)).toBe('smitten');
 
-    expect(w.formulas).toEqual(['7d10 + 2d6']);
+    expect(w.formulas).toEqual(['7d10']);
     expect(w.log).toEqual(['attack with 1 waiting']);
     expect(rule(w)).toMatchObject({
       key: 'FlatModifier',
@@ -25,7 +25,7 @@ describe('Channel Smite, the Clerics+ version', () => {
     expect(w.smiter.update).toHaveBeenCalledWith({
       'flags.tongs-browser.channelSmiteAt': 10_000,
     });
-    expect(w.rolled.mock.calls[0]?.[0].flavor).toContain("with the Phylactery's 2d6. All of it");
+    expect(w.rolled.mock.calls[0]?.[0].flavor).toContain('</strong>. All of it');
     expect(w.create).not.toHaveBeenCalled();
     expect(w.warn).not.toHaveBeenCalled();
   });
@@ -95,7 +95,7 @@ describe('Channel Smite, the Clerics+ version', () => {
     expect(await channelSmite(sure.globals)).toBe('smitten');
   });
 
-  it('starts on Harm for the living: d8s without Harming Hands, void, no Phylactery', async () => {
+  it('starts on Harm for the living: d8s without Harming Hands, void', async () => {
     const w = smiteWorld({ target: { mode: 'living' }, answer: { ...ANSWER, font: '1' } });
     await channelSmite(w.globals);
     expect(w.wait.mock.calls[0]?.[0].content).toContain('<option value="1" selected>Harm, rank 7');
@@ -104,7 +104,7 @@ describe('Channel Smite, the Clerics+ version', () => {
     expect(w.confirm).not.toHaveBeenCalled();
   });
 
-  it('hurts a living target that has void healing with Heal, without the Phylactery', async () => {
+  it('hurts a living target that has void healing with Heal', async () => {
     const w = smiteWorld({ target: { mode: 'living', voidHealing: true } });
     await channelSmite(w.globals);
     expect(w.formulas).toEqual(['7d10']);
@@ -118,12 +118,10 @@ describe('Channel Smite, the Clerics+ version', () => {
     expect(w.confirm).not.toHaveBeenCalled();
   });
 
-  it('counts the Phylactery only while it is worn', async () => {
-    for (const phylactery of ['stowed', null]) {
-      const w = smiteWorld({ phylactery });
-      await channelSmite(w.globals);
-      expect(w.formulas).toEqual(['7d10']);
-    }
+  it('adds nothing for a worn PF1e Phylactery', async () => {
+    const w = smiteWorld({ phylactery: true });
+    await channelSmite(w.globals);
+    expect(w.formulas).toEqual(['7d10']);
   });
 
   it('warns inside 10 minutes, and not after or when the clock went back', async () => {

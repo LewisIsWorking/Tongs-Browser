@@ -12,47 +12,31 @@ import type { SmiteActor, SmiteCreature } from './smiteTypes.js';
  * - 3 actions leave the Strike as it is, and half the spell's damage fills an area with the target in it. The
  *   target's save is one degree worse if the Strike hit.
  *
- * ⚠️ TWO CALLS THE BOOK DOES NOT MAKE, told to Lewis 2026-12-27:
- * - The Phylactery's 2d6 is part of the spell, so halving the spell halves it too.
- * - A critical hit doubles the spell's damage, as it does any other damage a Strike deals.
+ * ⚠️ A CALL THE BOOK DOES NOT MAKE, told to Lewis 2026-12-27: a critical hit doubles the spell's damage, as it does
+ *    any other damage a Strike deals.
+ *
+ * ⛔ NO DICE FROM PF1e's PHYLACTERY OF POSITIVE CHANNELING. The first version added its 2d6 by name. Lewis,
+ *    2026-12-28: "I didn't want to add it". It counts for nothing until Lewis picks a PF2e version.
  */
 export type FontSpell = 'Heal' | 'Harm';
 export type SmiteActions = 1 | 2 | 3;
 
 const COOLDOWN_SECONDS = 600;
 
-/** PF1e's item, still on C01's sheets. It has no rules in PF2e, so the smite adds its dice itself. */
-const PHYLACTERY = /phylactery of positive channell?ing/i;
-const PHYLACTERY_DICE = '2d6';
-
 export function hasFeat(actor: SmiteActor, slug: string): boolean {
   return [...actor.items].some((item) => item.type === 'feat' && item.slug === slug);
 }
 
-const isUndead = (target: SmiteCreature | null): boolean => target?.modeOfBeing === 'undead';
-
 /** ⚠️ Not only undead: a dhampir is alive and has void healing, so Heal hurts it and Harm heals it. */
 export function hurtBy(target: SmiteCreature | null): FontSpell {
   const voidHealing = target?.system?.attributes?.hp?.negativeHealing === true;
-  return isUndead(target) || voidHealing ? 'Heal' : 'Harm';
+  return target?.modeOfBeing === 'undead' || voidHealing ? 'Heal' : 'Harm';
 }
 
-export function spellFormula(
-  actor: SmiteActor,
-  target: SmiteCreature | null,
-  spell: FontSpell,
-  rank: number
-): { readonly formula: string; readonly phylactery: boolean } {
+export function spellFormula(actor: SmiteActor, spell: FontSpell, rank: number): string {
   /* Healing Hands and Harming Hands make the spell's d8s into d10s. */
   const die = hasFeat(actor, spell === 'Heal' ? 'healing-hands' : 'harming-hands') ? 'd10' : 'd8';
-  const phylactery =
-    spell === 'Heal' &&
-    isUndead(target) &&
-    [...actor.items].some(
-      (item) => PHYLACTERY.test(item.name) && item.system.equipped?.carryType === 'worn'
-    );
-  const dice = `${String(rank)}${die}`;
-  return { formula: phylactery ? `${dice} + ${PHYLACTERY_DICE}` : dice, phylactery };
+  return `${String(rank)}${die}`;
 }
 
 export function smiteDamage(total: number, actions: SmiteActions): number {
