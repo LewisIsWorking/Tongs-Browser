@@ -1,5 +1,11 @@
 # tongs-browser
 
+## 0.80.0
+
+### Minor Changes
+
+- [#572](https://github.com/LewisIsWorking/Tongs-Browser/pull/572) [`373c5d5`](https://github.com/LewisIsWorking/Tongs-Browser/commit/373c5d52a1eca312e6578c12a957c2b7036969c0) Thanks [@LewisIsWorking](https://github.com/LewisIsWorking)! - "Player loading times" has a "Copy all" button. It copies every player's loads as plain text, stage by stage, including the ones folded away, ready to paste into a chat.
+
 ## 0.79.2
 
 ### Patch Changes
