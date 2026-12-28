@@ -31,7 +31,7 @@ export const BANDS_MUTATIONS: readonly RecordedMutation[] = [
   },
   {
     file: 'src/bands/BandReporter.ts',
-    find: '        this.ports.note(bandNote(full));',
+    find: '        if (why.undone !== true) this.ports.note(bandNote(full));',
     replace: '',
     defect: 'a hit inside the same band looks like a post that went missing',
     tests: ['tests/unit/topicOutcome.test.ts'],
