@@ -36,6 +36,7 @@ player character is hurt: the damage, from what, and the HP left, with the chara
 | `signInLabel.ts`        | The sign-in buttons say "Signed in" once this browser is                      |
 | `activityLog.ts`        | What Tongs did with COO in this browser: request paths, warnings, sign-ins    |
 | `tongsStatus.ts`        | The GM-only Tongs activity menu, and the status heartbeat COO keeps per world |
+| `topicOutcome.ts`       | Whether Telegram took a post COO accepted, and the band's line in that menu   |
 | `startBands.ts`         | The settings, and connecting the reporter to Foundry's hooks                  |
 
 ## Decided with Lewis, 2026-09-14

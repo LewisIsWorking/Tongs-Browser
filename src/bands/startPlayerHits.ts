@@ -4,6 +4,7 @@ import { combatViews, viewsForActor } from './bandTokens.js';
 import type { CooClient } from './CooClient.js';
 import { PlayerHitReporter } from './PlayerHitReporter.js';
 import type { BandSettings, StartGlobals } from './startBands.js';
+import { topicOutcome } from './topicOutcome.js';
 
 /**
  * The player-hit post's setting, and connecting its reporter to Foundry. Added 2026-09-28.
@@ -40,12 +41,8 @@ export function buildPlayerHits(
     viewsFor: (actor) => viewsForActor(actor, globals),
     combatViews: () => combatViews(globals),
     post: async (campaign, hit) => {
-      const response = await client.call(
-        'POST',
-        `/api/pathwars/campaigns/${encodeURIComponent(campaign)}/player-hit`,
-        hit
-      );
-      return response === 'signed-out' ? response : response.status === 200 ? 'sent' : 'failed';
+      const path = `/api/pathwars/campaigns/${encodeURIComponent(campaign)}/player-hit`;
+      return topicOutcome(await client.call('POST', path, hit), 'posted');
     },
   });
   reporter.seed();

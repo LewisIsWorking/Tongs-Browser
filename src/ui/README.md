@@ -11,6 +11,7 @@
 | `CreateSheetMessages.ts`        | What the create flow says, as data                             |
 | `PartyAccessFlow.ts`            | Choosing which parties players may add characters to           |
 | `ChoiceMenu.ts`                 | The pick-one-of-these list those flows are built from          |
+| `copyDialog.ts`                 | A list in a window, with a button copying all of it as text    |
 | `LoadingOverlay.ts`             | The screen over Foundry's black start-up (CSS-gliding bar)     |
 | `startLoadingOverlay.ts`        | Moving that screen through init, setup, the map and ready      |
 | `openingWorld.ts`               | Which world is opening, asked for before Foundry says so       |

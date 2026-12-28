@@ -4,6 +4,7 @@ import type { BandSubject } from './bandSubject.js';
 import type { BandPost, PostOutcome } from './cooTypes.js';
 import { campaignProblem } from './partyCampaign.js';
 import type { CampaignChoice } from './partyCampaign.js';
+import { bandNote } from './topicOutcome.js';
 
 /**
  * Telling the table how enemies are faring, from the active full GM's browser. Added 2026-09-14.
@@ -39,6 +40,8 @@ export interface BandPorts {
   /** Why this actor's HP changed, for the GM's DM; see `causeWatch.ts`. Called at once, awaited later. */
   readonly causeFor: (actor: unknown) => Promise<BandCause>;
   readonly warn: (message: string) => void;
+  /** A line for the GM's activity window, with no notification; see `topicOutcome.bandNote`. */
+  readonly note: (message: string) => void;
 }
 
 interface Told {
@@ -118,14 +121,13 @@ export class BandReporter {
   ): Promise<void> {
     this.queue = this.queue.then(async () => {
       const { gm, shown } = await cause;
-      const outcome = await this.ports
-        .post(campaign, {
-          ...post,
-          cause: gm,
-          ...(shown === null ? {} : { publicCause: shown.text }),
-          ...(shown?.attacker.image ? { attackerImage: shown.attacker.image } : {}),
-        })
-        .catch((): PostOutcome => 'failed');
+      const full: BandPost = {
+        ...post,
+        cause: gm,
+        ...(shown === null ? {} : { publicCause: shown.text }),
+        ...(shown?.attacker.image ? { attackerImage: shown.attacker.image } : {}),
+      };
+      const outcome = await this.ports.post(campaign, full).catch((): PostOutcome => 'failed');
       if (outcome === 'signed-out' && !this.warnedSignedOut) {
         this.warnedSignedOut = true;
         this.ports.warn(
@@ -133,7 +135,12 @@ export class BandReporter {
         );
       } else if (outcome === 'failed') {
         this.ports.warn(`Tongs Browser could not post ${post.name}'s health band.`);
+      } else if (outcome === 'refused') {
+        this.ports.warn(
+          `Telegram did not take ${post.name}'s health band (${post.word}), so the players have not seen it.`
+        );
       } else if (outcome === 'sent') {
+        this.ports.note(bandNote(full));
         this.warnedSignedOut = false;
         this.lastProblem = null;
       }

@@ -24,7 +24,10 @@ export type SharedBandPorts = Pick<BandPorts, 'role' | 'campaign' | 'causeFor' |
 /** How long to wait for PF2e's damage-taken card after an HP change before calling it manual. */
 const CAUSE_WINDOW_MS = 3000;
 
-export function sharedBandPorts(hooks: CauseHooks, globals: StartGlobals): SharedBandPorts {
+export function sharedBandPorts(
+  hooks: CauseHooks,
+  globals: StartGlobals
+): SharedBandPorts & Pick<BandPorts, 'note'> {
   const systemId = () => globals.game?.system?.id ?? '';
   const uuidOf = (actor: unknown) => {
     const uuid = (actor as { uuid?: unknown } | null)?.uuid;
@@ -59,6 +62,9 @@ export function sharedBandPorts(hooks: CauseHooks, globals: StartGlobals): Share
         : watchCause(hooks, systemId(), uuid, CAUSE_WINDOW_MS, nameOf, (attacker) =>
             readSeenAttacker(globals, attacker)
           );
+    },
+    note: (message) => {
+      activity.record('band', message);
     },
     warn: (message) => {
       activity.record('warning', message);

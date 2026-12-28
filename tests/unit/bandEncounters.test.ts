@@ -77,6 +77,7 @@ describe('a band in an encounter the tracker is not showing', () => {
       post: () => Promise.resolve('sent'),
       causeFor: () => Promise.resolve({ gm: 'manual change', shown: null }),
       warn: () => undefined,
+      note: () => undefined,
     });
     await reporter.onActorUpdated(tiny, { system: { attributes: { hp: { value: 6 } } } });
     await reporter.onActorUpdated(kibweFoe, { system: { attributes: { hp: { value: 10 } } } });
