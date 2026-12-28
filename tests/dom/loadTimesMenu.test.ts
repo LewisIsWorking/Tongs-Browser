@@ -3,7 +3,6 @@ import {
   loadTimesHtml,
   logLoadTimes,
   playerLoads,
-  registerLoadTimesMenu,
   type LoadTimesGlobals,
 } from '../../src/loadtimes/loadTimesMenu.js';
 
@@ -76,25 +75,6 @@ describe("everybody's loads", () => {
 
   it('says so when nobody has been timed yet', () => {
     expect(loadTimesHtml([])).toContain('No loads recorded yet');
-  });
-});
-
-describe('the settings button', () => {
-  it('opens the list', async () => {
-    let Menu: (new () => { render(): unknown }) | undefined;
-    const settings = {
-      registerMenu: (_scope: string, _key: string, menu: { type: typeof Menu }) => {
-        Menu = menu.type;
-      },
-    };
-    const input = vi.fn<(options: object) => Promise<void>>(() => Promise.resolve());
-    const { globals } = world(4, [oscar]);
-    const foundry = { applications: { api: { DialogV2: { input }, ApplicationV2: Object } } };
-    const all = { ...globals, foundry } as unknown as LoadTimesGlobals;
-    expect(registerLoadTimesMenu(settings as never, all)).toBe(true);
-    if (Menu) new Menu().render();
-    await Promise.resolve();
-    expect(JSON.stringify(input.mock.calls[0]?.[0])).toContain('loaded in 9 min 2 s');
   });
 });
 

@@ -121,4 +121,11 @@ export const LOADING_MUTATIONS: readonly RecordedMutation[] = [
       'the loading screen says only "Opening Foundry" for the whole wait while a big world is fetched',
     tests: ['tests/dom/loadingOverlayWorld.test.ts'],
   },
+  {
+    file: 'src/loadtimes/loadTimesMenu.ts',
+    find: '    form: { closeOnSubmit: false },',
+    replace: '    form: { closeOnSubmit: true },',
+    defect: 'copying the loading times closes the window the GM is still reading',
+    tests: ['tests/dom/loadTimesCopy.test.ts'],
+  },
 ];
