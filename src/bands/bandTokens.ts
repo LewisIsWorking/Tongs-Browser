@@ -41,6 +41,7 @@ export interface ActorLike {
       readonly hp?: {
         readonly value?: number;
         readonly max?: number;
+        readonly temp?: number | null;
         /** PF2e's Stamina variant: Stamina Points, spent before HP. Absent when the variant is off. */
         readonly sp?: { readonly value?: number; readonly max?: number } | null;
       };
@@ -126,6 +127,7 @@ export function viewOf(token: TokenDocLike, globals: BandGlobals): TokenView | n
     image: imageUrl(token.texture?.src, globals),
     character: actor.type === 'character',
     ...stamina(hp.sp),
+    ...(actor.type === 'character' && typeof hp.temp === 'number' ? { temp: hp.temp } : {}),
   };
 }
 

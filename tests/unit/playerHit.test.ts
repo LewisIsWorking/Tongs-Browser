@@ -33,14 +33,14 @@ const vex: PublicCause = {
 
 describe('what counts as a hit on a player character', () => {
   it('is a loss of HP on a character fighting in an encounter, with its picture', () => {
-    expect(readPlayerHit(arktos, { hp: 43, sp: 0 })).toEqual({
+    expect(readPlayerHit(arktos, { hp: 43, sp: 0, temp: 0 })).toEqual({
       name: 'Arktos',
       damage: 12,
       hp: 31,
       maxHp: 43,
       characterImage: 'https://foundry.example/arktos.webp',
     });
-    expect(readPlayerHit({ ...arktos, hp: -5, image: null }, { hp: 10, sp: 0 })).toEqual({
+    expect(readPlayerHit({ ...arktos, hp: -5, image: null }, { hp: 10, sp: 0, temp: 0 })).toEqual({
       name: 'Arktos',
       damage: 10,
       hp: 0,
@@ -50,12 +50,12 @@ describe('what counts as a hit on a player character', () => {
 
   /* ⛔ Unowned since the move to the self-hosted Foundry: a character is a character, owned or not. */
   it('is none of an enemy, a hidden or out-of-combat token, healing, or an HP nobody remembered', () => {
-    expect(readPlayerHit({ ...arktos, character: false }, { hp: 43, sp: 0 })).toBeNull();
-    expect(readPlayerHit({ ...arktos, inCombat: false }, { hp: 43, sp: 0 })).toBeNull();
-    expect(readPlayerHit({ ...arktos, hidden: true }, { hp: 43, sp: 0 })).toBeNull();
-    expect(readPlayerHit({ ...arktos, maxHp: 0 }, { hp: 43, sp: 0 })).toBeNull();
-    expect(readPlayerHit(arktos, { hp: 31, sp: 0 })).toBeNull();
-    expect(readPlayerHit(arktos, { hp: 20, sp: 0 })).toBeNull();
+    expect(readPlayerHit({ ...arktos, character: false }, { hp: 43, sp: 0, temp: 0 })).toBeNull();
+    expect(readPlayerHit({ ...arktos, inCombat: false }, { hp: 43, sp: 0, temp: 0 })).toBeNull();
+    expect(readPlayerHit({ ...arktos, hidden: true }, { hp: 43, sp: 0, temp: 0 })).toBeNull();
+    expect(readPlayerHit({ ...arktos, maxHp: 0 }, { hp: 43, sp: 0, temp: 0 })).toBeNull();
+    expect(readPlayerHit(arktos, { hp: 31, sp: 0, temp: 0 })).toBeNull();
+    expect(readPlayerHit(arktos, { hp: 20, sp: 0, temp: 0 })).toBeNull();
     expect(readPlayerHit(arktos, undefined)).toBeNull();
   });
 
@@ -81,6 +81,7 @@ const reporter = (overrides: Partial<PlayerHitPorts> = {}) => {
       posts.push([code, hit]);
       return Promise.resolve('sent');
     },
+    historyFor: () => [],
     causeFor: () => Promise.resolve({ gm: 'gm words', shown: vex }),
     warn,
     ...overrides,

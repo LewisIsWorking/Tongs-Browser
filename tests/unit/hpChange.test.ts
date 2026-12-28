@@ -41,9 +41,9 @@ describe('what an HP change says', () => {
 
   it('reads pools without the Stamina variant as HP alone', () => {
     const pools = poolsOf({ system: { attributes: { hp: { value: 12, max: 20 } } } });
-    expect(pools).toEqual({ hp: 12, maxHp: 20, sp: null, maxSp: null });
+    expect(pools).toEqual({ hp: 12, maxHp: 20, sp: null, maxSp: null, temp: 0 });
     expect(
-      readHpChange('a', 'A', { hp: 20, maxHp: 20, sp: null, maxSp: null }, pools!, 't')
+      readHpChange('a', 'A', { hp: 20, maxHp: 20, sp: null, maxSp: null, temp: 0 }, pools!, 't')
     ).toEqual({
       actorId: 'a',
       name: 'A',

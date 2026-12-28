@@ -1,9 +1,11 @@
 import type { AutomationRole } from '../automation/automationRole.js';
+import { undoneText } from './bandCause.js';
 import type { BandCause } from './bandCause.js';
 import type { BandSubject } from './bandSubject.js';
 import type { BandPost, PostOutcome } from './cooTypes.js';
 import { campaignProblem } from './partyCampaign.js';
 import type { CampaignChoice } from './partyCampaign.js';
+import { isUndo } from './damageUndo.js';
 import { bandNote } from './topicOutcome.js';
 
 /**
@@ -38,7 +40,7 @@ export interface BandPorts {
   readonly combatSubjects: () => readonly (BandSubject | null)[];
   readonly post: (campaign: string, post: BandPost) => Promise<PostOutcome>;
   /** Why this actor's HP changed, for the GM's DM; see `causeWatch.ts`. Called at once, awaited later. */
-  readonly causeFor: (actor: unknown) => Promise<BandCause>;
+  readonly causeFor: (actor: unknown, undone: boolean) => Promise<BandCause>;
   readonly warn: (message: string) => void;
   /** A line for the GM's activity window, with no notification; see `topicOutcome.bandNote`. */
   readonly note: (message: string) => void;
@@ -69,14 +71,17 @@ export class BandReporter {
     }
   }
 
-  /** Foundry's `updateActor`: `changes` is what changed, and only a change to HP is reported. */
-  public async onActorUpdated(actor: unknown, changes: unknown): Promise<void> {
+  /**
+   * Foundry's `updateActor`: `changes` is what changed, and only a change to HP is reported. ⚠️ An undone hit is
+   * the GM's DM only here: `startDamageUndo.ts` tells the topic, band and all, so it is not announced twice.
+   */
+  public async onActorUpdated(actor: unknown, changes: unknown, options?: unknown): Promise<void> {
     const hp = (changes as { system?: { attributes?: { hp?: { value?: unknown } } } } | null)
       ?.system?.attributes?.hp;
     if (this.ports.role() !== 'act' || hp?.value === undefined) {
       return;
     }
-    const cause = this.ports.causeFor(actor);
+    const cause = this.ports.causeFor(actor, isUndo(options));
     for (const subject of this.ports.subjectsFor(actor)) {
       if (subject === null) {
         continue;
@@ -97,7 +102,7 @@ export class BandReporter {
         word: subject.word,
         hp: subject.hp,
         maxHp: subject.maxHp,
-        announce: before?.segments !== subject.segments,
+        announce: !isUndo(options) && before?.segments !== subject.segments,
         ...(before === undefined ? {} : { previousHp: before.hp }),
         ...(subject.image === null ? {} : { targetImage: subject.image }),
       };
@@ -120,10 +125,12 @@ export class BandReporter {
     cause: Promise<BandCause>
   ): Promise<void> {
     this.queue = this.queue.then(async () => {
-      const { gm, shown } = await cause;
+      const why = await cause;
+      const { shown, hitId } = why;
       const full: BandPost = {
         ...post,
-        cause: gm,
+        cause: undoneText(why, why.gm),
+        ...(hitId === undefined || why.undone === true ? {} : { hitId }),
         ...(shown === null ? {} : { publicCause: shown.text }),
         ...(shown?.attacker.image ? { attackerImage: shown.attacker.image } : {}),
       };
@@ -140,7 +147,8 @@ export class BandReporter {
           `Telegram did not take ${post.name}'s health band (${post.word}), so the players have not seen it.`
         );
       } else if (outcome === 'sent') {
-        this.ports.note(bandNote(full));
+        /* An undone hit's band is told by its own post, so "nothing was posted" would be untrue. */
+        if (why.undone !== true) this.ports.note(bandNote(full));
         this.warnedSignedOut = false;
         this.lastProblem = null;
       }

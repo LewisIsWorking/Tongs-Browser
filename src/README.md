@@ -30,6 +30,7 @@ The module itself. Everything shipped in `dist/tongs-browser.js` comes from here
 | `deck/`         | The GM roll deck: apply damage, roll saves  |
 | `automation/`   | Players' checked hits, without the GM       |
 | `bands/`        | Enemies' health bands, posted to Telegram   |
+| `hpcheck/`      | HP that does not add up, told to the GM     |
 | `encounter/`    | Encounters kept in step with Telegram       |
 | `swaps/`        | Answering ComeOnOverUno's world swaps       |
 | `welcome/`      | New players: a sheet, then a checklist      |

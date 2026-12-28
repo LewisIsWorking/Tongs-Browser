@@ -4,6 +4,7 @@ import { BANDS_MUTATIONS } from './bands.ts';
 import { ENCOUNTER_MUTATIONS } from './encounter.ts';
 import { ENEMIES_MUTATIONS } from './enemies.ts';
 import { CREATION_MUTATIONS } from './creation.ts';
+import { DAMAGE_UNDO_MUTATIONS } from './damageUndo.ts';
 import { DECK_MUTATIONS } from './deck.ts';
 import { INTERACTION_MUTATIONS } from './interaction.ts';
 import { LOADING_MUTATIONS } from './loading.ts';
@@ -37,6 +38,7 @@ export const RECORDED: readonly RecordedMutation[] = [
   ...SPELL_CAST_MUTATIONS,
   ...ENEMIES_MUTATIONS,
   ...BANDS_MUTATIONS,
+  ...DAMAGE_UNDO_MUTATIONS,
   ...ENCOUNTER_MUTATIONS,
   ...SWAP_MUTATIONS,
   ...WELCOME_MUTATIONS,

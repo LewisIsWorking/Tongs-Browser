@@ -74,7 +74,7 @@ describe('what is refused', () => {
     const answer = await rollForCoo(check({ kind: 'macro' }), w.globals, w.settings);
     expect(answer).toEqual({
       ok: false,
-      requestId: null,
+      requestId: 'request-0000000001',
       reason: 'Tongs only rolls a check or Treat Wounds.',
     });
     expect(w.settings.set).not.toHaveBeenCalled();
@@ -106,6 +106,15 @@ describe('what is refused', () => {
   });
 });
 
+describe('the id in a refusal', () => {
+  it('is the one asked with, or none when there was none', async () => {
+    const w = cooRollWorld({ on: false });
+    expect((await rollForCoo(check(), w.globals, w.settings)).requestId).toBe('request-0000000001');
+    expect((await rollForCoo(null, w.globals, w.settings)).requestId).toBeNull();
+    expect((await rollForCoo({ requestId: 7 }, w.globals, w.settings)).requestId).toBeNull();
+  });
+});
+
 describe('one id, one roll', () => {
   it('never rolls the same request twice, even two at once', async () => {
     const w = cooRollWorld();
@@ -125,7 +134,11 @@ describe('one id, one roll', () => {
     w.beings['selenor']?.roll.mockRejectedValueOnce(new Error('gone'));
     w.beings['selenor']?.roll.mockRejectedValueOnce('odd');
     const failed = 'The roll failed partway. Check Foundry before asking again.';
-    expect(reason(await rollForCoo(check(), w.globals, w.settings))).toBe(failed);
+    expect(await rollForCoo(check(), w.globals, w.settings)).toEqual({
+      ok: false,
+      requestId: null,
+      reason: failed,
+    });
     expect(reason(await rollForCoo(check(), w.globals, w.settings))).toBe(
       'That request has already been rolled.'
     );

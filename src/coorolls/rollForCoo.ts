@@ -104,7 +104,8 @@ async function answer(
   globals: CooRollGlobals,
   settings: RollSettings
 ): Promise<CooRollAnswer> {
-  let requestId: string | null = null;
+  const asked = (value as { requestId?: unknown } | null | undefined)?.requestId;
+  const requestId = typeof asked === 'string' ? asked : null;
   try {
     if (globals.game?.user?.role !== GAMEMASTER_ROLE) {
       throw new RollRefused('Only a Gamemaster can make a requested roll.');
@@ -116,14 +117,13 @@ async function answer(
     if (typeof job === 'string') {
       throw new RollRefused(job);
     }
-    requestId = job.requestId;
     const rolled = await roll(job, globals, settings);
     const note = await globals.ChatMessage.create({
       content: `<p>${escapeHtml(rolled.summary)}</p><p><em>Rolled by ComeOnOver, asked for by the GM.</em></p>`,
     });
     return {
       ok: true,
-      requestId,
+      requestId: job.requestId,
       ...rolled,
       messageIds: [...rolled.messageIds, ...idsOf([note])],
     };
@@ -134,9 +134,10 @@ async function answer(
     logger.warn(
       `A requested roll failed: ${error instanceof Error ? error.message : String(error)}`
     );
+    /* ⛔ No id: the dice may already be on the table, and COO reads a missing id as "unknown", never "not rolled". */
     return {
       ok: false,
-      requestId,
+      requestId: null,
       reason: 'The roll failed partway. Check Foundry before asking again.',
     };
   }

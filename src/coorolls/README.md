@@ -33,3 +33,5 @@ ComeOnOverUno (COO) takes the request, checks its key and its switch, and sends 
   numbers match its 8.7.2 source; the healing goes through the patient's `applyDamage`, so Godless Healing counts.
 - ⚠️ A plain check is given no DC, because the card is public.
 - ⚠️ Hero Point rerolls of a requested Treat Wounds do not change the healing already applied.
+- ⚠️ `ok: false` with the request's id means nothing was rolled. With `requestId: null` the roll broke partway and may
+  have happened, so COO keeps it as "unknown" and says to look in Foundry.

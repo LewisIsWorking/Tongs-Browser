@@ -1,7 +1,8 @@
 import { MODULE_ID } from '../constants.js';
-import type { SharedBandPorts } from './bandPorts.js';
+import type { CardPorts, SharedBandPorts } from './bandPorts.js';
 import { combatViews, viewsForActor } from './bandTokens.js';
 import type { CooClient } from './CooClient.js';
+import { healthHistory } from './healthHistory.js';
 import { PlayerHitReporter } from './PlayerHitReporter.js';
 import type { BandSettings, StartGlobals } from './startBands.js';
 import { topicOutcome } from './topicOutcome.js';
@@ -15,12 +16,17 @@ import { topicOutcome } from './topicOutcome.js';
  */
 export const PLAYER_HITS_SETTING = 'postPlayerHits';
 
+/** Said once a session: gaining Temporary HP is common, and every hit still posts without the server's half. */
+export const TEMP_NOT_DEPLOYED =
+  'ComeOnOverUno cannot post gained or lost temporary HP yet (the server has not been updated). Hits still post.';
+
 export function registerPlayerHitSetting(settings: Pick<BandSettings, 'register'>): void {
   settings.register(MODULE_ID, PLAYER_HITS_SETTING, {
     name: 'Post hits on player characters to the combat topic',
     hint:
       "When a player character takes damage in a fight, the campaign's combat topic hears how much, from " +
-      "what when players can see the attacker, and the HP left, with the character's picture.",
+      "what when players can see the attacker, and the HP left, with the character's picture. Gaining or losing " +
+      'temporary HP is told too.',
     scope: 'world',
     config: true,
     type: Boolean,
@@ -28,21 +34,37 @@ export function registerPlayerHitSetting(settings: Pick<BandSettings, 'register'
   });
 }
 
+export function playerHitsOn(settings: Pick<BandSettings, 'get'>): boolean {
+  return settings.get(MODULE_ID, PLAYER_HITS_SETTING) !== false;
+}
+
 /** ⚠️ Foundry's hooks are `startBands`'s: one handler per event drives both reporters, in order. */
 export function buildPlayerHits(
   settings: Pick<BandSettings, 'get'>,
   globals: StartGlobals,
   client: CooClient,
-  shared: SharedBandPorts
+  shared: SharedBandPorts & CardPorts
 ): PlayerHitReporter {
+  let toldOld = false;
   const reporter = new PlayerHitReporter({
     ...shared,
-    enabled: () => settings.get(MODULE_ID, PLAYER_HITS_SETTING) !== false,
+    enabled: () => playerHitsOn(settings),
     viewsFor: (actor) => viewsForActor(actor, globals),
     combatViews: () => combatViews(globals),
+    historyFor: (actor) => {
+      const uuid = (actor as { uuid?: unknown }).uuid;
+      return typeof uuid === 'string' ? healthHistory(uuid, globals, shared.shownFor) : [];
+    },
     post: async (campaign, hit) => {
       const path = `/api/pathwars/campaigns/${encodeURIComponent(campaign)}/player-hit`;
-      return topicOutcome(await client.call('POST', path, hit), 'posted');
+      const response = await client.call('POST', path, hit);
+      /* ⚠️ A server without this half refuses a damage of 0. */
+      if (hit.damage === 0 && response !== 'signed-out' && response.status === 400) {
+        if (!toldOld) shared.warn(TEMP_NOT_DEPLOYED);
+        toldOld = true;
+        return 'sent';
+      }
+      return topicOutcome(response, 'posted');
     },
   });
   reporter.seed();

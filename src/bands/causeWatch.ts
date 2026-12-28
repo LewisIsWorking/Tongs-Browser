@@ -14,6 +14,9 @@ import type { BandCause, CauseFacts, IwrApplication } from './bandCause.js';
  * actor (`Scene.S.Token.T.Actor.A`), the same uuid the `updateActor` hook hands over.
  */
 export interface DamageTakenMessage {
+  readonly id?: string;
+  /** When it was created, in milliseconds. */
+  readonly timestamp?: number;
   readonly flags?: Readonly<Record<string, unknown>>;
   readonly content?: string;
 }
@@ -25,12 +28,21 @@ export interface CauseHooks {
 
 interface TakenFlags {
   readonly context?: { readonly type?: string };
-  readonly appliedDamage?: { readonly uuid?: string; readonly isHealing?: boolean } | null;
+  readonly appliedDamage?: {
+    readonly uuid?: string;
+    readonly isHealing?: boolean;
+    readonly isReverted?: boolean;
+  } | null;
   readonly origin?: { readonly uuid?: string; readonly actor?: string } | null;
 }
 
-const flagsOf = (message: DamageTakenMessage, systemId: string) =>
+export const flagsOf = (message: DamageTakenMessage, systemId: string) =>
   (message.flags?.[systemId] ?? {}) as TakenFlags;
+
+/** True only for the `updateChatMessage` that marks a damage card undone, never a later edit of that card. */
+export function marksUndone(changes: unknown, systemId: string): boolean {
+  return flagsOf(changes ?? {}, systemId).appliedDamage?.isReverted === true;
+}
 
 const ENTITIES: Readonly<Record<string, string>> = {
   quot: '"',
@@ -81,17 +93,26 @@ export function readCauseFacts(
 /**
  * Resolves with PF2e's damage-taken card for this actor within the window, or null when none came. Both the
  * GM's cause and the public one read the same card, each through its own watch armed at the same moment.
+ *
+ * ⚠️ AN UNDO CREATES NO CARD (pf2e, 2026-12-27): it updates the actor, then marks the ORIGINAL card reverted.
+ * So for an undo the watch is on that mark, and the cause is the hit that was taken back.
  */
 async function watchDamageTaken(
   hooks: CauseHooks,
   systemId: string,
   actorUuid: string,
-  timeoutMs: number
+  timeoutMs: number,
+  undone: boolean
 ): Promise<DamageTakenMessage | null> {
+  const event = undone ? 'updateChatMessage' : 'createChatMessage';
   return new Promise<DamageTakenMessage | null>((resolve) => {
-    const hookId = hooks.on('createChatMessage', (message: DamageTakenMessage) => {
+    const hookId = hooks.on(event, (message: DamageTakenMessage, changes: unknown) => {
       const flags = flagsOf(message, systemId);
-      if (flags.context?.type === 'damage-taken' && flags.appliedDamage?.uuid === actorUuid) {
+      if (
+        flags.context?.type === 'damage-taken' &&
+        flags.appliedDamage?.uuid === actorUuid &&
+        (!undone || marksUndone(changes, systemId))
+      ) {
         finish(message);
       }
     });
@@ -101,7 +122,7 @@ async function watchDamageTaken(
 
     /* ⚠️ One `finish`, so a card and the timeout can never both unhook or both resolve. */
     function finish(message: DamageTakenMessage | null): void {
-      hooks.off('createChatMessage', hookId);
+      hooks.off(event, hookId);
       clearTimeout(timer);
       resolve(message);
     }
@@ -140,12 +161,25 @@ export async function watchCause(
   actorUuid: string,
   timeoutMs: number,
   nameOf: (uuid: string) => string | null,
-  seen: (attackerUuid: string) => SeenAttacker | null = () => null
+  seen: (attackerUuid: string) => SeenAttacker | null = () => null,
+  undone = false
 ): Promise<BandCause> {
-  const message = await watchDamageTaken(hooks, systemId, actorUuid, timeoutMs);
+  const message = await watchDamageTaken(hooks, systemId, actorUuid, timeoutMs, undone);
   if (message === null) {
     return { gm: MANUAL_CAUSE, shown: null };
   }
+  const cause = causeOfCard(message, systemId, actorUuid, nameOf, seen);
+  return undone ? { ...cause, undone } : cause;
+}
+
+/** Both readings of one damage-taken card, whether it was just created or just undone. */
+export function causeOfCard(
+  message: DamageTakenMessage,
+  systemId: string,
+  actorUuid: string,
+  nameOf: (uuid: string) => string | null,
+  seen: (attackerUuid: string) => SeenAttacker | null
+): BandCause {
   const origin = readOrigin(message, systemId);
   const attacker = origin.actorUuid === null ? null : seen(origin.actorUuid);
   const named = attacker?.player === true || origin.actorUuid === actorUuid;
@@ -156,5 +190,6 @@ export async function watchCause(
       attacker === null
         ? null
         : { text: describePublicCause(item, attacker.name, origin.healing), attacker, item },
+    ...(message.id === undefined ? {} : { hitId: message.id }),
   };
 }

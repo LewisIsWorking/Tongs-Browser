@@ -31,14 +31,14 @@ export const BANDS_MUTATIONS: readonly RecordedMutation[] = [
   },
   {
     file: 'src/bands/BandReporter.ts',
-    find: '        this.ports.note(bandNote(full));',
+    find: '        if (why.undone !== true) this.ports.note(bandNote(full));',
     replace: '',
     defect: 'a hit inside the same band looks like a post that went missing',
     tests: ['tests/unit/topicOutcome.test.ts'],
   },
   {
     file: 'src/bands/BandReporter.ts',
-    find: '        announce: before?.segments !== subject.segments,',
+    find: '        announce: !isUndo(options) && before?.segments !== subject.segments,',
     replace: '        announce: true,',
     defect: 'every scratch inside the same band floods the combat topic',
     tests: ['tests/unit/bandReporter.test.ts'],
@@ -68,8 +68,8 @@ export const BANDS_MUTATIONS: readonly RecordedMutation[] = [
   },
   {
     file: 'src/bands/causeWatch.ts',
-    find: "      if (flags.context?.type === 'damage-taken' && flags.appliedDamage?.uuid === actorUuid) {",
-    replace: "      if (flags.context?.type === 'damage-taken') {",
+    find: '        flags.appliedDamage?.uuid === actorUuid &&',
+    replace: '        true &&',
     defect: "one enemy's HP change is blamed on the weapon that hit a different enemy",
     tests: ['tests/unit/bandCause.test.ts'],
   },

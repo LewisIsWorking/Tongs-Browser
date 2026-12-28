@@ -1,12 +1,13 @@
 import type { RoleGlobals } from '../automation/automationRole.js';
 import { MODULE_ID } from '../constants.js';
-import { logger } from '../core/Logger.js';
+import { logFailure } from './logFailure.js';
 import { BandReporter } from './BandReporter.js';
 import { combatSubjects, subjectsForActor } from './bandTokens.js';
 import { sharedBandPorts } from './bandPorts.js';
 import type { HpLogQueue } from './hpLogQueue.js';
-import { registerPlayerHitSetting, buildPlayerHits } from './startPlayerHits.js';
+import { registerPlayerHitSetting, buildPlayerHits, playerHitsOn } from './startPlayerHits.js';
 import { buildHpLog } from './startHpLog.js';
+import { startDamageUndo } from './startDamageUndo.js';
 import { LOST_SESSION, NO_SESSION, registerSignInMenu } from './cooSignIn.js';
 import { registerTelegramSignInMenu } from './telegramSignIn.js';
 import { watchSignInLabel } from './signInLabel.js';
@@ -174,14 +175,12 @@ export function startBands(
     every: (run, ms) => setInterval(run, ms),
     later: (run, ms) => setTimeout(run, ms),
   });
-  const failed = (what: string) => (error: unknown) => {
-    logger.warn(`${what} failed: ${error instanceof Error ? error.message : String(error)}`);
-  };
-  hooks.on('updateActor', (actor: unknown, changes: unknown) => {
-    reporter.onActorUpdated(actor, changes).catch(failed('Health bands'));
-    hits.onActorUpdated(actor, changes).catch(failed('Player hits'));
-    hpLog.onActorUpdated(actor, changes).catch(failed('HP log'));
+  hooks.on('updateActor', (actor: unknown, changes: unknown, options: unknown) => {
+    reporter.onActorUpdated(actor, changes, options).catch(logFailure('Health bands'));
+    hits.onActorUpdated(actor, changes, options).catch(logFailure('Player hits'));
+    hpLog.onActorUpdated(actor, changes, options).catch(logFailure('HP log'));
   });
+  startDamageUndo(hooks, globals, client, { ...shared, playerHits: () => playerHitsOn(settings) });
   for (const name of ['canvasReady', 'createCombatant', 'updateCombat']) {
     hooks.on(name, () => {
       reporter.seed();
