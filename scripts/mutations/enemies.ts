@@ -40,8 +40,8 @@ export const ENEMIES_MUTATIONS: readonly RecordedMutation[] = [
   },
   {
     file: 'src/bands/playerHit.ts',
-    find: '  if (damage <= 0) {',
-    replace: '  if (damage < 0) {',
+    find: '  if (lost <= 0 && temp === before.temp) {',
+    replace: '  if (lost < 0 && temp === before.temp) {',
     defect: 'a change that cost a character no HP is posted as "takes 0"',
     tests: ['tests/unit/playerHit.test.ts'],
   },

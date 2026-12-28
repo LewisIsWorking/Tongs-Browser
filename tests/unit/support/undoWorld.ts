@@ -22,7 +22,12 @@ export const answer = (status: number, body: unknown = { posted: true }) => ({
 });
 
 export function start(
-  options: { character?: boolean; playerHits?: boolean; reply?: Answer; hits?: number } = {}
+  options: {
+    character?: boolean;
+    playerHits?: boolean;
+    reply?: Answer;
+    hits?: number | 'signed-out';
+  } = {}
 ) {
   const w = world();
   w.goblin.uuid = UUID;
@@ -34,10 +39,14 @@ export function start(
     path.endsWith('damage-undone') && options.reply !== undefined
       ? options.reply()
       : Promise.resolve(
-          answer(path.endsWith('player-hit') ? (options.hits ?? 200) : 200, {
-            posted: true,
-            recorded: true,
-          })
+          path.endsWith('player-hit') && options.hits === 'signed-out'
+            ? 'signed-out'
+            : answer(
+                path.endsWith('player-hit') && typeof options.hits === 'number'
+                  ? options.hits
+                  : 200,
+                { posted: true, recorded: true }
+              )
         )
   );
   const postBand = vi.fn(() => Promise.resolve('sent' as const));

@@ -116,6 +116,12 @@ describe('Temporary HP changing with no hit', () => {
     await vi.advanceTimersByTimeAsync(4000);
     expect(warn).toHaveBeenLastCalledWith('Tongs Browser could not post the hit on Goblin.');
   });
+
+  it('leaves a missing sign-in to the band reporter, and warns of nothing itself', async () => {
+    const w = await opened(6, { character: true, hits: 'signed-out' });
+    expect(w.posts('player-hit')).toHaveLength(1);
+    expect(w.globals.ui.notifications.warn).not.toHaveBeenCalled();
+  });
 });
 
 describe('a hit on Temporary HP undone', () => {
