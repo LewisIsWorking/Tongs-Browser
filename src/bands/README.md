@@ -28,6 +28,10 @@ player character is hurt: the damage, from what, and the HP left, with the chara
 | `HpLogReporter.ts`      | Recording every such change in COO, in order, against the pools remembered    |
 | `hpLogQueue.ts`         | Waiting HP changes saved in the GM's browser until COO records them           |
 | `hpLogFlush.ts`         | Sending those changes one at a time, with retries and the GM's warnings       |
+| `damageUndo.ts`         | A hit taken back with PF2e's undo button, and its post                        |
+| `startDamageUndo.ts`    | Posting it to `damage-undone` when the damage card is marked reverted         |
+| `healthHistory.ts`      | A character's last hits and heals, undone ones marked, sent with each hit     |
+| `logFailure.ts`         | Logging a hook's failure under what failed, rather than throwing into Foundry |
 | `startHpLog.ts`         | A character's campaign from its parties, and posting to `hp-change`           |
 | `CooClient.ts`          | Pairing with ComeOnOverUno and posting, keeping only a refresh token          |
 | `cooTypes.ts`           | CooClient's ports, COO's answer and one health band, as types                 |
@@ -107,6 +111,21 @@ player character is hurt: the damage, from what, and the HP left, with the chara
 - A character nothing else places now takes the campaign of the fight they are in (`withFightCampaign`), so the two
   agree. Out of a fight the warning still shows, and it now says it is the HP history that missed the change.
 
+## Decided with Lewis, 2026-12-27: undone damage is posted
+
+- **"TONGs should post reverted damage to the Combat Topic, with a reverted message history explanation and all."**
+  The topic kept showing a 66 damage hit on Melody after the GM had struck its card through.
+- PF2e's undo updates the actor with the option `damageUndo: true`, creates no card, then marks the ORIGINAL card
+  `appliedDamage.isReverted` (read from its source, 2026-12-27). That card says who, what, how much and when.
+- A character's post carries the amount and the HP now, in or out of the fight. An enemy's carries its band and never
+  a number, and `BandReporter` leaves announcing that band to it. Hits and bands carry the card's id as `hitId`, so
+  COO can reply to the original post.
+- **"TONGs could post health history when damage is applied, including reverted damage with cross through"**: each
+  post about a character carries their last six damage cards, undone ones marked for COO to cross out. Never an
+  enemy's, since the amounts would add up to its HP.
+- An undo is never a hit: undoing healing lowers HP, and was told as damage nobody dealt. The HP history says
+  "undone: " and what it was, not "manual change".
+
 ## Decided 2026-12-08: a world named for one campaign is that campaign's
 
 - **C05 lost a whole fight's hits** because no party in its world had a campaign set, and the only sign was a
@@ -114,6 +133,15 @@ player character is hurt: the damage, from what, and the HP left, with the chara
   campaign the world is named for: `c05` is C05 (`withWorldCampaign` in `partyCampaign.ts`).
 - **Never over a party**: a party's own code always wins, a mixed combat stays mixed, and a shared world
   (`the-grand-explorers`) has no code in its name, so it still needs Party campaigns.
+
+## Decided with Lewis, 2026-12-28: Temporary HP is posted
+
+- **"TONGs should post for temp hit points."** 2 fire damage took Allisee's last 2 Temporary HP in C01 and the topic
+  heard nothing, because only `hp.temp` changed. A hit now counts what Temporary HP soaked, and carries
+  `tempBefore` and `temp`.
+- Gaining it, or losing it with no damage card (its effect ended, or a sheet edit), posts a damage of 0, which COO
+  words as a gain or a loss. It never says somebody was hit.
+- ⛔ Player characters only: an enemy's Temporary HP is never read or told, and undoing a hit it soaked is not told.
 
 ## Measured, not assumed
 

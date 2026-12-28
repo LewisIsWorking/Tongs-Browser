@@ -7,6 +7,7 @@ import { startSpellDamage } from './automation/startSpellDamage.js';
 import type { AutoGlobals } from './automation/buildAutoApply.js';
 import { startBands } from './bands/startBands.js';
 import type { CooClient } from './bands/CooClient.js';
+import { startHpCheck } from './hpcheck/startHpCheck.js';
 import { startEncounterSync } from './encounter/startEncounterSync.js';
 import { startWorldSwaps } from './swaps/startWorldSwaps.js';
 import type { SwapGlobals } from './swaps/startWorldSwaps.js';
@@ -101,6 +102,8 @@ export function startFeatures(parts: FeatureParts): void {
   startBands(hooks, settings, globals, client, (queue) => {
     hpLog.queue = queue;
   });
+  /* HP given back twice, by hand and by undo: the GMs are whispered (2026-12-27). See src/hpcheck. */
+  startHpCheck(hooks, globals);
   /* Restore owners: a GM button giving players back what their pre-move user owned. See src/owners. */
   startRestoreOwners(settings, globals as OwnerGlobals);
   /* Party owners (2026-10-12): COO's listed users own the primary party sheet, and no other. */

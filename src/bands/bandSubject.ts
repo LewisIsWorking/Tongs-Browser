@@ -35,6 +35,8 @@ export interface TokenView {
    */
   readonly sp?: number;
   readonly maxSp?: number;
+  /** Temporary HP, spent before either. ⛔ A player character's only: an enemy's is never read. */
+  readonly temp?: number;
 }
 
 export interface NameRules {

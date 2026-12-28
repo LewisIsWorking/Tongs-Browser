@@ -1,4 +1,4 @@
-import { MANUAL_CAUSE } from './bandCause.js';
+import { MANUAL_CAUSE, undoneText } from './bandCause.js';
 import type { BandCause } from './bandCause.js';
 
 /**
@@ -25,6 +25,8 @@ export interface Pools {
   readonly maxHp: number;
   readonly sp: number | null;
   readonly maxSp: number | null;
+  /** Temporary HP. Shown beside an undone hit; the durable record does not carry it. */
+  readonly temp: number;
 }
 
 /** What `hp-change` takes. Absent "before" values are unknown, not zero. */
@@ -50,6 +52,7 @@ interface PoolsActor {
       readonly hp?: {
         readonly value?: unknown;
         readonly max?: unknown;
+        readonly temp?: unknown;
         readonly sp?: { readonly value?: unknown; readonly max?: unknown } | null;
       };
     };
@@ -67,7 +70,8 @@ export function poolsOf(actor: unknown): Pools | null {
     typeof sp?.value === 'number' && typeof sp.max === 'number' && sp.max > 0
       ? { sp: Math.max(0, sp.value), maxSp: sp.max }
       : { sp: null, maxSp: null };
-  return { hp: Math.max(0, hp.value), maxHp: hp.max, ...stamina };
+  const temp = typeof hp.temp === 'number' ? Math.max(0, hp.temp) : 0;
+  return { hp: Math.max(0, hp.value), maxHp: hp.max, ...stamina, temp };
 }
 
 /** The change, without its reason, or null when nothing Tongs remembers moved. */
@@ -97,9 +101,14 @@ export function readHpChange(
 
 /**
  * Why, in words anyone may read: "Electrical Bolt from Chamber of Scribing", "healed by Heal from Kyra",
- * "Persistent Electricity" (the character's own condition), or "manual change" when PF2e posted no card.
+ * "Persistent Electricity" (the character's own condition), or "manual change" when PF2e posted no card. A hit
+ * taken back reads "undone: " and then what it was.
  */
 export function hpChangeReason(cause: BandCause, characterName: string): string {
+  return undoneText(cause, reasonOf(cause, characterName));
+}
+
+function reasonOf(cause: BandCause, characterName: string): string {
   if (cause.gm === MANUAL_CAUSE) {
     return MANUAL_CAUSE;
   }

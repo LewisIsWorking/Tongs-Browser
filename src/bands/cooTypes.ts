@@ -44,6 +44,8 @@ export interface BandPost {
    * before. Added 2026-10-07: whether Kreski's 2/16 should have reached the topic hung on this number.
    */
   readonly previousHp?: number;
+  /** The Foundry chat card this came from, so COO can reply to this post if the hit is undone. */
+  readonly hitId?: string;
   /** For the GM's DM only; COO never puts it on the public line. */
   readonly cause: string;
   /** What hit it, for the topic; present only when players can see the attacker (`attackerView.ts`). */

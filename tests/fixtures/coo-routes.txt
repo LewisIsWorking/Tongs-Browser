@@ -9,6 +9,7 @@
 /api/foundry/worlds/{id}/size
 /api/pathwars/campaigns/{id}/breather
 /api/pathwars/campaigns/{id}/combat-band
+/api/pathwars/campaigns/{id}/damage-undone
 /api/pathwars/campaigns/{id}/encounter
 /api/pathwars/campaigns/{id}/hp-change
 /api/pathwars/campaigns/{id}/player-hit

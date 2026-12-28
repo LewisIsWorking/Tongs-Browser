@@ -6,6 +6,7 @@ import { HpLogFlusher } from './hpLogFlush.js';
 import type { HpLogOutcome, HpLogTimers } from './hpLogFlush.js';
 import type { HpLogQueue } from './hpLogQueue.js';
 import type { CampaignChoice } from './partyCampaign.js';
+import { isUndo } from './damageUndo.js';
 
 export type { HpLogOutcome } from './hpLogFlush.js';
 export { NOT_DEPLOYED } from './hpLogFlush.js';
@@ -32,7 +33,7 @@ export interface HpLogPorts {
   readonly campaignOf: (actor: unknown) => CampaignChoice;
   readonly post: (campaign: string, change: HpChangePost) => Promise<HpLogOutcome>;
   /** Called at once, awaited later; see `causeWatch.ts`. */
-  readonly causeFor: (actor: unknown) => Promise<BandCause>;
+  readonly causeFor: (actor: unknown, undone: boolean) => Promise<BandCause>;
   readonly warn: (message: string) => void;
   readonly now: () => number;
   /** Made once per change in `onActorUpdated`, so every retry sends the same id. */
@@ -92,7 +93,7 @@ export class HpLogReporter {
   }
 
   /** Foundry's `updateActor`: only a change to a character's HP or Stamina Points is looked at. */
-  public async onActorUpdated(actor: unknown, changes: unknown): Promise<void> {
+  public async onActorUpdated(actor: unknown, changes: unknown, options?: unknown): Promise<void> {
     const hp = (
       changes as {
         system?: { attributes?: { hp?: { value?: unknown; sp?: { value?: unknown } } } };
@@ -130,7 +131,7 @@ export class HpLogReporter {
       this.warnOnce(`${character.uuid}:${choice.kind}`, hpLogProblem(name, choice));
       return;
     }
-    await this.enqueue(choice.code, change, this.ports.causeFor(actor));
+    await this.enqueue(choice.code, change, this.ports.causeFor(actor, isUndo(options)));
   }
 
   /** Sends the changes waiting in the queue, once at start and again on the retry timer. */
