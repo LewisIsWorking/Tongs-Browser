@@ -28,7 +28,7 @@ describe("Channel Smite's window", () => {
     const w = smiteWorld();
     press(w, () => undefined);
     expect(await channelSmite(w.globals)).toBe('smitten');
-    expect(w.formulas).toEqual(['7d10 + 2d6']);
+    expect(w.formulas).toEqual(['7d10']);
     expect(w.effects[0]?.data.system.rules[0]).toMatchObject({ value: 45, damageType: 'vitality' });
   });
 

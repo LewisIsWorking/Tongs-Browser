@@ -40,7 +40,6 @@ export interface SmiteItem {
   readonly flags: Flags;
   readonly system: {
     readonly location?: { readonly value?: string | null };
-    readonly equipped?: { readonly carryType?: string };
   };
   delete(): Promise<unknown>;
 }
