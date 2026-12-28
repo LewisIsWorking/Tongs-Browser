@@ -23,6 +23,8 @@ import type { Health, PlayerHitPost } from './playerHit.js';
  * ⚠️ STAMINA (2026-10-07): with PF2e's Stamina variant a hit can change only `hp.sp.value`. Kibwe lost six of
  * seven hits to that before this looked at Stamina Points too; see `playerHit.ts`.
  *
+ * ⚠️ TEMPORARY HP (2026-12-28): a hit it soaks changes only `hp.temp`, which is looked at for the same reason.
+ *
  * ⚠️ One post at a time, in order, so a burst of hits reaches the topic in the order they landed.
  */
 export interface PlayerHitPorts {
@@ -62,16 +64,19 @@ export class PlayerHitReporter {
   }
 
   /**
-   * Foundry's `updateActor`: only a change to HP or Stamina Points is looked at. ⛔ An undo is remembered and never
-   * a hit: undoing HEALING lowers HP, and read as a hit it told the table of damage nobody dealt.
+   * Foundry's `updateActor`: only a change to HP, Stamina Points or Temporary HP is looked at. ⛔ An undo is
+   * remembered and never a hit: undoing HEALING lowers HP, and read as a hit it told the table of damage nobody dealt.
    */
   public async onActorUpdated(actor: unknown, changes: unknown, options?: unknown): Promise<void> {
     const hp = (
       changes as {
-        system?: { attributes?: { hp?: { value?: unknown; sp?: { value?: unknown } } } };
+        system?: {
+          attributes?: { hp?: { value?: unknown; temp?: unknown; sp?: { value?: unknown } } };
+        };
       } | null
     )?.system?.attributes?.hp;
-    const changed = hp?.value !== undefined || hp?.sp?.value !== undefined;
+    const changed =
+      hp?.value !== undefined || hp?.sp?.value !== undefined || hp?.temp !== undefined;
     if (this.ports.role() !== 'act' || !changed || !this.ports.enabled()) {
       return;
     }
@@ -120,12 +125,15 @@ export class PlayerHitReporter {
   ): Promise<void> {
     this.queue = this.queue.then(async () => {
       const { shown, hitId } = await cause;
+      const post = withCause(hit, shown, hitId);
       const outcome = await this.ports
-        .post(campaign, { ...withCause(hit, shown, hitId), ...withHistory(history()) })
+        .post(campaign, post.damage === 0 ? post : { ...post, ...withHistory(history()) })
         .catch((): PostOutcome => 'failed');
       /* Signed out is the band reporter's to say: one sign-in serves both, and one warning is enough. */
       if (outcome === 'failed') {
-        this.ports.warn(`Tongs Browser could not post the hit on ${hit.name}.`);
+        this.ports.warn(
+          `Tongs Browser could not post ${post.damage === 0 ? 'the temporary HP of' : 'the hit on'} ${hit.name}.`
+        );
       } else if (outcome === 'sent') {
         this.lastProblem = null;
       }

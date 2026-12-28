@@ -21,7 +21,9 @@ export const answer = (status: number, body: unknown = { posted: true }) => ({
   json: () => Promise.resolve(body),
 });
 
-export function start(options: { character?: boolean; playerHits?: boolean; reply?: Answer } = {}) {
+export function start(
+  options: { character?: boolean; playerHits?: boolean; reply?: Answer; hits?: number } = {}
+) {
   const w = world();
   w.goblin.uuid = UUID;
   w.goblin.system.attributes.hp.value = 13;
@@ -31,7 +33,12 @@ export function start(options: { character?: boolean; playerHits?: boolean; repl
   const call = vi.fn((...[, path]: [string, string, object]) =>
     path.endsWith('damage-undone') && options.reply !== undefined
       ? options.reply()
-      : Promise.resolve(answer(200, { posted: true, recorded: true }))
+      : Promise.resolve(
+          answer(path.endsWith('player-hit') ? (options.hits ?? 200) : 200, {
+            posted: true,
+            recorded: true,
+          })
+        )
   );
   const postBand = vi.fn(() => Promise.resolve('sent' as const));
   const lai = { name: 'Lai', type: 'character', hasPlayerOwner: true };

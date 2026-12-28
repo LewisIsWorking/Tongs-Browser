@@ -66,7 +66,7 @@ export function healthHistory(
     .slice(-HISTORY_LENGTH)
     .map(({ message, card }) => ({
       at: card.hitAt,
-      amount: card.amount,
+      amount: card.amount + card.soaked,
       healing: card.healing,
       undone: card.undone,
       ...sourceOf(shownFor(message, actorUuid)),

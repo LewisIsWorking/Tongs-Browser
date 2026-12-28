@@ -54,10 +54,24 @@ export const ENEMIES_MUTATIONS: readonly RecordedMutation[] = [
   },
   {
     file: 'src/bands/PlayerHitReporter.ts',
-    find: '    const changed = hp?.value !== undefined || hp?.sp?.value !== undefined;',
-    replace: '    const changed = hp?.value !== undefined;',
+    find: '      hp?.value !== undefined || hp?.sp?.value !== undefined || hp?.temp !== undefined;',
+    replace: '      hp?.value !== undefined || hp?.temp !== undefined;',
     defect: 'a hit that only spends Stamina Points is never posted (Kibwe lost six of seven hits)',
     tests: ['tests/unit/playerHitStamina.test.ts'],
+  },
+  {
+    file: 'src/bands/PlayerHitReporter.ts',
+    find: '      hp?.value !== undefined || hp?.sp?.value !== undefined || hp?.temp !== undefined;',
+    replace: '      hp?.value !== undefined || hp?.sp?.value !== undefined;',
+    defect: 'a hit Temporary HP soaks whole is never posted (Allisee, C01, 28 Dec 2026)',
+    tests: ['tests/unit/playerHitTemp.test.ts'],
+  },
+  {
+    file: 'src/bands/playerHit.ts',
+    find: '  if (hit.damage === 0 || ranOut(hit, hitId)) {',
+    replace: '  if (hit.damage === 0) {',
+    defect: 'an effect ending is told to the table as damage nobody dealt',
+    tests: ['tests/unit/playerHitTemp.test.ts'],
   },
   {
     file: 'src/bands/startBands.ts',

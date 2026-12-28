@@ -25,6 +25,8 @@ export interface Pools {
   readonly maxHp: number;
   readonly sp: number | null;
   readonly maxSp: number | null;
+  /** Temporary HP. Shown beside an undone hit; the durable record does not carry it. */
+  readonly temp: number;
 }
 
 /** What `hp-change` takes. Absent "before" values are unknown, not zero. */
@@ -50,6 +52,7 @@ interface PoolsActor {
       readonly hp?: {
         readonly value?: unknown;
         readonly max?: unknown;
+        readonly temp?: unknown;
         readonly sp?: { readonly value?: unknown; readonly max?: unknown } | null;
       };
     };
@@ -67,7 +70,8 @@ export function poolsOf(actor: unknown): Pools | null {
     typeof sp?.value === 'number' && typeof sp.max === 'number' && sp.max > 0
       ? { sp: Math.max(0, sp.value), maxSp: sp.max }
       : { sp: null, maxSp: null };
-  return { hp: Math.max(0, hp.value), maxHp: hp.max, ...stamina };
+  const temp = typeof hp.temp === 'number' ? Math.max(0, hp.temp) : 0;
+  return { hp: Math.max(0, hp.value), maxHp: hp.max, ...stamina, temp };
 }
 
 /** The change, without its reason, or null when nothing Tongs remembers moved. */

@@ -55,7 +55,8 @@ export function undoneTwice(
   max: number
 ): DoubleHp | null {
   const undo = trail.at(-1);
-  if (undo?.undo !== true) {
+  /* A hit Temporary HP soaked whole leaves no trail, so the last undo there belongs to another hit. */
+  if (undo?.undo !== true || card.amount === 0) {
     return null;
   }
   const landed = Date.parse(card.hitAt) - CARD_WINDOW_MS;

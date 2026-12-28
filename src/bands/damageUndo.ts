@@ -37,6 +37,8 @@ export interface UndonePost {
   readonly maxHp?: number;
   readonly sp?: number;
   readonly maxSp?: number;
+  /** Temporary HP now, only when there is any. */
+  readonly temp?: number;
   /** A player character's last hits and heals, this one crossed out; see `healthHistory.ts`. */
   readonly history?: readonly HistoryEntry[];
   /** An enemy's: the band after it. */
@@ -50,8 +52,10 @@ export interface DamageCard {
   readonly healing: boolean;
   readonly undone: boolean;
   readonly hitAt: string;
-  /** HP and Stamina Points together, as the hit's own post counted them; Temporary HP is left out. */
+  /** HP and Stamina Points together; the HP check compares this with the character's HP trail. */
   readonly amount: number;
+  /** What Temporary HP soaked, which the hit's own post counted as well. */
+  readonly soaked: number;
 }
 
 interface AppliedDamage {
@@ -62,6 +66,7 @@ interface AppliedDamage {
 }
 
 const COUNTED = ['system.attributes.hp.value', 'system.attributes.hp.sp.value'];
+const TEMPORARY = ['system.attributes.hp.temp'];
 
 const appliedOf = (message: DamageTakenMessage, systemId: string) =>
   flagsOf(message, systemId).appliedDamage as AppliedDamage | null | undefined;
@@ -71,7 +76,7 @@ export function isUndo(options: unknown): boolean {
   return (options as { damageUndo?: unknown } | null | undefined)?.damageUndo === true;
 }
 
-/** A damage-taken card, undone or not; null when it changed neither HP nor Stamina, and so was never posted. */
+/** A damage-taken card, undone or not; null when it changed no HP of any kind, and so was never posted. */
 export function readDamageCard(message: DamageTakenMessage, systemId: string): DamageCard | null {
   const applied = appliedOf(message, systemId);
   const { id, timestamp } = message;
@@ -82,12 +87,16 @@ export function readDamageCard(message: DamageTakenMessage, systemId: string): D
   ) {
     return null;
   }
-  const change = (applied.updates ?? []).reduce(
-    (sum, { path, value }) =>
-      COUNTED.includes(String(path)) && typeof value === 'number' ? sum + value : sum,
-    0
-  );
-  return change === 0
+  const updates = applied.updates ?? [];
+  const moved = (paths: readonly string[]) =>
+    updates.reduce(
+      (sum, { path, value }) =>
+        paths.includes(String(path)) && typeof value === 'number' ? sum + value : sum,
+      0
+    );
+  const change = moved(COUNTED);
+  const soaked = Math.max(0, moved(TEMPORARY));
+  return change === 0 && soaked === 0
     ? null
     : {
         hitId: id,
@@ -96,6 +105,7 @@ export function readDamageCard(message: DamageTakenMessage, systemId: string): D
         undone: applied.isReverted === true,
         hitAt: new Date(timestamp).toISOString(),
         amount: Math.abs(change),
+        soaked,
       };
 }
 
@@ -125,10 +135,11 @@ export function characterUndone(
   return {
     ...common(card, shown, byGm),
     name: who.name,
-    amount: card.amount,
+    amount: card.amount + card.soaked,
     hp: pools.hp,
     maxHp: pools.maxHp,
     ...(pools.sp === null || pools.maxSp === null ? {} : { sp: pools.sp, maxSp: pools.maxSp }),
+    ...(pools.temp > 0 ? { temp: pools.temp } : {}),
     ...(who.image === null ? {} : { image: who.image }),
   };
 }

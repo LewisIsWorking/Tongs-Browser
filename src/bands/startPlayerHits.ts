@@ -15,12 +15,17 @@ import type { BandSettings, StartGlobals } from './startBands.js';
  */
 export const PLAYER_HITS_SETTING = 'postPlayerHits';
 
+/** Said once a session: gaining Temporary HP is common, and every hit still posts without the server's half. */
+export const TEMP_NOT_DEPLOYED =
+  'ComeOnOverUno cannot post gained or lost temporary HP yet (the server has not been updated). Hits still post.';
+
 export function registerPlayerHitSetting(settings: Pick<BandSettings, 'register'>): void {
   settings.register(MODULE_ID, PLAYER_HITS_SETTING, {
     name: 'Post hits on player characters to the combat topic',
     hint:
       "When a player character takes damage in a fight, the campaign's combat topic hears how much, from " +
-      "what when players can see the attacker, and the HP left, with the character's picture.",
+      "what when players can see the attacker, and the HP left, with the character's picture. Gaining or losing " +
+      'temporary HP is told too.',
     scope: 'world',
     config: true,
     type: Boolean,
@@ -39,6 +44,7 @@ export function buildPlayerHits(
   client: CooClient,
   shared: SharedBandPorts & CardPorts
 ): PlayerHitReporter {
+  let toldOld = false;
   const reporter = new PlayerHitReporter({
     ...shared,
     enabled: () => playerHitsOn(settings),
@@ -54,7 +60,16 @@ export function buildPlayerHits(
         `/api/pathwars/campaigns/${encodeURIComponent(campaign)}/player-hit`,
         hit
       );
-      return response === 'signed-out' ? response : response.status === 200 ? 'sent' : 'failed';
+      if (response === 'signed-out') {
+        return response;
+      }
+      /* ⚠️ A server without this half refuses a damage of 0. */
+      if (hit.damage === 0 && response.status === 400) {
+        if (!toldOld) shared.warn(TEMP_NOT_DEPLOYED);
+        toldOld = true;
+        return 'sent';
+      }
+      return response.status === 200 ? 'sent' : 'failed';
     },
   });
   reporter.seed();

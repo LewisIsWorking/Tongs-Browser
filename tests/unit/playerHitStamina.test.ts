@@ -85,9 +85,9 @@ describe('stamina hits (Kibwe lost six of seven hits to Stamina Points)', () => 
   });
 
   it('leaves a character without a Stamina pool as before, with no SP in the post', () => {
-    expect(readPlayerHit(lornView, { hp: 52, sp: 0 })).not.toHaveProperty('sp');
-    expect(readPlayerHit({ ...lornView, sp: 2, maxSp: 0 }, { hp: 52, sp: 0 })).not.toHaveProperty(
-      'maxSp'
-    );
+    expect(readPlayerHit(lornView, { hp: 52, sp: 0, temp: 0 })).not.toHaveProperty('sp');
+    expect(
+      readPlayerHit({ ...lornView, sp: 2, maxSp: 0 }, { hp: 52, sp: 0, temp: 0 })
+    ).not.toHaveProperty('maxSp');
   });
 });

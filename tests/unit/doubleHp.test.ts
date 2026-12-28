@@ -25,6 +25,7 @@ const card = (hour: number, amount: number, healing = false): DamageCard => ({
   undone: false,
   hitAt: new Date(hour * HOUR + 200).toISOString(),
   amount,
+  soaked: 0,
 });
 
 describe('damage undone after it was already given back by hand', () => {
@@ -113,5 +114,13 @@ describe('the other ways round', () => {
 
   it('says what a second undo of the same hit should be put back to', () => {
     expect(undoneAgain(undo(1, 63, 78))).toMatchObject({ kind: 'again', now: 78, expected: 63 });
+  });
+});
+
+describe('a hit Temporary HP soaked whole', () => {
+  it('is not checked against the undo of another hit', () => {
+    const trail = [change(1, 60, 50), change(2, 50, 60), undo(3, 60, 70)];
+    expect(undoneTwice(trail, card(1, 10), [card(1, 10)], 100)).not.toBeNull();
+    expect(undoneTwice(trail, { ...card(1, 0), soaked: 5 }, [card(1, 10)], 100)).toBeNull();
   });
 });

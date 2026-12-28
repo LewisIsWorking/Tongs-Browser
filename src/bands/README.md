@@ -133,6 +133,15 @@ player character is hurt: the damage, from what, and the HP left, with the chara
 - **Never over a party**: a party's own code always wins, a mixed combat stays mixed, and a shared world
   (`the-grand-explorers`) has no code in its name, so it still needs Party campaigns.
 
+## Decided with Lewis, 2026-12-28: Temporary HP is posted
+
+- **"TONGs should post for temp hit points."** 2 fire damage took Allisee's last 2 Temporary HP in C01 and the topic
+  heard nothing, because only `hp.temp` changed. A hit now counts what Temporary HP soaked, and carries
+  `tempBefore` and `temp`.
+- Gaining it, or losing it with no damage card (its effect ended, or a sheet edit), posts a damage of 0, which COO
+  words as a gain or a loss. It never says somebody was hit.
+- ⛔ Player characters only: an enemy's Temporary HP is never read or told, and undoing a hit it soaked is not told.
+
 ## Measured, not assumed
 
 - **PF2e's Stamina variant spends Stamina Points first** (2026-10-07, the Kibwe world). A hit soaked by Stamina

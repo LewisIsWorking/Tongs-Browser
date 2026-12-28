@@ -50,7 +50,8 @@ function plan(
   const byGm = isGm(globals, userId);
   if ((actor as { type?: unknown } | null | undefined)?.type !== 'character') {
     const subject = subjectsForActor(actor, globals).find((each) => each !== null) ?? null;
-    return subject === null
+    /* ⛔ An enemy's band never moved when Temporary HP took the whole hit, so the topic heard of no hit. */
+    return subject === null || card.amount === 0
       ? null
       : {
           choice: ports.campaign(subject.tokenUuid),

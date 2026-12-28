@@ -31,6 +31,21 @@ export const DAMAGE_UNDO_MUTATIONS: readonly RecordedMutation[] = [
     tests: ['tests/unit/healthHistory.test.ts'],
   },
   {
+    file: 'src/bands/startDamageUndo.ts',
+    find: '    return subject === null || card.amount === 0',
+    replace: '    return subject === null',
+    defect:
+      'the topic hears a hit on an enemy undone that it was never told of, so its temporary HP shows',
+    tests: ['tests/unit/playerHitTemp.test.ts'],
+  },
+  {
+    file: 'src/hpcheck/doubleHp.ts',
+    find: '  if (undo?.undo !== true || card.amount === 0) {',
+    replace: '  if (undo?.undo !== true) {',
+    defect: 'undoing a hit Temporary HP soaked flags the HP of an earlier, correct undo',
+    tests: ['tests/unit/doubleHp.test.ts'],
+  },
+  {
     file: 'src/hpcheck/startHpCheck.ts',
     find: '    if (found === null || chat?.create === undefined || gms.length === 0) {',
     replace: '    if (found === null || chat?.create === undefined) {',

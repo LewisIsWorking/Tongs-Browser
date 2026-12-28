@@ -30,7 +30,7 @@ describe('damage undone on a player character', () => {
     expect(w.posts('player-hit')).toEqual([]);
   });
 
-  it('counts Stamina with HP but not Temporary HP, and sends the art', async () => {
+  it('counts Stamina and what Temporary HP soaked with HP, and sends the art', async () => {
     const w = start({ character: true });
     Object.assign(w.goblin.system.attributes.hp, { sp: { value: 9, max: 10 } });
     Object.assign(w.goblin.token as object, { texture: { src: 'https://f.test/m.webp' } });
@@ -46,7 +46,7 @@ describe('damage undone on a player character', () => {
     await settle();
 
     expect(w.posts('damage-undone')[0]?.body).toMatchObject({
-      amount: 10,
+      amount: 13,
       sp: 9,
       maxSp: 10,
       image: 'https://f.test/m.webp',
