@@ -5,6 +5,7 @@ import type { CooClient } from './CooClient.js';
 import { healthHistory } from './healthHistory.js';
 import { PlayerHitReporter } from './PlayerHitReporter.js';
 import type { BandSettings, StartGlobals } from './startBands.js';
+import { topicOutcome } from './topicOutcome.js';
 
 /**
  * The player-hit post's setting, and connecting its reporter to Foundry. Added 2026-09-28.
@@ -55,21 +56,15 @@ export function buildPlayerHits(
       return typeof uuid === 'string' ? healthHistory(uuid, globals, shared.shownFor) : [];
     },
     post: async (campaign, hit) => {
-      const response = await client.call(
-        'POST',
-        `/api/pathwars/campaigns/${encodeURIComponent(campaign)}/player-hit`,
-        hit
-      );
-      if (response === 'signed-out') {
-        return response;
-      }
+      const path = `/api/pathwars/campaigns/${encodeURIComponent(campaign)}/player-hit`;
+      const response = await client.call('POST', path, hit);
       /* ⚠️ A server without this half refuses a damage of 0. */
-      if (hit.damage === 0 && response.status === 400) {
+      if (hit.damage === 0 && response !== 'signed-out' && response.status === 400) {
         if (!toldOld) shared.warn(TEMP_NOT_DEPLOYED);
         toldOld = true;
         return 'sent';
       }
-      return response.status === 200 ? 'sent' : 'failed';
+      return topicOutcome(response, 'posted');
     },
   });
   reporter.seed();

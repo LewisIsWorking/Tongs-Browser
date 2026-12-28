@@ -33,7 +33,7 @@ const CAUSE_WINDOW_MS = 3000;
 export function sharedBandPorts(
   hooks: CauseHooks,
   globals: StartGlobals
-): SharedBandPorts & CardPorts {
+): SharedBandPorts & CardPorts & Pick<BandPorts, 'note'> {
   const systemId = () => globals.game?.system?.id ?? '';
   const uuidOf = (actor: unknown) => {
     const uuid = (actor as { uuid?: unknown } | null)?.uuid;
@@ -69,6 +69,9 @@ export function sharedBandPorts(
       return uuid === null
         ? { gm: MANUAL_CAUSE, shown: null }
         : watchCause(hooks, systemId(), uuid, CAUSE_WINDOW_MS, nameOf, seen, undone);
+    },
+    note: (message) => {
+      activity.record('band', message);
     },
     warn: (message) => {
       activity.record('warning', message);

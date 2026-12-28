@@ -129,11 +129,12 @@ export class PlayerHitReporter {
       const outcome = await this.ports
         .post(campaign, post.damage === 0 ? post : { ...post, ...withHistory(history()) })
         .catch((): PostOutcome => 'failed');
+      const what = `${post.damage === 0 ? 'the temporary HP of' : 'the hit on'} ${hit.name}`;
       /* Signed out is the band reporter's to say: one sign-in serves both, and one warning is enough. */
       if (outcome === 'failed') {
-        this.ports.warn(
-          `Tongs Browser could not post ${post.damage === 0 ? 'the temporary HP of' : 'the hit on'} ${hit.name}.`
-        );
+        this.ports.warn(`Tongs Browser could not post ${what}.`);
+      } else if (outcome === 'refused') {
+        this.ports.warn(`Telegram did not take ${what}, so the topic has not seen it.`);
       } else if (outcome === 'sent') {
         this.lastProblem = null;
       }

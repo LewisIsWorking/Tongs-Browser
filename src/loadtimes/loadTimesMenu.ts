@@ -3,7 +3,8 @@ import type { ActivityLog } from '../bands/activityLog.js';
 import { escapeHtml, registerGmMenu } from '../bands/settingsMenu.js';
 import type { MenuGlobals, MenuSettings } from '../bands/settingsMenu.js';
 import { MODULE_ID } from '../constants.js';
-import { copyToClipboard } from '../debug/Clipboard.js';
+import { openCopyDialog } from '../ui/copyDialog.js';
+import type { CopyDialogGlobals } from '../ui/copyDialog.js';
 import { readRecords, type LoadRecord } from './loadRecord.js';
 import { machineWords, resultWords, stageWords, summaryLine } from './loadWords.js';
 import { LOAD_TIMES_FLAG } from './startLoadRecorder.js';
@@ -20,19 +21,15 @@ interface UserLike {
   readonly flags?: Readonly<Record<string, Readonly<Record<string, unknown>> | undefined>>;
 }
 
-export type LoadTimesGlobals = MenuGlobals & {
-  readonly Hooks?: { on(hook: string, run: (...args: never[]) => unknown): unknown };
-  readonly game?: {
-    readonly user?: UserLike | null;
-    readonly users?: Iterable<UserLike>;
-    readonly world?: { readonly title?: string };
-  };
-  readonly foundry?: {
-    readonly applications?: {
-      readonly api?: { readonly DialogV2?: { input?(options: object): Promise<unknown> } };
+export type LoadTimesGlobals = MenuGlobals &
+  CopyDialogGlobals & {
+    readonly Hooks?: { on(hook: string, run: (...args: never[]) => unknown): unknown };
+    readonly game?: {
+      readonly user?: UserLike | null;
+      readonly users?: Iterable<UserLike>;
+      readonly world?: { readonly title?: string };
     };
   };
-};
 
 export interface PlayerLoads {
   readonly name: string;
@@ -96,45 +93,6 @@ function loadTimesText(players: readonly PlayerLoads[], world = ''): string {
   );
 }
 
-/** How long the button says what happened before it offers to copy again. */
-const COPIED_MS = 2000;
-const COPY_LABEL = 'Copy all';
-
-/** Copies the text and says so on the button itself, where the GM is looking. */
-function copyFrom(button: HTMLElement, text: string): void {
-  const label = button.querySelector('span') ?? button;
-  label.textContent = copyToClipboard(button.ownerDocument, text) ? 'Copied' : 'Could not copy';
-  setTimeout(() => {
-    label.textContent = COPY_LABEL;
-  }, COPIED_MS);
-}
-
-/**
- * The window's options. ⚠️ Foundry closes a dialog after ANY of its buttons, so that is switched off and Close
- * closes it by hand: a copy should leave the list where it was.
- */
-function loadTimesDialog(players: readonly PlayerLoads[], world: string | undefined): object {
-  const copy = {
-    action: 'copy',
-    label: COPY_LABEL,
-    icon: 'fa-solid fa-copy',
-    type: 'button',
-    callback: (_event: unknown, button: HTMLElement) => {
-      copyFrom(button, loadTimesText(players, world));
-    },
-  };
-  return {
-    window: { title: 'Player loading times' },
-    content: loadTimesHtml(players),
-    form: { closeOnSubmit: false },
-    ok: {
-      label: 'Close',
-      callback: (_event: unknown, _button: unknown, dialog: { close(): unknown }) => dialog.close(),
-    },
-    buttons: players.length > 0 ? [copy] : [],
-  };
-}
-
 export function registerLoadTimesMenu(settings: MenuSettings, globals: LoadTimesGlobals): boolean {
   return registerGmMenu(
     settings,
@@ -146,10 +104,14 @@ export function registerLoadTimesMenu(settings: MenuSettings, globals: LoadTimes
       hint: "How long this world took to open in each player's browser, stage by stage, and what the browser was doing.",
       icon: 'fas fa-stopwatch',
     },
-    async () =>
-      globals.foundry?.applications?.api?.DialogV2?.input?.(
-        loadTimesDialog(playerLoads(globals), globals.game?.world?.title)
-      )
+    async () => {
+      const players = playerLoads(globals);
+      return openCopyDialog(globals, {
+        title: 'Player loading times',
+        html: loadTimesHtml(players),
+        text: players.length > 0 ? () => loadTimesText(players, globals.game?.world?.title) : null,
+      });
+    }
   );
 }
 

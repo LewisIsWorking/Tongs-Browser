@@ -1,9 +1,12 @@
 import { automationRole, GAMEMASTER_ROLE } from '../automation/automationRole.js';
 import type { RoleGlobals } from '../automation/automationRole.js';
+import { MODULE_ID } from '../constants.js';
 import type { ActivityEvent, ActivityLog } from './activityLog.js';
 import type { CooClient } from './CooClient.js';
 import { escapeHtml, registerGmMenu } from './settingsMenu.js';
 import type { MenuGlobals, MenuSettings } from './settingsMenu.js';
+import { openCopyDialog } from '../ui/copyDialog.js';
+import type { CopyDialogGlobals } from '../ui/copyDialog.js';
 
 /**
  * Showing what Tongs Browser has done: a GM-only "Tongs activity" menu in the module settings, and a status
@@ -79,13 +82,7 @@ export function startStatusHeartbeat(
   ports.every(send, HEARTBEAT_MS);
 }
 
-export type ActivityMenuGlobals = MenuGlobals & {
-  readonly foundry?: {
-    readonly applications?: {
-      readonly api?: { readonly DialogV2?: { input?(options: object): Promise<unknown> } };
-    };
-  };
-};
+export type ActivityMenuGlobals = MenuGlobals & CopyDialogGlobals & { readonly game?: unknown };
 
 /** The menu's contents: the sign-in state, then the events, newest first. */
 export function activityHtml(signedIn: boolean, events: readonly ActivityEvent[]): string {
@@ -103,6 +100,25 @@ export function activityHtml(signedIn: boolean, events: readonly ActivityEvent[]
     )
     .join('');
   return `${state}<ul style="max-height:24em;overflow-y:auto">${rows}</ul>`;
+}
+
+function installedVersion(game: unknown): string | undefined {
+  return (
+    game as { modules?: { get?(id: string): { version?: string } | undefined } } | undefined
+  )?.modules?.get?.(MODULE_ID)?.version;
+}
+
+/** The same as plain text, for pasting into a chat; the version first, because that is the first question back. */
+function activityText(
+  signedIn: boolean,
+  events: readonly ActivityEvent[],
+  version: string | undefined
+): string {
+  return [
+    `Tongs activity${version === undefined ? '' : `, Tongs Browser ${version}`}`,
+    signedIn ? 'Signed in to ComeOnOverUno.' : 'Not signed in to ComeOnOverUno.',
+    ...[...events].reverse().map((e) => `${e.at.slice(11, 19)} ${e.kind}: ${e.text}`),
+  ].join('\n');
 }
 
 /** True when the menu was registered. False, never a throw, when Foundry refuses or cannot. */
@@ -123,10 +139,10 @@ export function registerActivityMenu(
       icon: 'fas fa-list',
     },
     async () =>
-      globals.foundry?.applications?.api?.DialogV2?.input?.({
-        window: { title: 'Tongs activity' },
-        content: activityHtml(signedIn(), log.entries()),
-        ok: { label: 'Close' },
+      openCopyDialog(globals, {
+        title: 'Tongs activity',
+        html: activityHtml(signedIn(), log.entries()),
+        text: () => activityText(signedIn(), log.entries(), installedVersion(globals.game)),
       })
   );
 }

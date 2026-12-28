@@ -134,6 +134,7 @@ describe('what the reporter sends', () => {
       },
       causeFor: () => Promise.resolve({ gm: 'gm words', shown }),
       warn: vi.fn(),
+      note: vi.fn(),
     });
 
     hp = 16;

@@ -1,5 +1,11 @@
 # tongs-browser
 
+## 0.81.0
+
+### Minor Changes
+
+- [#574](https://github.com/LewisIsWorking/Tongs-Browser/pull/574) [`42f5f10`](https://github.com/LewisIsWorking/Tongs-Browser/commit/42f5f102ff60a18c7dbe01f16291737cc94efe91) Thanks [@LewisIsWorking](https://github.com/LewisIsWorking)! - "Tongs activity" now says what became of each health band: posted to the combat topic, or not posted because the enemy is still in the same band. If Telegram refuses a band or a hit on a player character, the GM gets a warning instead of silence. The window also has a "Copy all" button.
+
 ## 0.80.0
 
 ### Minor Changes

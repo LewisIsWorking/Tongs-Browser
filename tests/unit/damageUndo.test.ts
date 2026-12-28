@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import { activity } from '../../src/bands/activityLog.js';
 import { HP, MARK, SP, UUID, settle, start } from './support/undoWorld.js';
 
 /** PF2e's undo button, through the real hooks. Written 2026-12-27; the world is `support/undoWorld.ts`. */
@@ -96,6 +97,8 @@ describe('damage undone on a player character', () => {
 
 describe('damage undone on an enemy', () => {
   it('tells its band and never a number, once, and gives the GM the cause', async () => {
+    const bandNotes = () => activity.entries().filter(({ kind }) => kind === 'band').length;
+    const noted = bandNotes();
     const w = start();
     w.setHp(28);
     w.mark(w.card([{ path: HP, value: 15 }]));
@@ -118,6 +121,8 @@ describe('damage undone on an enemy', () => {
       'C06',
       expect.objectContaining({ announce: false, cause: 'undone: Longsword from Lai' })
     );
+    /* The undo was posted, so the activity window must not say nothing was. */
+    expect(bandNotes()).toBe(noted);
   });
 
   it("carries the card's id on the hit's own band, so its undo can be told as a reply", async () => {
