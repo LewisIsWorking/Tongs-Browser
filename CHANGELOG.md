@@ -1,5 +1,11 @@
 # tongs-browser
 
+## 0.79.2
+
+### Patch Changes
+
+- [#570](https://github.com/LewisIsWorking/Tongs-Browser/pull/570) [`004e85c`](https://github.com/LewisIsWorking/Tongs-Browser/commit/004e85c2c3bde88b0996985a8f27b166bd53fb22) Thanks [@LewisIsWorking](https://github.com/LewisIsWorking)! - Channel Smite (Clerics+) no longer adds 2d6 for a worn Phylactery of Positive Channeling, a PF1e item with no PF2e rules
+
 ## 0.79.1
 
 ### Patch Changes
