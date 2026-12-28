@@ -10,8 +10,8 @@ import { LOADING_ORDER, type StageSeconds } from './loadingEstimate.js';
  * failure only costs the time left, never the screen.
  *
  * The typical stage is the median of the newest few loads, so one slow load (a cold cache, a busy server) moves
- * it less than an average would. The world id is unknown until Foundry has fetched the world, so the first
- * stage is measured against the world this browser opened last, which is nearly always the same one.
+ * it less than an average would. The world id is unknown for the first moment (openingWorld.ts), so until
+ * then the first stage is measured against the world this browser opened last.
  */
 
 export const LOADING_HISTORY_KEY = 'tongs-browser.loading-times';

@@ -19,7 +19,10 @@ describe('the loading screen title', () => {
     const handlers = new Map<string, () => void>();
     vi.stubGlobal('Hooks', { once: (hook: string, fn: () => void) => handlers.set(hook, fn) });
     vi.stubGlobal('game', { view: 'game' }); // Foundry's stand-in until the world is fetched
+    const fetch = vi.fn(() => Promise.reject(new Error('no server here')));
+    vi.stubGlobal('fetch', fetch);
     await import('../../src/ui/showLoadingOverlayOnImport.js');
+    expect(fetch).toHaveBeenCalledExactlyOnceWith('api/status');
     vi.stubGlobal('game', { world: { id: 'w', title: 'The Real World' } });
     handlers.get('init')?.();
     expect(document.querySelector('.tongs-loading-title')?.textContent).toBe(
