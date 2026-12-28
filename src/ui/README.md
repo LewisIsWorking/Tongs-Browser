@@ -13,6 +13,7 @@
 | `ChoiceMenu.ts`                 | The pick-one-of-these list those flows are built from          |
 | `LoadingOverlay.ts`             | The screen over Foundry's black start-up (CSS-gliding bar)     |
 | `startLoadingOverlay.ts`        | Moving that screen through init, setup, the map and ready      |
+| `openingWorld.ts`               | Which world is opening, asked for before Foundry says so       |
 | `loadingEstimate.ts`            | Its percentage and time left, worded like the COO portal       |
 | `loadingHistory.ts`             | How long each stage took on past loads, per world              |
 | `LoadingProgress.ts`            | Timing this load's stages, and remembering them at ready       |

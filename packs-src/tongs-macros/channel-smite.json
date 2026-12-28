@@ -1,0 +1,19 @@
+{
+  "_id": "TongsChanSmite01",
+  "_key": "!macros!TongsChanSmite01",
+  "name": "Channel Smite (Clerics+)",
+  "type": "script",
+  "scope": "global",
+  "img": "icons/svg/sword.svg",
+  "command": "const tongs = game.modules.get('tongs-browser');\nif (tongs?.active && tongs.api?.channelSmite) tongs.api.channelSmite();\nelse ui.notifications.warn('Channel Smite needs the Tongs Browser module switched on.');",
+  "folder": null,
+  "sort": 0,
+  "ownership": {
+    "default": 1
+  },
+  "flags": {
+    "tongs-browser": {
+      "channelSmiteMacro": true
+    }
+  }
+}

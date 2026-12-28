@@ -77,6 +77,11 @@ describe('whether it is worth telling the GM', () => {
     expect(sizeWarning(uploads, 100)).toContain('uploaded files (120.0 MB)');
   });
 
+  it('never calls a small world empty', () => {
+    const tiny = readWorldSize(size({ bytes: 0.05 * MB, databaseBytes: 0.05 * MB, assetBytes: 0 }));
+    expect(sizeWarning(tiny, 0.01)).toContain('doomsday-funtime is <0.1 MB');
+  });
+
   /* ⛔ Silence everywhere it cannot answer: a courtesy must never interrupt a GM with a failure. */
   it('says nothing under the limit, with no size, or with the warning turned off', () => {
     expect(sizeWarning(readWorldSize(size({ bytes: 100 * MB })), 100)).toBeNull();

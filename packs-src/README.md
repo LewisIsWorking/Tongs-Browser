@@ -5,9 +5,11 @@ The JSON sources of the compendium packs Tongs ships. Added 2026-11-03.
 Lewis looked for "Take a Breather (No-Limit Stamina)" in the Compendium tab and it was not there: Tongs only
 made it in the world's Macro Directory. So it ships in a pack too, beside that world copy.
 
-| Folder / file                                | What it is                                                    |
-| -------------------------------------------- | ------------------------------------------------------------- |
-| `tongs-macros/take-a-breather-no-limit.json` | The "Tongs Macros" pack's one macro, calling the module `api` |
+| Folder / file                                | What it is                                                             |
+| -------------------------------------------- | ---------------------------------------------------------------------- |
+| `tongs-macros/take-a-breather-no-limit.json` | No-Limit Stamina's breather, calling the module `api` (`src/breather`) |
+| `tongs-macros/dual-class.json`               | The dual class window, the same way (`src/dualclass`)                  |
+| `tongs-macros/channel-smite.json`            | Channel Smite as Clerics+ changes it, the same way (`src/smite`)       |
 
 ## How it is built
 

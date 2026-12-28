@@ -113,4 +113,12 @@ export const LOADING_MUTATIONS: readonly RecordedMutation[] = [
       'files fetched side by side are counted twice, so a stage downloads for longer than it lasted',
     tests: ['tests/unit/loadRecord.test.ts'],
   },
+  {
+    file: 'src/ui/startLoadingOverlay.ts',
+    find: '  if (globals.fetch) void findOpeningWorld(globals.fetch).then(worldTitle);',
+    replace: '',
+    defect:
+      'the loading screen says only "Opening Foundry" for the whole wait while a big world is fetched',
+    tests: ['tests/dom/loadingOverlayWorld.test.ts'],
+  },
 ];

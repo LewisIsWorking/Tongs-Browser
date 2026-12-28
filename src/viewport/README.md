@@ -24,12 +24,23 @@ Foundry's interface kept inside the real window when the browser lays the page o
   bottom bars were a black strip. A browser doing that to the page as well is the likely start of 13 December; what
   sets it off is not known.
 
+## Corrected with Lewis, 2026-12-27
+
+- **The cure squeezed a healthy page again**, in C04 at 100% zoom: the whole interface shrank to 63% of the page for
+  under a minute, then let go by itself. That takes a zoom misread as about 150%. The zoom was believed after a single
+  200 px crossing, and one crossing during which the page also moves on the screen (a panel opens, the window is
+  dragged) reads wrong by that much. What moved that evening is not known.
+- Now three crossings in a row must agree, and the page and window sizes must be the same at two timed checks.
+
 ## Learnings
 
 - ⭐ **`inner > outer` proves nothing until the zoom is known.** `devicePixelRatio` cannot say, because it mixes the zoom
   with the computer's display scale. A pointer event has a place on the screen and a place on the page, and how far it
   moved on each is the zoom.
-- ⚠️ **No zoom measured means hands off.** The fit therefore waits for the pointer to cross 200 px of the page.
+- ⚠️ **No zoom measured means hands off.** The fit therefore waits for the pointer to cross 200 px of the page three
+  times with the same answer, and lets go the moment a crossing disagrees.
+- ⚠️ **Script-made pointer events are ignored.** Tongs' own pointer works out its screen place as if the zoom were
+  100%, which would read a page at 90% as too wide.
 - ⚠️ **The real room is `outer` minus the browser's side furniture** (panel strip, scroll bar). A page that overruns
   cannot say how wide that is, so the gap from the last page that fitted is kept in `localStorage`, in screen pixels.
   Until there is one, 48 px covers Vivaldi's panel strip. Full screen has no furniture and uses the whole window.

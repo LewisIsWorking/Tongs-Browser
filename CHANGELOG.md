@@ -1,5 +1,35 @@
 # tongs-browser
 
+## 0.79.2
+
+### Patch Changes
+
+- [#570](https://github.com/LewisIsWorking/Tongs-Browser/pull/570) [`004e85c`](https://github.com/LewisIsWorking/Tongs-Browser/commit/004e85c2c3bde88b0996985a8f27b166bd53fb22) Thanks [@LewisIsWorking](https://github.com/LewisIsWorking)! - Channel Smite (Clerics+) no longer adds 2d6 for a worn Phylactery of Positive Channeling, a PF1e item with no PF2e rules
+
+## 0.79.1
+
+### Patch Changes
+
+- [#568](https://github.com/LewisIsWorking/Tongs-Browser/pull/568) [`8b38f65`](https://github.com/LewisIsWorking/Tongs-Browser/commit/8b38f654a20a0fd54671ead6d0c45e42987c542d) Thanks [@LewisIsWorking](https://github.com/LewisIsWorking)! - The loading screen now names the world from the start. It used to say only "Opening Foundry" until the whole world had been fetched, which is the longest wait on a big one. The first stage is also measured against that world's own past loads straight away, not against whichever world this browser opened last.
+
+## 0.79.0
+
+### Minor Changes
+
+- [#566](https://github.com/LewisIsWorking/Tongs-Browser/pull/566) [`a83a6b3`](https://github.com/LewisIsWorking/Tongs-Browser/commit/a83a6b385a350e428726214b3ec76157c544144c) Thanks [@LewisIsWorking](https://github.com/LewisIsWorking)! - New macro in the "Tongs Macros" compendium: Channel Smite (Clerics+). Select your token, target one enemy, press it, then pick the weapon, 1, 2 or 3 actions, and the font slot. It rolls the spell and the Strike, spends the slot, and the hit's damage includes the smite however it is rolled, a Hero Point reroll included. Healing Hands, Harming Hands and a worn Phylactery of Positive Channeling count. It warns when the last smite was under 10 minutes ago.
+
+## 0.78.0
+
+### Minor Changes
+
+- [#563](https://github.com/LewisIsWorking/Tongs-Browser/pull/563) [`f219fba`](https://github.com/LewisIsWorking/Tongs-Browser/commit/f219fba2e2f784b1691101b0f50b877ddf0cc6ea) Thanks [@LewisIsWorking](https://github.com/LewisIsWorking)! - Party characters' tokens now always show their name, to everyone. Sheets made for new players had no name setting, so their tokens showed none. A new world setting, on by default, switches the name on when a party character's token is placed, and when a GM opens a scene it is already on. Each token is set once, so a name a GM hides afterwards stays hidden. NPCs and characters in no party are not touched.
+
+## 0.77.2
+
+### Patch Changes
+
+- [#562](https://github.com/LewisIsWorking/Tongs-Browser/pull/562) [`bd728c6`](https://github.com/LewisIsWorking/Tongs-Browser/commit/bd728c686f4645b627f61b8f120fc95bed0e8e3a) Thanks [@LewisIsWorking](https://github.com/LewisIsWorking)! - The sidebar safeguard no longer squeezes Foundry's whole interface for a moment when a browser panel opens or the window moves. It now needs several matching readings before it acts.
+
 ## 0.77.1
 
 ### Patch Changes
