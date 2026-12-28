@@ -2,6 +2,7 @@ import { LoadingOverlay } from './LoadingOverlay.js';
 import { type LoadingStage, type LoadingView, progressText } from './loadingEstimate.js';
 import { LoadingHistory, type LoadingStore } from './loadingHistory.js';
 import { LoadingProgress } from './LoadingProgress.js';
+import { type FetchJson, findOpeningWorld, type OpeningWorld } from './openingWorld.js';
 
 /**
  * ⏳ Puts LoadingOverlay up the moment Tongs' script is imported, the earliest point a module runs, and moves it
@@ -13,6 +14,9 @@ import { LoadingProgress } from './LoadingProgress.js';
  * pictures load, `canvasDraw` after), and while the pictures load their real progress is read from Foundry's
  * own progress notice. The text refreshes once a second whenever Foundry lets the page run; the bar glides on
  * between (LoadingOverlay). LoadingProgress times the stages and remembers them for this world's next load.
+ *
+ * 🌍 2026-12-28: the world is named from the first moment, not from `init` (openingWorld), which also measures the
+ * first stage against this world's own past loads rather than those of the world opened last.
  */
 
 /** What this needs from Foundry, so tests can drive it without a running world. */
@@ -29,6 +33,8 @@ export interface LoadingOverlayGlobals {
       }
     | undefined;
   readonly document?: Document | undefined;
+  /** Without it, the world's name waits for `init`. */
+  readonly fetch?: FetchJson | undefined;
 }
 
 /** The text for each stage, in order. Exported so a test reads the same words the player does. */
@@ -74,8 +80,7 @@ export function startLoadingOverlay(globals: LoadingOverlayGlobals): LoadingOver
     overlay.setStage(line);
     overlay.setProgress(shown.percent, shown.fill, glideOf(view));
   };
-  const worldTitle = (): void => {
-    const world = globals.game?.world;
+  const worldTitle = (world: Partial<OpeningWorld> | null | undefined): void => {
     progress.world(world?.id);
     if (world?.title) overlay.setTitle(`Opening ${world.title}`);
   };
@@ -84,11 +89,11 @@ export function startLoadingOverlay(globals: LoadingOverlayGlobals): LoadingOver
     render();
   };
   globals.Hooks.once('init', () => {
-    worldTitle();
+    worldTitle(globals.game?.world);
     enter('init');
   });
   globals.Hooks.once('setup', () => {
-    worldTitle();
+    worldTitle(globals.game?.world);
     enter('setup');
   });
   globals.Hooks.once('canvasInit', () => {
@@ -111,6 +116,7 @@ export function startLoadingOverlay(globals: LoadingOverlayGlobals): LoadingOver
     overlay.hide();
   }, LOADING_GIVE_UP_MS);
   render();
+  if (globals.fetch) void findOpeningWorld(globals.fetch).then(worldTitle);
   return overlay;
 }
 

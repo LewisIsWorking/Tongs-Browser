@@ -16,4 +16,5 @@ startLoadingOverlay({
     return game;
   },
   document: globalThis.document,
+  fetch: (path) => globalThis.fetch(path),
 });
