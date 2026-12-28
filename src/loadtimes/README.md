@@ -21,7 +21,7 @@ How long this world took to open in each player's browser, and which stage took 
 
 - In Foundry: Game Settings, Configure Settings, Tongs Browser, "Player loading times". Full GMs only.
 - Its "Copy all" button (2026-12-28, Lewis) copies every load as plain text, the folded ones too, and leaves the list
-  open. Foundry closes a dialog after any of its buttons, so that is switched off here and Close closes it by hand.
+  open (`src/ui/copyDialog.ts`).
 - In the status report COO keeps (`GET /api/tongs/status`): events of kind `load`, sent by a full GM's browser.
 
 ## Learnings

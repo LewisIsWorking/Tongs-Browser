@@ -22,6 +22,21 @@ export const BANDS_MUTATIONS: readonly RecordedMutation[] = [
     tests: ['tests/unit/bandSubject.test.ts'],
   },
   {
+    file: 'src/bands/topicOutcome.ts',
+    find: "  return body?.[field] === false ? 'refused' : 'sent';",
+    replace: "  return 'sent';",
+    defect:
+      'a health band Telegram refused looks posted, so the GM never learns the players missed it',
+    tests: ['tests/unit/topicOutcome.test.ts'],
+  },
+  {
+    file: 'src/bands/BandReporter.ts',
+    find: '        this.ports.note(bandNote(full));',
+    replace: '',
+    defect: 'a hit inside the same band looks like a post that went missing',
+    tests: ['tests/unit/topicOutcome.test.ts'],
+  },
+  {
     file: 'src/bands/BandReporter.ts',
     find: '        announce: before?.segments !== subject.segments,',
     replace: '        announce: true,',

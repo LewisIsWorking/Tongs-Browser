@@ -169,6 +169,7 @@ describe('a combat the reporter cannot place', () => {
       },
       causeFor: () => Promise.resolve({ gm: 'manual change', shown: null }),
       warn: vi.fn(),
+      note: vi.fn(),
     };
     const reporter = new BandReporter(ports);
     const hit = async (next: CampaignChoice) => {

@@ -1,5 +1,6 @@
 import type { BandPost, CooPorts, CooResponse, PostOutcome } from './cooTypes.js';
 import { REFUSED, refreshOnce } from './refreshRetry.js';
+import { topicOutcome } from './topicOutcome.js';
 
 interface Tokens {
   readonly accessToken?: unknown;
@@ -65,12 +66,10 @@ export class CooClient {
   }
 
   public async postBand(campaign: string, post: BandPost): Promise<PostOutcome> {
-    const response = await this.call(
-      'POST',
-      `/api/pathwars/campaigns/${encodeURIComponent(campaign)}/combat-band`,
-      post
-    );
-    return response === 'signed-out' ? response : response.status === 200 ? 'sent' : 'failed';
+    const path = `/api/pathwars/campaigns/${encodeURIComponent(campaign)}/combat-band`;
+    const outcome = await topicOutcome(await this.call('POST', path, post), 'announced');
+    /* ⚠️ COO says announced: false for a band it was not asked to announce, too. */
+    return outcome === 'refused' && !post.announce ? 'sent' : outcome;
   }
 
   /**

@@ -143,6 +143,15 @@ describe('the reporter', () => {
     expect(failing.warn).toHaveBeenCalledWith('Tongs Browser could not post the hit on Arktos.');
   });
 
+  it('tells the GM when COO took a hit but Telegram did not', async () => {
+    const { hits, hurt, warn } = reporter({ post: () => Promise.resolve('refused') });
+    hits.seed();
+    await hurt(31);
+    expect(warn).toHaveBeenCalledWith(
+      'Telegram did not take the hit on Arktos, so the topic has not seen it.'
+    );
+  });
+
   it('ignores a change that is not to HP, and an actor with no character token', async () => {
     const { hits, posts } = reporter({ viewsFor: () => [null] });
     hits.seed();

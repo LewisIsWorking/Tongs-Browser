@@ -53,4 +53,5 @@ export interface BandPost {
   readonly targetImage?: string;
 }
 
-export type PostOutcome = 'sent' | 'signed-out' | 'failed';
+/** `refused`: COO took it, but Telegram did not take the message; see `topicOutcome.ts`. */
+export type PostOutcome = 'sent' | 'refused' | 'signed-out' | 'failed';

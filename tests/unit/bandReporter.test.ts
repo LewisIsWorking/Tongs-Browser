@@ -36,6 +36,7 @@ const harness = (
       return Promise.resolve('sent');
     },
     warn: vi.fn(),
+    note: vi.fn(),
     causeFor: () => Promise.resolve({ gm: 'manual change', shown: null }),
     ...overrides,
   };
