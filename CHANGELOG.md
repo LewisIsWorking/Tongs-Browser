@@ -1,5 +1,11 @@
 # tongs-browser
 
+## 0.79.1
+
+### Patch Changes
+
+- [#568](https://github.com/LewisIsWorking/Tongs-Browser/pull/568) [`8b38f65`](https://github.com/LewisIsWorking/Tongs-Browser/commit/8b38f654a20a0fd54671ead6d0c45e42987c542d) Thanks [@LewisIsWorking](https://github.com/LewisIsWorking)! - The loading screen now names the world from the start. It used to say only "Opening Foundry" until the whole world had been fetched, which is the longest wait on a big one. The first stage is also measured against that world's own past loads straight away, not against whichever world this browser opened last.
+
 ## 0.79.0
 
 ### Minor Changes
