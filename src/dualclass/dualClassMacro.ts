@@ -1,7 +1,7 @@
 import { automationRole } from '../automation/automationRole.js';
 import type { RoleGlobals } from '../automation/automationRole.js';
 import { MODULE_ID } from '../constants.js';
-import { DUAL_CLASS_EVENT } from './startDualClassPlayer.js';
+import { DUAL_CLASS_EVENT } from './startDualClassWindow.js';
 
 /**
  * "Coo PF2e/SF2e Dual Class Item Creator" in every world's Macro Directory, and the module API call behind it.
@@ -9,8 +9,8 @@ import { DUAL_CLASS_EVENT } from './startDualClassPlayer.js';
  *
  * Lewis, mid-fight in C05: "There's no macro for Dual class from TONGs only from workbench". COO's nightly job
  * adds the community macro only to CLOSED worlds, so a world that is always running never got it, and the
- * tray button was the only way in. This macro opens the same window from the Macro Directory: a player's
- * request, or the GM's own (`startDualClassGm.ts`). The "Tongs Macros" compendium carries it too, and its
+ * tray button was the only way in. This macro opens the same window from the Macro Directory, for
+ * players and GMs (`startDualClassWindow.ts`). The "Tongs Macros" compendium carries it too, and its
  * command must stay equal to DUAL_CLASS_COMMAND.
  *
  * ⭐ Made again WHENEVER it is missing (unlike the breather macro, which is made once): Lewis wants it there.

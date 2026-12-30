@@ -2,6 +2,7 @@ import { MODULE_ID } from '../constants.js';
 import { logger } from '../core/Logger.js';
 import { applyImport, describeReport } from './applyImport.js';
 import type { ImportPorts } from './applyImport.js';
+import { importClass } from './importClass.js';
 import { IMPORT_DONE_FLAG, IMPORT_FLAG, readImportBuild } from './importBuild.js';
 import type { ImportItemType } from './importBuild.js';
 import type { WelcomeHooks } from './startSheetRequests.js';
@@ -92,24 +93,26 @@ export function startImport(hooks: WelcomeHooks, globals: ImportGlobals): void {
 }
 
 function sheetPorts(sheet: ImportSheet, globals: ImportGlobals): ImportPorts {
+  const find: ImportPorts['find'] = async (type, name) => {
+    const pack = globals.game?.packs?.get(PACKS[type]);
+    if (pack === undefined) {
+      return null;
+    }
+    const entry = [...(await pack.getIndex())].find((each) => sameName(each.name, name));
+    const doc = entry === undefined ? null : await pack.getDocument(entry._id);
+    if (doc === null) {
+      return null;
+    }
+    /* Linked to its compendium entry, as a drag from the compendium would be. */
+    const data = doc.toObject();
+    const stats = (data['_stats'] ?? {}) as Record<string, unknown>;
+    return { ...data, _stats: { ...stats, compendiumSource: doc.uuid ?? null } };
+  };
   return {
     has: (type, name) =>
       sheet.items.contents.some((item) => item.type === type && sameName(item.name, name)),
-    find: async (type, name) => {
-      const pack = globals.game?.packs?.get(PACKS[type]);
-      if (pack === undefined) {
-        return null;
-      }
-      const entry = [...(await pack.getIndex())].find((each) => sameName(each.name, name));
-      const doc = entry === undefined ? null : await pack.getDocument(entry._id);
-      if (doc === null) {
-        return null;
-      }
-      /* Linked to its compendium entry, as a drag from the compendium would be. */
-      const data = doc.toObject();
-      const stats = (data['_stats'] ?? {}) as Record<string, unknown>;
-      return { ...data, _stats: { ...stats, compendiumSource: doc.uuid ?? null } };
-    },
+    find: async (type, name) =>
+      type === 'class' ? importClass(name, async (each) => find('class', each)) : find(type, name),
     update: async (data) => sheet.update(data),
     createItem: async (data) => sheet.createEmbeddedDocuments('Item', [data]),
   };

@@ -3,7 +3,6 @@ import { PENDING_FLAG } from '../automation/AutoApply.js';
 import { recentStrikeMessages } from '../automation/recentStrikeMessages.js';
 import type { RecentGlobals, VisibleMessage } from '../automation/recentStrikeMessages.js';
 import { TARGETS_FLAG } from '../automation/spellFacts.js';
-import { pendingDualClasses } from '../dualclass/dualClassDocuments.js';
 import { pendingRequests } from '../welcome/welcomeDocuments.js';
 import { pendingRelays } from './replayRelays.js';
 import type { ReplayGlobals } from './replayRelays.js';
@@ -18,7 +17,7 @@ import type { WelcomeGame } from '../welcome/welcomeDocuments.js';
  * reads it again, and reports the difference to the Foundry topic.
  *
  * ⚠️ Lists nothing new: it reads the GM-only listings the queues already use (`pendingRequests`,
- *    `pendingDualClasses`, `recentStrikeMessages`), so a player's browser gets an empty list and the document boundary holds.
+ *    `recentStrikeMessages`), so a player's browser gets an empty list and the document boundary holds.
  */
 export interface WaitingMessage extends VisibleMessage {
   readonly author?: { readonly id?: string; readonly name?: string | null } | null;
@@ -31,10 +30,6 @@ export type WaitingGame = WelcomeGame & NonNullable<RecentGlobals['game']>;
  * damage it applied have gone out, instead of leaving the moment the damage card is done.
  */
 export const POSTS_WORK = 'health bands and hits still posting to ComeOnOver';
-
-/** ⚠️ Dual class requests (2026-10-20): the welcome asks for one with its new sheet, often with no GM here. */
-const dualClasses = (game: WaitingGame | undefined): string[] =>
-  pendingDualClasses(game).map((user) => `${user.userName}'s dual class`);
 
 export function waitingWork(game: WaitingGame | undefined): string[] {
   const sheets = pendingRequests(game).map(
@@ -52,5 +47,5 @@ export function waitingWork(game: WaitingGame | undefined): string[] {
   );
   /* PF2e Automations' GM-only messages kept with no GM online (2026-12-01, automationsRelay.ts). */
   const relays = pendingRelays({ game } as ReplayGlobals);
-  return [...sheets, ...dualClasses(game), ...cards, ...relays];
+  return [...sheets, ...cards, ...relays];
 }

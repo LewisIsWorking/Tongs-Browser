@@ -2,11 +2,11 @@ import { isBag } from './classFields.js';
 import type { DualClassItem } from './buildDualClass.js';
 
 /**
- * A player's request for a dual class, and the GM's answer. Added 2026-10-12.
+ * What a dual class is asked for with, and what comes of it. Added 2026-10-12.
  *
- * ⭐ It travels as the welcome's sheet request does (`welcome/sheetRequest.ts`): a flag on the player's
- *    OWN user, which Foundry lets nobody else write, so the GM's browser knows who asked. The answer
- *    comes back on the same user.
+ * ⭐ The Dual class window hands its request straight on. The welcome's waits on the player's OWN user as a
+ *    flag until their new sheet exists (`startWaitingDualClass.ts`). The answer flag is only read: a GM's
+ *    browser wrote it until 2026-12-30, so one may still be waiting for its player.
  */
 export const DUAL_REQUEST_FLAG = 'dualClassRequest';
 export const DUAL_RESULT_FLAG = 'dualClassResult';
@@ -71,7 +71,7 @@ export function readDualClassRequest(raw: unknown): DualClassRequest | null {
     : null;
 }
 
-/** The GM's answer, read in the player's browser. Written by a GM, still read as untrusted. */
+/** An answer a GM's browser left before 2026-12-30, read in the player's. Still read as untrusted. */
 export function readDualClassResult(raw: unknown): DualClassResult | null {
   if (!isBag(raw) || !text(raw['requestId'])) {
     return null;

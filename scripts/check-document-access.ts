@@ -111,10 +111,9 @@ const BOUNDARY: readonly string[] = [
    */
   'src/owners/startPartyOwners.ts',
   /*
-   * ⚠️ Added 2026-10-12 with dual class. It DOES enumerate users, GM only, failing closed on
-   * `game.user.isGM !== true`: a player's browser gets no requests and no sheet. Its one actor is looked up
-   * by the id a request names, to check the asker OWNS it; the only thing shown is that sheet's name, to a
-   * GM who can already see it.
+   * ⚠️ Added 2026-10-12 with dual class. It DOES enumerate the world's character sheets, GM only, failing
+   * closed on `game.user.isGM !== true`, for the GM to pick one: a player's browser gets an empty list. It
+   * read users too until 2026-12-30, when a player's own browser took over their request.
    */
   'src/dualclass/dualClassDocuments.ts',
   /*

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { WelcomeWindow } from '../../src/welcome/WelcomeWindow.js';
-import { MAX_IMPORT_BYTES } from '../../src/welcome/ImportPicker.js';
+import { CREATOR_URL, MAX_IMPORT_BYTES } from '../../src/welcome/ImportPicker.js';
 import { COO_EXPORT } from '../unit/support/cooFoundryExport.js';
 
 /** Choosing a ComeOnOverUno export on the welcome. 2026-10-05. */
@@ -34,6 +34,14 @@ function open() {
 const json = (value: unknown) => new Blob([JSON.stringify(value)], { type: 'application/json' });
 
 describe('the import picker', () => {
+  it('points a player with no character file to the creator, in a new tab', () => {
+    open();
+    const link = document.querySelector<HTMLAnchorElement>('#tongs-welcome a')!;
+    expect(link.href).toBe(CREATOR_URL);
+    expect(link.target).toBe('_blank');
+    expect(link.parentElement?.textContent).toContain('It can have two classes.');
+  });
+
   it('reads an export, names the character, and sends it with the request', async () => {
     const w = open();
     w.choose(json(COO_EXPORT));

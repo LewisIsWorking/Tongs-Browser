@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { startWelcome } from '../../src/welcome/startWelcome.js';
-import { DUAL_CLASS_EVENT } from '../../src/dualclass/startDualClassPlayer.js';
+import { DUAL_CLASS_EVENT } from '../../src/dualclass/startDualClassWindow.js';
 import { PARAGON_NOTE } from '../../src/welcome/variantSteps.js';
 import { player, press } from './support/welcomePlayer.js';
 import { settle, table } from './support/dualClassWorld.js';

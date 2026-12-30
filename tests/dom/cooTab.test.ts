@@ -4,7 +4,7 @@ import { logger } from '../../src/core/Logger.js';
 import { COO_TAB, injectCooTab } from '../../src/cootab/cooTab.js';
 import { addCooTab, IMPORT_MODULE, startCooTab } from '../../src/cootab/startCooTab.js';
 import type { CooTabGlobals, SheetApp } from '../../src/cootab/startCooTab.js';
-import { DUAL_CLASS_EVENT } from '../../src/dualclass/startDualClassPlayer.js';
+import { DUAL_CLASS_EVENT } from '../../src/dualclass/startDualClassWindow.js';
 
 /** The Coo tab on PF2e/SF2e character sheets, 2026-12-08: see src/cootab. */
 afterEach(() => {

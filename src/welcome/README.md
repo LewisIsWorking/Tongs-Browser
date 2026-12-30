@@ -34,10 +34,11 @@ proves who asked. The answer travels back on the same User.
 | `GuidePanel.ts`            | The checklist panel                                                             |
 | `ClassPicker.ts`           | The welcome's "one class or two", with Dual Class on                            |
 | `welcomeDualClass.ts`      | The two classes kept on the player's user until the sheet exists                |
-| `startWelcomeDualClass.ts` | Sending them as the Dual class window's own request, once the sheet is made     |
+| `startWelcomeDualClass.ts` | Asking for them as a dual class request, once the sheet is made                 |
 | `importBuild.ts`           | Reading a ComeOnOverUno "Foundry VTT" export, as untrusted input                |
 | `ImportPicker.ts`          | The welcome's optional file picker for that export                              |
 | `applyImport.ts`           | Filling the sheet from PF2e's compendiums, by the names the export gives        |
+| `importClass.ts`           | The class an import asks for, built from two when the export names two          |
 | `startImport.ts`           | Running it once, in the owning player's browser                                 |
 
 ## Decided with Lewis, 2026-10-05
@@ -124,10 +125,15 @@ proves who asked. The answer travels back on the same User.
   would cost the VPS a helper visit every few minutes for nothing.
 - ⭐ **The welcome's two classes reuse the Dual class pipeline whole** (2026-10-20). They wait on the player's
   own user (`welcomeDualClass`, naming the sheet request), and once the sheet made for that request exists,
-  `startWelcomeDualClass` writes exactly the request the tray's window writes. So the GM's side checks it as
-  strictly as ever (their sheet, listed compendiums, two different classes), the class lands from the
-  PLAYER's browser, and `dualClassFor` stops a second one. It waits while an import is still filling the
-  sheet, since the import's own class would replace the dual class.
+  `startWelcomeDualClass` writes a dual class request, which `dualclass/startWaitingDualClass` checks and gives
+  in the same browser at once (2026-12-30; before, a GM's browser built it). `dualClassFor` stops a second
+  one. It waits while an import is still filling the sheet, since the import's own class would replace the
+  dual class.
+- ⛔ **A creator export can name two classes in one item** (2026-12-30). Since 29 Dec ComeOnOverUno writes a
+  dual class character's class as "Oracle - Magus", which no compendium has, so the import reported it "Not
+  found" and the sheet came out with no class. `importClass.ts` finds each half and builds the dual class.
+- **The welcome links to the Character Creator** (2026-12-30), beside the file box. A player in C09 started
+  from a blank sheet without knowing the creator existed, and picks both classes there from the start.
 - 🔔 **Both rules add SLOTS, not feats** (2026-10-20). Terra was sure Ancestry Paragon "added no feats". The
   steps say so: drag ancestry feats into the Ancestry Paragon section, pick a dedication for Free Archetype.
   All three steps are optional: a player may keep one class, and Free Archetype starts at level 2.

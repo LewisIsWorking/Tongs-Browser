@@ -1,33 +1,33 @@
 import { logger } from '../core/Logger.js';
-import { readGmPresence } from '../foundry/DesignatedGm.js';
-import type { GmGame } from '../foundry/DesignatedGm.js';
 import { dualClassImage } from './buildDualClass.js';
-import type { ChoiceGame } from './classChoices.js';
-import { answerDualClass, dualClassSheet, pendingDualClasses } from './dualClassDocuments.js';
-import type { DualClassGame } from './dualClassDocuments.js';
-import { DualClassRequests } from './DualClassRequests.js';
-import type { LoadedClass } from './DualClassRequests.js';
-import { startClassFeatChoices } from './startClassFeatChoices.js';
-import type { ClassFeatChoiceGlobals } from './startClassFeatChoices.js';
+import { dualClassSheet } from './dualClassDocuments.js';
+import type { DualClassSheet } from './dualClassDocuments.js';
 import { ensureDualClassMacro } from './dualClassMacro.js';
 import type { DualClassMacroGlobals } from './dualClassMacro.js';
-import { startDualClassGm } from './startDualClassGm.js';
-import { startDualClassPlayer } from './startDualClassPlayer.js';
-import type { DualClassPlayerGlobals } from './startDualClassPlayer.js';
+import type { DualClassPorts, LoadedClass } from './dualClassResult.js';
+import { giveDualClass } from './giveDualClass.js';
+import type { ActorOf } from './giveDualClass.js';
+import type { LandingActor } from './landDualClass.js';
+import { startClassFeatChoices } from './startClassFeatChoices.js';
+import type { ClassFeatChoiceGlobals } from './startClassFeatChoices.js';
+import { startDualClassWindow } from './startDualClassWindow.js';
+import type { DualClassWindowGlobals } from './startDualClassWindow.js';
+import { startWaitingDualClass } from './startWaitingDualClass.js';
+import type { WaitingMe } from './startWaitingDualClass.js';
 
 /**
- * Dual class, started at `ready`: the GM's side in a GM's browser, the player's side in a player's.
- * Added 2026-10-12; the GM's rules are in `DualClassRequests.ts`, the player's in `startDualClassPlayer`.
+ * Dual class, started at `ready` in every browser. Added 2026-10-12; since 2026-12-30 whoever asks gets it
+ * at once, from their own browser (`giveDualClass.ts`).
  *
- * ⚠️ No setting. Lewis wants it in every world, and a player who never presses "Dual class…" never
- *    writes a request, so the GM's side wakes on `updateUser`, finds nothing, and does nothing.
+ * ⚠️ No setting. Lewis wants it in every world, and nothing happens until somebody presses "Dual class…".
  */
-export type DualClassGlobals = DualClassPlayerGlobals & {
-  readonly game?: DualClassGame &
-    GmGame &
-    ChoiceGame & {
-      readonly packs?: { get(key: string): object | undefined };
-    };
+export type DualClassGlobals = DualClassWindowGlobals & {
+  readonly game?: {
+    readonly user?: WaitingMe;
+    readonly system?: { readonly id?: string };
+    readonly packs?: { get(key: string): object | undefined };
+    readonly actors?: { get(id: string): (LandingActor & DualClassSheet) | undefined };
+  };
   readonly fromUuid?: (uuid: string) => Promise<unknown>;
 };
 
@@ -44,36 +44,21 @@ export function startDualClass(
 ): void {
   /* 2026-11-23: a dual class's "class feat of your class" questions offer both classes, in every browser. */
   startClassFeatChoices(globals as ClassFeatChoiceGlobals);
-  startDualClassPlayer(hooks, globals, doc);
   const game = (): DualClassGlobals['game'] => globals.game;
-  if (game()?.user?.isGM !== true) {
-    return;
-  }
-  const requests = new DualClassRequests({
-    isDesignatedGm: () => readGmPresence({ getGame: game }).isMe,
-    pending: () => pendingDualClasses(game()),
-    /* A GM owns every sheet; only the GM's own window (startDualClassGm) asks with a GM's id. */
-    sheet: (actorId, userId) => {
-      const found = dualClassSheet(game(), actorId, userId);
-      return found !== null && userId === game()?.user?.id ? { ...found, owned: true } : found;
-    },
+  const actorOf: ActorOf = (id) => game()?.actors?.get(id);
+  const ports: DualClassPorts = {
+    sheet: (actorId) => dualClassSheet(game()?.actors?.get(actorId)),
     packPresent: (key) => game()?.packs?.get(key) !== undefined,
     loadClass: async (uuid) => loadClass(globals, uuid),
     img: () => dualClassImage(game()?.system?.id ?? 'pf2e'),
-    answer: async (userId, result) => answerDualClass(game(), userId, result),
-    tellGm: (text) => globals.ui?.notifications?.info?.(text),
-  });
-  const run = (): void => {
-    requests.serve().catch((error: unknown) => {
-      logger.warn(
-        `Dual class requests failed: ${error instanceof Error ? error.message : String(error)}`
-      );
-    });
   };
-  hooks.on('updateUser', run);
-  hooks.on('userConnected', run);
-  run();
-  startDualClassGm(globals, doc, requests);
+  const show = startDualClassWindow(globals, doc, async (request) =>
+    giveDualClass(request, ports, actorOf)
+  );
+  if (game()?.user?.isGM !== true) {
+    startWaitingDualClass(hooks, { me: () => game()?.user, ports, actorOf, show });
+    return;
+  }
   /* 2026-12-08: the Macro Directory entry, made again whenever it is missing. See dualClassMacro.ts. */
   ensureDualClassMacro(globals as DualClassMacroGlobals).catch((error: unknown) => {
     logger.warn(
