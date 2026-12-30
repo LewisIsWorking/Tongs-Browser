@@ -4,6 +4,7 @@ import { automationRole } from '../automation/automationRole.js';
 import type { RoleGlobals } from '../automation/automationRole.js';
 import { REQUEST_FLAG } from '../welcome/sheetRequest.js';
 import { storesRelay } from './automationsRelay.js';
+import { WAITING_FLAG } from '../rollposts/RollReporter.js';
 import { waitingWork } from './waitingWork.js';
 import type { WaitingGame } from './waitingWork.js';
 
@@ -41,14 +42,18 @@ const ours = (changes: FlagHolder | undefined): Record<string, unknown> | undefi
   changes?.flags?.[MODULE_ID] as Record<string, unknown> | undefined;
 
 /**
- * Whether a write by this browser put work in a GM's queue: a sheet request, a pending card, or (2026-12-01)
- * another module's GM-only socket message kept with no GM online (automationsRelay.ts).
+ * Whether a write by this browser put work in a GM's queue: a sheet request, a pending card, another module's
+ * GM-only socket message kept with no GM online (2026-12-01, automationsRelay.ts), or a roll for the combat topic
+ * (2026-12-30, src/rollposts).
  */
 export function queuedSomething(changes: FlagHolder | undefined): boolean {
   const flags = ours(changes);
   return (
     flags !== undefined &&
-    ((flags[REQUEST_FLAG] ?? null) !== null || flags[PENDING_FLAG] === true || storesRelay(flags))
+    ((flags[REQUEST_FLAG] ?? null) !== null ||
+      flags[PENDING_FLAG] === true ||
+      flags[WAITING_FLAG] === true ||
+      storesRelay(flags))
   );
 }
 

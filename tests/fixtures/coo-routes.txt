@@ -13,5 +13,6 @@
 /api/pathwars/campaigns/{id}/encounter
 /api/pathwars/campaigns/{id}/hp-change
 /api/pathwars/campaigns/{id}/player-hit
+/api/pathwars/campaigns/{id}/rolls
 /api/pathwars/players
 /api/tongs/status
