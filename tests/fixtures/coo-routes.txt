@@ -1,4 +1,5 @@
 # Every COO path Tongs calls. When you change this list, change ComeOnOverUno's ServerFoundryCorsPipelineTests.EveryRouteTongsCalls too.
+# A new endpoint also goes in ComeOnOverUno's EndpointAdminSurface and PathWarsRoutesStayMappedTests, or its PR is dropped there.
 /api/auth/pair
 /api/auth/pair/telegram
 /api/auth/refresh
