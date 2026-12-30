@@ -8,7 +8,7 @@ import type { DualPick } from './ClassPicker.js';
  *
  * ⭐ A flag on the player's OWN user, beside the sheet request and naming it (`forRequest`), so it waits as
  *    the request does: through a reload, a closed tab, or a night with no GM. Nothing here builds a class:
- *    `startWelcomeDualClass.ts` turns it into the Dual class window's own request once the sheet is made.
+ *    `startWelcomeDualClass.ts` turns it into a dual class request once the sheet is made.
  */
 export const WANTED_FLAG = 'welcomeDualClass';
 

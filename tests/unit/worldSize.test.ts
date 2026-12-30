@@ -1,6 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { checkWorldSize, registerWorldSizeSetting } from '../../src/world/startWorldSize.js';
+import { logger } from '../../src/core/Logger.js';
+import {
+  checkWorldSize,
+  registerWorldSizeSetting,
+  startWorldSize,
+} from '../../src/world/startWorldSize.js';
 import type { SizeGlobals } from '../../src/world/startWorldSize.js';
 import { readWorldSize, sizeWarning } from '../../src/world/worldSize.js';
 import type { CooClient } from '../../src/bands/CooClient.js';
@@ -130,6 +135,21 @@ describe('asking at launch', () => {
     } as unknown as CooClient;
     expect(await checkWorldSize(out.settings, signedOut, out.globals)).toBeNull();
     expect(out.warn).not.toHaveBeenCalled();
+  });
+
+  it('asks once Foundry is ready, and a lost connection is logged, never thrown', async () => {
+    const t = world();
+    const log = vi.spyOn(logger, 'warn').mockImplementation(() => undefined);
+    let ready: () => unknown = () => undefined;
+    const hooks = { once: (_event: string, handler: () => unknown) => (ready = handler) };
+    startWorldSize(hooks, t.settings, t.client, t.globals);
+    expect(t.call).not.toHaveBeenCalled();
+    t.call.mockRejectedValueOnce(new Error('offline'));
+    ready();
+    await vi.waitFor(() => {
+      expect(log).toHaveBeenCalledWith('world size check failed: Error: offline');
+    });
+    log.mockRestore();
   });
 
   it('registers the limit as a world setting a GM can change', () => {

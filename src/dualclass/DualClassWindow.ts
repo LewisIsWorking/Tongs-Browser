@@ -1,8 +1,8 @@
 /**
  * The "Dual class…" window a player opens from the Tongs tray. Added 2026-10-12.
  *
- * It only draws: which sheet, the 1st class and the 2nd, then "asked", "done" or why not. Picking the
- * same class twice is refused here, before anything is sent, and again by the GM's browser.
+ * It only draws: which sheet, the 1st class and the 2nd, then "done" or why not. Picking the same class
+ * twice is refused here at once, and again by `dualClassResult.ts`.
  */
 const ROOT_ID = 'tongs-dual-class';
 
@@ -38,7 +38,6 @@ export type DualClassFace =
       /** The sheet to start on, as the welcome's checklist asks (2026-10-20). */
       readonly selected?: string;
     }
-  | { readonly kind: 'waiting'; readonly gmOnline: boolean }
   | { readonly kind: 'message'; readonly title: string; readonly text: string };
 
 export const SAME_CLASS = 'Pick two different classes: the same class twice is not a dual class.';
@@ -85,23 +84,11 @@ export class DualClassWindow {
       this.buttons(card, [ok]);
       return;
     }
-    if (face.kind === 'waiting') {
-      this.add(card, 'h2', 'Your dual class is on its way');
-      this.add(
-        card,
-        'p',
-        face.gmOnline
-          ? "A GM is online, so it lands on your sheet in a few seconds. PF2e may ask you to pick your classes' features."
-          : 'A GM builds it the next time one is online, and it lands on your sheet then. You can close Foundry in the meantime.'
-      );
-      this.buttons(card, [ok]);
-      return;
-    }
     this.add(card, 'h2', 'Dual class');
     this.add(
       card,
       'p',
-      'Pick one of your characters and two classes. Their current class is replaced by the two together, as PF2e does when a class is dropped on a sheet.'
+      'Pick one of your characters and two classes. Their current class is replaced by the two together, as PF2e does when a class is dropped on a sheet. PF2e may then ask you to choose class features.'
     );
     if (face.variantOff) {
       this.add(
@@ -144,7 +131,7 @@ export class DualClassWindow {
         },
         false,
       ],
-      ['Ask for this dual class', go, true],
+      ['Give both classes', go, true],
     ]);
   }
 

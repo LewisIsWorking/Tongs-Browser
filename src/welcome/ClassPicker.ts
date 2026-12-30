@@ -5,9 +5,9 @@ import type { ClassChoice } from '../dualclass/DualClassWindow.js';
  * The welcome's "one class or two" choice, shown only in a world with Dual Class on. Added 2026-10-20.
  *
  * Lewis, 2026-10-20: "We should build more of the dual class macro into the player onboarding experience".
- * Two classes are asked for here and sent, once the sheet exists, as the Dual class window's own request
- * (`startWelcomeDualClass.ts`), so the GM's browser checks them exactly as strictly as it always has.
- * ⚠️ The same class twice is caught here as the window catches it, by name, and again by the GM's side.
+ * Two classes are asked for here and given once the sheet exists (`startWelcomeDualClass.ts`), with every
+ * check the Dual class window's own request gets.
+ * ⚠️ The same class twice is caught here as the window catches it, by name, and again by `dualClassResult`.
  */
 export interface DualPick {
   readonly first: string;

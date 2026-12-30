@@ -4,8 +4,8 @@ import { startWelcomeDualClass } from '../../src/welcome/startWelcomeDualClass.j
 import type { WelcomeGlobals } from '../../src/welcome/startSheetRequests.js';
 
 /**
- * The welcome's two classes become the Dual class window's own request once the sheet exists. 2026-10-20.
- * The GM's side and the landing are `DualClassRequests` and `startDualClassPlayer`, tested on their own.
+ * The welcome's two classes become a dual class request once the sheet exists. 2026-10-20.
+ * Giving it is `startWaitingDualClass`, tested on its own.
  */
 const F = 'Compendium.pf2e.classes.Item.F';
 const W = 'Compendium.pf2e.classes.Item.W';
@@ -57,7 +57,6 @@ function browser(options: Options = {}) {
     game: { user, actors: { contents: actors } },
     ...(options.crypto === false ? {} : { crypto: { randomUUID: () => 'd1' } }),
   } as unknown as WelcomeGlobals;
-  const summon = vi.fn();
   return {
     flags,
     user,
@@ -66,9 +65,8 @@ function browser(options: Options = {}) {
     sheetFlags,
     items,
     hooks,
-    summon,
     start: async () => {
-      startWelcomeDualClass({ on: (name, fn) => (hooks[name] = fn) }, globals, summon);
+      startWelcomeDualClass({ on: (name, fn) => (hooks[name] = fn) }, globals);
       await settle();
     },
     fire: async (name = 'updateUser') => {
@@ -90,7 +88,6 @@ describe('sending the welcome’s dual class', () => {
       at: expect.any(Number) as number,
     });
     expect(t.flags['welcomeDualClass']).toBeUndefined();
-    expect(t.summon).toHaveBeenCalledOnce();
     await t.fire();
     expect(t.user.setFlag).toHaveBeenCalledOnce();
   });
@@ -142,7 +139,6 @@ describe('sending the welcome’s dual class', () => {
     await t.start();
     expect(t.user.setFlag).not.toHaveBeenCalled();
     expect(t.flags['welcomeDualClass']).toBeUndefined();
-    expect(t.summon).not.toHaveBeenCalled();
   });
 
   it('counts a dual class the community macro made, by its name', async () => {

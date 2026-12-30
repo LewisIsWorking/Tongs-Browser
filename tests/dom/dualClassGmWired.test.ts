@@ -3,9 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { logger } from '../../src/core/Logger.js';
 import { startDualClass } from '../../src/dualclass/startDualClass.js';
 import type { DualClassGlobals } from '../../src/dualclass/startDualClass.js';
-import { startDualClassGm } from '../../src/dualclass/startDualClassGm.js';
-import type { DualClassGmGlobals } from '../../src/dualclass/startDualClassGm.js';
-import { DUAL_CLASS_EVENT } from '../../src/dualclass/startDualClassPlayer.js';
+import { DUAL_CLASS_EVENT } from '../../src/dualclass/startDualClassWindow.js';
 import { fighter, wizard } from '../unit/support/dualClasses.js';
 
 /**
@@ -57,7 +55,11 @@ function sheet(opts: { lands?: boolean } = {}) {
 }
 
 function wired(
-  over: { sheet?: ReturnType<typeof sheet> | null; macroCreate?: () => Promise<unknown> } = {}
+  over: {
+    sheet?: ReturnType<typeof sheet> | null;
+    macroCreate?: () => Promise<unknown>;
+    noClasses?: boolean;
+  } = {}
 ) {
   const doc = document.implementation.createHTMLDocument('foundry');
   const gm = { id: 'gm', name: 'Lewis', isGM: true, role: 4 };
@@ -74,7 +76,9 @@ function wired(
       },
       packs: {
         get: (key: string) =>
-          key === 'pf2e.classes' ? { getIndex: async () => Promise.resolve(INDEX) } : undefined,
+          key === 'pf2e.classes' && over.noClasses !== true
+            ? { getIndex: async () => Promise.resolve(INDEX) }
+            : undefined,
       },
       macros: { find: (test: (macro: object) => boolean) => [{ name: 'Other' }].find(test) },
     },
@@ -130,6 +134,15 @@ describe("the GM's dual class, wired", () => {
     });
   });
 
+  it('says when the world has no class compendiums', async () => {
+    const { doc } = wired({ noClasses: true });
+    doc.dispatchEvent(new Event(DUAL_CLASS_EVENT));
+    await vi.waitFor(() => {
+      expect(doc.body.textContent).toContain('No classes to pick from');
+    });
+    expect(doc.body.textContent).toContain('Switch on');
+  });
+
   it('says when the world has no character sheet', async () => {
     const { doc } = wired({ sheet: null });
     doc.dispatchEvent(new Event(DUAL_CLASS_EVENT));
@@ -147,32 +160,5 @@ describe("the GM's dual class, wired", () => {
       expect(warn).toHaveBeenCalledWith('The dual class macro was not made: locked');
       expect(warn).toHaveBeenCalledWith('The dual class macro was not made: down');
     });
-  });
-});
-
-describe("the GM's window when a build throws", () => {
-  it('shows and logs the error, whatever was thrown', async () => {
-    const warn = vi.spyOn(logger, 'warn').mockImplementation(() => undefined);
-    for (const thrown of [new Error('compendium gone'), 'odd']) {
-      const doc = document.implementation.createHTMLDocument('foundry');
-      const globals = {
-        game: {
-          user: { id: null, isGM: true },
-          actors: { contents: [sheet()], get: () => undefined },
-          packs: {
-            get: (key: string) =>
-              key === 'pf2e.classes' ? { getIndex: async () => Promise.resolve(INDEX) } : undefined,
-          },
-        },
-      } as unknown as DualClassGmGlobals;
-      // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors -- the case under test
-      startDualClassGm(globals, doc, { resultFor: async () => Promise.reject(thrown) });
-      await ask(doc);
-      const text = thrown instanceof Error ? thrown.message : thrown;
-      await vi.waitFor(() => {
-        expect(doc.body.textContent).toContain(text);
-      });
-      expect(warn).toHaveBeenCalledWith(`Dual class failed: ${text}`);
-    }
   });
 });

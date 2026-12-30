@@ -9,6 +9,7 @@ import type { ImportBuild } from './importBuild.js';
  * GM. A name read from the file fills the name box if the player has not typed one.
  */
 export const MAX_IMPORT_BYTES = 512 * 1024;
+export const CREATOR_URL = 'https://comeonover.netlify.app/tools/pf2e-character-creator';
 
 export class ImportPicker {
   private build: ImportBuild | null = null;
@@ -29,10 +30,27 @@ export class ImportPicker {
     this.status = this.doc.createElement('p');
     this.status.className = 'tw-import-status';
     this.status.textContent = 'Export it from the Character Creator or Viewer as "Foundry VTT".';
-    card.append(label, input, this.status);
+    card.append(label, input, this.status, this.creatorLink());
     input.addEventListener('change', () => {
       void this.read(input.files?.[0]);
     });
+  }
+
+  /** 2026-12-30: a player in C09 started from a blank sheet, not knowing the creator was there. */
+  private creatorLink(): HTMLElement {
+    const line = this.doc.createElement('p');
+    line.className = 'tw-import-status';
+    const link = this.doc.createElement('a');
+    link.href = CREATOR_URL;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.textContent = 'Build one in the Character Creator';
+    line.append(
+      'No character yet? ',
+      link,
+      ', then choose its file here. It can have two classes.'
+    );
+    return line;
   }
 
   public get chosen(): ImportBuild | null {

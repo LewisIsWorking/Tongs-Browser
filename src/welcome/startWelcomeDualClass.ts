@@ -17,11 +17,10 @@ import { ownCharacters } from './welcomeDocuments.js';
 /**
  * The welcome's two classes, sent as a Dual class request once the new sheet exists. Added 2026-10-20.
  *
- * ⭐ The seam: this writes exactly the request the tray's Dual class window writes (`dualClassRequest`, on
- *    the player's own user, naming the sheet and both classes), and nothing else. So the GM's browser (or
- *    COO's helper GM) checks it as strictly as ever (the sheet is theirs, both classes come from a listed
- *    compendium, two different classes), and `startDualClassPlayer` lands the answer from the PLAYER's
- *    browser, where PF2e asks the class features' choices. There is no second builder.
+ * ⭐ The seam: this writes a `dualClassRequest` on the player's own user, naming the sheet and both classes,
+ *    and nothing else. `dualclass/startWaitingDualClass.ts` hears it in this same browser, checks it as it
+ *    checks the Dual class window's, and gives the class at once (until 2026-12-30 a GM's browser had to
+ *    build it first). There is no second builder.
  *
  * It waits, doing nothing, while: the sheet is not made yet; an import is still filling it (the import's
  * own class would replace the dual class); or a dual class request or answer is already on the user. A
@@ -29,8 +28,7 @@ import { ownCharacters } from './welcomeDocuments.js';
  */
 export function startWelcomeDualClass(
   hooks: WelcomeHooks,
-  globals: WelcomeGlobals & { readonly crypto?: { randomUUID?(): string } },
-  summon: () => void
+  globals: WelcomeGlobals & { readonly crypto?: { randomUUID?(): string } }
 ): void {
   if (globals.game?.user?.isGM === true) {
     return;
@@ -71,8 +69,6 @@ export function startWelcomeDualClass(
           second,
           at: Date.now(),
         });
-        /* No GM here: COO's helper GM serves it (`HelperCall` sends nothing while a GM is online). */
-        summon();
       }
       await me.unsetFlag?.(MODULE_ID, WANTED_FLAG);
     } catch (error: unknown) {

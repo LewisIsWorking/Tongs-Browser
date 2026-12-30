@@ -1,13 +1,12 @@
 import { vi } from 'vitest';
 
-import {
-  DUAL_CLASS_EVENT,
-  startDualClassPlayer,
-} from '../../../src/dualclass/startDualClassPlayer.js';
-import type { DualClassPlayerGlobals } from '../../../src/dualclass/startDualClassPlayer.js';
+import { startDualClass } from '../../../src/dualclass/startDualClass.js';
+import type { DualClassGlobals } from '../../../src/dualclass/startDualClass.js';
+import { DUAL_CLASS_EVENT } from '../../../src/dualclass/startDualClassWindow.js';
+import { fighter, wizard } from '../../unit/support/dualClasses.js';
 
 /**
- * A player's browser with dual class started, for `dualClassPlayer` and `dualClassAnswer`. 2026-10-12.
+ * A player's browser with dual class started, for `dualClassPlayer` and `dualClassWaiting`. 2026-10-12.
  * Each world gets a document of its own, so an earlier test's listener never answers this test's event.
  */
 
@@ -22,21 +21,27 @@ export const ITEM = {
 };
 
 export interface Options {
-  isGM?: boolean;
   flags?: Record<string, unknown>;
   sheets?: number;
   classes?: string[];
-  gm?: boolean;
+  /** What adding the class does, in place of putting it on the sheet. */
   create?: () => Promise<unknown>;
+  fromUuid?: DualClassGlobals['fromUuid'];
+  system?: string;
   crypto?: boolean;
 }
 
 export function table(options: Options = {}) {
   const flags: Record<string, unknown> = { ...options.flags };
-  const items: { id: string; type: string; getFlag(s: string, k: string): unknown }[] = [];
+  const items: {
+    id: string;
+    type: string;
+    name: string;
+    getFlag(s: string, k: string): unknown;
+  }[] = [];
   const me = {
     id: 'u1',
-    isGM: options.isGM === true,
+    isGM: false,
     getFlag: (_scope: string, key: string) => flags[key],
     setFlag: vi.fn(async (_scope: string, key: string, value: unknown) => {
       flags[key] = value;
@@ -49,8 +54,10 @@ export function table(options: Options = {}) {
   };
   const create = vi.fn(
     options.create ??
-      (async () => {
-        items.push({ id: 'NEW', type: 'class', getFlag: () => 'r1' });
+      (async (_type: string, data: readonly (typeof ITEM)[]) => {
+        const { name, flags: marked } = data[0]!;
+        const from = marked['tongs-browser'].dualClassFor;
+        items.push({ id: 'NEW', type: 'class', name, getFlag: () => from });
         return Promise.resolve();
       })
   );
@@ -74,13 +81,15 @@ export function table(options: Options = {}) {
     name,
     uuid: name === 'Fighter' ? F : W,
   }));
-  const gm = { id: 'gm', name: 'GM', isGM: true };
+  const docs: Record<string, ReturnType<typeof fighter>> = { [F]: fighter(), [W]: wizard() };
   const info = vi.fn();
   const hooks: Record<string, () => unknown> = {};
   const globals = {
     game: {
       user: me,
-      users: { activeGM: options.gm === false ? null : gm },
+      /* Nobody else is online: a dual class never needs a GM (2026-12-30). */
+      users: { activeGM: null },
+      ...(options.system === undefined ? {} : { system: { id: options.system } }),
       actors: Object.assign(sheets, {
         contents: sheets,
         get: (id: string) => (id === 'A1' ? kibwe : undefined),
@@ -91,12 +100,22 @@ export function table(options: Options = {}) {
       },
     },
     ui: { notifications: { info } },
+    fromUuid:
+      'fromUuid' in options
+        ? options.fromUuid
+        : async (uuid: string) =>
+            Promise.resolve({
+              type: 'class',
+              name: docs[uuid]?.name,
+              toObject: () => ({ system: docs[uuid]?.system }),
+            }),
     ...(options.crypto === false ? {} : { crypto: { randomUUID: () => 'r1' } }),
-  } as unknown as DualClassPlayerGlobals;
+  } as unknown as DualClassGlobals;
   const doc = document.implementation.createHTMLDocument('dual class');
-  startDualClassPlayer({ on: (name, fn) => (hooks[name] = fn) }, globals, doc);
+  startDualClass({ on: (name, fn) => (hooks[name] = fn) }, globals, doc);
   return {
     me,
+    items,
     flags,
     create,
     info,
@@ -108,6 +127,14 @@ export function table(options: Options = {}) {
     },
     choose: (key: string, value: string): void => {
       (doc.getElementById(`tongs-dual-class-${key}`) as HTMLSelectElement).value = value;
+    },
+    /** Opens the window and asks for a Fighter - Wizard. */
+    ask: async (): Promise<void> => {
+      doc.dispatchEvent(new Event(DUAL_CLASS_EVENT));
+      await settle();
+      (doc.getElementById('tongs-dual-class-second') as HTMLSelectElement).value = W;
+      doc.querySelector<HTMLButtonElement>('button.td-primary')?.click();
+      await settle();
     },
     open: async (): Promise<void> => {
       doc.dispatchEvent(new Event(DUAL_CLASS_EVENT));
