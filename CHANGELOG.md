@@ -1,5 +1,11 @@
 # tongs-browser
 
+## 0.84.0
+
+### Minor Changes
+
+- [#580](https://github.com/LewisIsWorking/Tongs-Browser/pull/580) [`6b86fb0`](https://github.com/LewisIsWorking/Tongs-Browser/commit/6b86fb04fda9d4a81305aad1e994c40bf9e7023d) Thanks [@LewisIsWorking](https://github.com/LewisIsWorking)! - Every roll a player makes is now posted to their campaign's Telegram combat topic, in or out of a fight: who rolled, what for, the total and the dice. Rolls made with no GM online are posted too, by ComeOnOver's helper or the next GM to open the world, and say how long ago they were made. Secret, blind and private rolls, and the GM's own, are never posted. A GM can turn it off per world with "Post players' rolls to the combat topic". It needs a GM signed in to ComeOnOver, or its helper, and a party with a campaign.
+
 ## 0.83.0
 
 ### Minor Changes
