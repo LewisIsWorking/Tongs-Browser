@@ -47,6 +47,7 @@ import { smiteApi, startSmite } from './smite/smiteMacro.js';
 import { breatherApi, startBreatherMacro } from './breather/breatherMacro.js';
 import type { MacroGlobals } from './breather/breatherMacro.js';
 import { startBreatherPosts } from './breather/breatherPost.js';
+import { startRollPosts } from './rollposts/startRollPosts.js';
 import { facingApi, startTokenFacing } from './facing/startTokenFacing.js';
 import type { FacingGlobals } from './facing/startTokenFacing.js';
 import { startPartyNames } from './facing/partyNames.js';
@@ -156,6 +157,8 @@ export function startFeatures(parts: FeatureParts): void {
   /* Who may make a second sheet, from COO (src/welcome/extraSheets.ts). */
   const storeExtra = async (value: unknown): Promise<void> => storeExtraSheets(settings, value);
   const storeOwners = async (value: unknown): Promise<void> => storePartyOwners(settings, value);
+  /* 🎲 Players' open rolls, told to their campaign's combat topic (2026-12-30). See src/rollposts. */
+  const rolls = startRollPosts({ ...parts, client }, async () => helper.call?.summon());
   /* No GM online: ask COO's helper GM to come and do what this browser queued. See src/helper. */
   helper.call = startHelperCall(
     hooks,
@@ -170,11 +173,13 @@ export function startFeatures(parts: FeatureParts): void {
         ? [PARTY_LIST_WORK]
         : []),
       ...(client.pending > 0 ? [POSTS_WORK] : []),
+      ...rolls.work(),
     ],
     storeExtra,
     storeOwners,
     (key) => {
       client.useVisitKey(key);
+      rolls.catchUp();
     }
   );
   /* 🫁 Each No-Limit Stamina breather, told to the character's campaign's combat topic (2026-11-02). */

@@ -13,6 +13,7 @@ import { startWorldSwaps } from '../../src/swaps/startWorldSwaps.js';
 import { startWelcome } from '../../src/welcome/startWelcome.js';
 import { startHelperCall } from '../../src/helper/startHelperCall.js';
 import { POSTS_WORK } from '../../src/helper/waitingWork.js';
+import { startRollPosts } from '../../src/rollposts/startRollPosts.js';
 import { startDualClass } from '../../src/dualclass/startDualClass.js';
 
 /**
@@ -33,6 +34,9 @@ vi.mock('../../src/encounter/startEncounterSync.js', () => ({ startEncounterSync
 vi.mock('../../src/swaps/startWorldSwaps.js', () => ({ startWorldSwaps: vi.fn() }));
 vi.mock('../../src/welcome/startWelcome.js', () => ({ startWelcome: vi.fn() }));
 vi.mock('../../src/dualclass/startDualClass.js', () => ({ startDualClass: vi.fn() }));
+vi.mock('../../src/rollposts/startRollPosts.js', () => ({
+  startRollPosts: vi.fn(() => ({ catchUp: vi.fn(), work: () => [] })),
+}));
 const { summon } = vi.hoisted(() => ({ summon: vi.fn(async () => Promise.resolve()) }));
 vi.mock('../../src/helper/startHelperCall.js', () => ({
   startHelperCall: vi.fn(() => ({ summon })),
@@ -118,6 +122,22 @@ describe('the welcome and the helper GM', () => {
     expect(args?.[5]?.()).toEqual([POSTS_WORK]);
     args?.[8]?.('k3y');
     expect(vi.mocked(sending.useVisitKey)).toHaveBeenCalledWith('k3y');
+  });
+});
+
+describe('player rolls and the helper GM', () => {
+  /* C00, 2026-12-30: a roll made with no GM on. The helper cannot post until it holds its visit's key. */
+  it('lists waiting rolls as work, posts them once the key is here, and can ask for the helper', async () => {
+    const catchUp = vi.fn();
+    vi.mocked(startRollPosts).mockReturnValueOnce({ catchUp, work: () => ['rolls'] });
+    startFeatures(parts());
+    const args = vi.mocked(startHelperCall).mock.calls[0];
+    expect(args?.[5]?.()).toEqual(['rolls']);
+    expect(catchUp).not.toHaveBeenCalled();
+    args?.[8]?.('k3y');
+    expect(catchUp).toHaveBeenCalledOnce();
+    await vi.mocked(startRollPosts).mock.calls[0]?.[1]();
+    expect(summon).toHaveBeenCalledOnce();
   });
 });
 

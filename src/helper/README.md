@@ -25,6 +25,8 @@ any GM's would, and COO posts what was done in the Foundry topic.
   shared no party list, so the welcome closed and nothing was queued. `HelperCall.summon()` now also answers
   the welcome finding no list, and `helper.waiting()` lists "the party list new players choose from" first
   while the shared list is behind, so the visit lasts until it is shared.
+- 🎲 **Players' rolls are waiting work too** (2026-12-30, `src/rollposts`): one made with no GM on is marked, and the
+  helper's browser posts it to the combat topic.
 - **Dual classes were waiting work from 2026-10-20 to 2026-12-30.** The player's own browser builds them now
   (`src/dualclass`), so nothing about one waits for a GM or the helper.
 - 🎯 **PF2e Automations' GM-only work is waiting work too** (2026-12-01). That module applies crit effects
