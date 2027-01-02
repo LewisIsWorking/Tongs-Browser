@@ -5,7 +5,7 @@ import { guideSteps } from './buildGuide.js';
 import { guideView } from './guideView.js';
 import { classChoices } from '../dualclass/classChoices.js';
 import type { ChoiceGame } from '../dualclass/classChoices.js';
-import { DUAL_CLASS_EVENT } from '../dualclass/startDualClassPlayer.js';
+import { DUAL_CLASS_EVENT } from '../dualclass/startDualClassWindow.js';
 import { variantRules } from './variantRules.js';
 import { ClassOffer } from './welcomeDualClass.js';
 import { startWelcomeDualClass } from './startWelcomeDualClass.js';
@@ -95,7 +95,7 @@ export function startWelcome(
       void guided()?.setFlag?.(MODULE_ID, GUIDE_DONE_FLAG, true);
       guide.close();
     },
-    /* The Dual class window, already set to this sheet (`startDualClassPlayer` reads `detail`). */
+    /* The Dual class window, already set to this sheet (`startDualClassWindow` reads `detail`). */
     pickDualClass: () =>
       doc.dispatchEvent(new CustomEvent(DUAL_CLASS_EVENT, { detail: { actorId: guided()?.id } })),
   });
@@ -195,5 +195,5 @@ export function startWelcome(
     hooks.on(name, refresh);
   }
   refresh();
-  startWelcomeDualClass(hooks, globals, summon);
+  startWelcomeDualClass(hooks, globals);
 }

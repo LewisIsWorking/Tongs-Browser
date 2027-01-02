@@ -19,9 +19,22 @@ const treat = {
   dc: 30,
   magicHands: false,
 };
+const saves = {
+  requestId: 'request-0000000003',
+  campaign: 'C01',
+  kind: 'saves',
+  characters: ['Selenor', 'Vladimir'],
+  save: 'will',
+  dc: 30,
+  damage: { dice: 4, die: 6, type: 'mental' },
+  frightened: 1,
+};
 
 describe('reading a roll request', () => {
-  it('takes a check and Treat Wounds as they are', () => {
+  it('takes each kind as it is', () => {
+    expect(readRollJob(saves)).toBe(saves);
+    const harmless = { ...saves, damage: null, frightened: 0 };
+    expect(readRollJob(harmless)).toBe(harmless);
     expect(readRollJob(check)).toBe(check);
     expect(readRollJob(treat)).toBe(treat);
   });
@@ -31,7 +44,9 @@ describe('reading a roll request', () => {
   });
 
   it.each(['strike', 'macro', undefined, 'constructor'])('refuses the kind %s', (kind) => {
-    expect(readRollJob({ ...check, kind })).toBe('Tongs only rolls a check or Treat Wounds.');
+    expect(readRollJob({ ...check, kind })).toBe(
+      'Tongs only rolls a check, Treat Wounds or saves.'
+    );
   });
 
   it('refuses a field it does not know', () => {
@@ -51,6 +66,20 @@ describe('reading a roll request', () => {
     [{ ...treat, dc: 5 }, 'dc'],
     [{ ...treat, dc: '30' }, 'dc'],
     [{ ...treat, magicHands: 'no' }, 'magicHands'],
+    [{ ...saves, characters: [] }, 'characters'],
+    [{ ...saves, characters: 'Selenor' }, 'characters'],
+    [{ ...saves, characters: ['Selenor', 7] }, 'characters'],
+    [{ ...saves, characters: Array(11).fill('Selenor') }, 'characters'],
+    [{ ...saves, save: 'perception' }, 'save'],
+    [{ ...saves, dc: 61 }, 'dc'],
+    [{ ...saves, dc: 0 }, 'dc'],
+    [{ ...saves, dc: 30.5 }, 'dc'],
+    [{ ...saves, damage: '4d6' }, 'damage'],
+    [{ ...saves, damage: { dice: 21, die: 6, type: 'mental' } }, 'damage'],
+    [{ ...saves, damage: { dice: 4, die: 100, type: 'mental' } }, 'damage'],
+    [{ ...saves, damage: { dice: 4, die: 6, type: 'healing' } }, 'damage'],
+    [{ ...saves, damage: { dice: 4, die: 6, type: 'mental', bonus: 99 } }, 'damage'],
+    [{ ...saves, frightened: 5 }, 'frightened'],
   ])('refuses %o', (job, field) => {
     expect(readRollJob(job)).toBe(`The field "${field}" is missing or wrong.`);
   });

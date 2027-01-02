@@ -75,7 +75,7 @@ describe('what is refused', () => {
     expect(answer).toEqual({
       ok: false,
       requestId: 'request-0000000001',
-      reason: 'Tongs only rolls a check or Treat Wounds.',
+      reason: 'Tongs only rolls a check, Treat Wounds or saves.',
     });
     expect(w.settings.set).not.toHaveBeenCalled();
   });
@@ -171,12 +171,13 @@ describe('starting it', () => {
     const w = cooRollWorld();
     const waiting = () => [];
     const entry: { helper?: unknown } = { helper: { waiting } };
-    startCooRolls(w.settings, w.globals, entry);
+    const game = { ...w.raw.game, modules: { get: () => entry } };
+    startCooRolls(w.settings, { ...w.raw, game });
     const helper = entry.helper as { waiting: unknown; roll(job: unknown): Promise<CooRollAnswer> };
     expect(helper.waiting).toBe(waiting);
     expect((await helper.roll(check())).ok).toBe(true);
     expect(() => {
-      startCooRolls(w.settings, w.globals, undefined);
+      startCooRolls(w.settings, w.globals);
     }).not.toThrow();
   });
 });

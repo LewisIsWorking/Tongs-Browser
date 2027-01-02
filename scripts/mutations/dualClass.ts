@@ -3,37 +3,47 @@ import type { RecordedMutation } from './shape.ts';
 /**
  * Dual class's mutations. Added 2026-10-12 with `src/dualclass`.
  *
- * Each still builds a class and still answers the player: from every GM tab, or for somebody else's sheet,
- * or with the community macro's own three bugs back in it.
+ * Each still builds a class: for somebody else's sheet, twice, under the window, over one added by hand,
+ * or with the community macro's own bugs back in it.
  */
 export const DUAL_CLASS_MUTATIONS: readonly RecordedMutation[] = [
   {
-    file: 'src/dualclass/DualClassRequests.ts',
-    find: '    if (!this.ports.isDesignatedGm()) {',
-    replace: '    if (false) {',
-    defect: 'every GM tab answers the same request, and the GM is told twice',
-    tests: ['tests/unit/dualClassRequests.test.ts'],
+    file: 'src/dualclass/dualClassResult.ts',
+    find: '  if (!sheet.owned) {',
+    replace: '  if (false) {',
+    defect:
+      "somebody else's character is offered a dual class, and only Foundry's server refuses it",
+    tests: ['tests/unit/dualClassResult.test.ts'],
   },
   {
-    file: 'src/dualclass/DualClassRequests.ts',
-    find: '    if (this.running) {',
-    replace: '    if (false) {',
-    defect: 'the answer wakes the GM side mid-pass and the same request is answered twice',
-    tests: ['tests/unit/dualClassRequests.test.ts'],
+    file: 'src/dualclass/startDualClassWindow.ts',
+    find: '    window.close();',
+    replace: '',
+    defect:
+      "the window stays over the whole screen, hiding PF2e's questions the class is waiting on",
+    tests: ['tests/dom/dualClassPlayer.test.ts'],
   },
   {
-    file: 'src/dualclass/DualClassRequests.ts',
-    find: '    if (!sheet.owned) {',
-    replace: '    if (false) {',
-    defect: "a player writes a request by hand and gives somebody else's character a dual class",
-    tests: ['tests/unit/dualClassRequests.test.ts'],
+    file: 'src/dualclass/startWaitingDualClass.ts',
+    find: '    if (busy || next === null) {',
+    replace: '    if (next === null) {',
+    defect: 'a user change while PF2e asks its questions gives the same dual class a second time',
+    tests: ['tests/dom/dualClassWaiting.test.ts'],
   },
   {
-    file: 'src/dualclass/dualClassDocuments.ts',
-    find: 'owned: level >= OWNER_LEVEL',
-    replace: 'owned: level >= 1',
-    defect: 'a sheet the player can only see counts as theirs to dual class',
-    tests: ['tests/unit/dualClassDocuments.test.ts'],
+    file: 'src/dualclass/landDualClass.ts',
+    find: '    if (other !== undefined) {',
+    replace: '    if (false) {',
+    defect: 'a dual class added by hand while an older request waited is replaced by that request',
+    tests: ['tests/unit/landDualClass.test.ts'],
+  },
+  {
+    file: 'src/welcome/importClass.ts',
+    find: '  if (first === undefined || second === undefined || more.length > 0) {',
+    replace: '  if (true) {',
+    defect:
+      "a creator character's two classes are looked up as one name, and the sheet gets no class",
+    tests: ['tests/unit/importClass.test.ts'],
   },
   {
     file: 'src/dualclass/buildDualClass.ts',

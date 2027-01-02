@@ -11,7 +11,8 @@ const STAND_IN = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g
 const FIXTURE = fileURLToPath(new URL('../fixtures/coo-routes.txt', import.meta.url));
 const REMINDER =
   "When you change this list, change ComeOnOverUno's " +
-  'ServerFoundryCorsPipelineTests.EveryRouteTongsCalls too.';
+  'ServerFoundryCorsPipelineTests.EveryRouteTongsCalls too, and for a new endpoint its EndpointAdminSurface and ' +
+  'PathWarsRoutesStayMappedTests: without them it is dropped from the merge queue.';
 
 /** Every distinct COO path quoted in `sources`, with holes as `{id}`, sorted. */
 function calledPaths(sources: string[]): string[] {

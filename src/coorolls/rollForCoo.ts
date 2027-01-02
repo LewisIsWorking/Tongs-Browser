@@ -2,12 +2,14 @@ import { GAMEMASTER_ROLE } from '../automation/automationRole.js';
 import { escapeHtml } from '../bands/settingsMenu.js';
 import { MODULE_ID } from '../constants.js';
 import { logger } from '../core/Logger.js';
+import { ownModule } from '../helper/ownModule.js';
 import { partyCharacter } from './partyCharacter.js';
 import type { PartyGlobals } from './partyCharacter.js';
 import { readRollJob } from './rollJob.js';
 import type { RollJob } from './rollJob.js';
 import { RollRefused } from './rollTypes.js';
 import type { RollGlobals, Rolled } from './rollTypes.js';
+import { groupSaves } from './groupSaves.js';
 import { idsOf, skillCheck } from './skillCheck.js';
 import { treatWounds } from './treatWounds.js';
 
@@ -47,7 +49,7 @@ export type CooRollAnswer =
 export function registerCooRollSettings(settings: RollSettings): void {
   settings.register(MODULE_ID, COO_ROLLS_SETTING, {
     name: 'Rolls asked for through ComeOnOver',
-    hint: 'Lets ComeOnOver make a skill check or Treat Wounds for a party character when the GM asks for one outside Foundry. It can do nothing else, and each roll says so in chat.',
+    hint: 'Lets ComeOnOver make a skill check, Treat Wounds or saving throws (with their damage) for party characters when the GM asks outside Foundry. It can do nothing else, and each roll says so in chat.',
     scope: 'world',
     config: true,
     restricted: true,
@@ -76,6 +78,14 @@ async function roll(
   globals: CooRollGlobals,
   settings: RollSettings
 ): Promise<Rolled> {
+  if (job.kind === 'saves') {
+    const found = job.characters.map((name) => partyCharacter(globals, job.campaign, name));
+    if (new Set(found).size < found.length) {
+      throw new RollRefused('The same character is named twice.');
+    }
+    await claim(settings, job.requestId);
+    return groupSaves(globals, found, job);
+  }
   const character = partyCharacter(globals, job.campaign, job.character);
   if (job.kind === 'check') {
     await claim(settings, job.requestId);
@@ -144,15 +154,12 @@ async function answer(
 }
 
 /** Adds `helper.roll(job)` beside the calls COO's helper GM already uses (`startHelperCall`). */
-export function startCooRolls(
-  settings: RollSettings,
-  globals: object,
-  entry: { helper?: unknown } | undefined
-): void {
+export function startCooRolls(settings: RollSettings, globals: object): void {
   registerCooRollSettings(settings);
+  const entry = ownModule(globals);
   if (entry !== undefined) {
     entry.helper = {
-      ...(entry.helper as object | undefined),
+      ...entry.helper,
       roll: async (job: unknown) => rollForCoo(job, globals as CooRollGlobals, settings),
     };
   }

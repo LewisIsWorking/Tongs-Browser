@@ -27,8 +27,8 @@ import { startWelcome } from './welcome/startWelcome.js';
 import { startImport } from './welcome/startImport.js';
 import type { ImportGlobals } from './welcome/startImport.js';
 import type { SizeGlobals } from './world/startWorldSize.js';
-import { MODULE_ID } from './constants.js';
 import { startCooRolls } from './coorolls/rollForCoo.js';
+import { ownModule } from './helper/ownModule.js';
 import { startHelperCall } from './helper/startHelperCall.js';
 import { POSTS_WORK } from './helper/waitingWork.js';
 import { storePlayerCampaigns } from './welcome/playerCampaigns.js';
@@ -48,6 +48,7 @@ import { smiteApi, startSmite } from './smite/smiteMacro.js';
 import { breatherApi, startBreatherMacro } from './breather/breatherMacro.js';
 import type { MacroGlobals } from './breather/breatherMacro.js';
 import { startBreatherPosts } from './breather/breatherPost.js';
+import { startRollPosts } from './rollposts/startRollPosts.js';
 import { facingApi, startTokenFacing } from './facing/startTokenFacing.js';
 import type { FacingGlobals } from './facing/startTokenFacing.js';
 import { startPartyNames } from './facing/partyNames.js';
@@ -157,30 +158,30 @@ export function startFeatures(parts: FeatureParts): void {
   /* Who may make a second sheet, from COO (src/welcome/extraSheets.ts). */
   const storeExtra = async (value: unknown): Promise<void> => storeExtraSheets(settings, value);
   const storeOwners = async (value: unknown): Promise<void> => storePartyOwners(settings, value);
+  /* 🎲 Players' open rolls, told to their campaign's combat topic (2026-12-30). See src/rollposts. */
+  const rolls = startRollPosts({ ...parts, client }, async () => helper.call?.summon());
   /* No GM online: ask COO's helper GM to come and do what this browser queued. See src/helper. */
-  const entry = (
-    globals as { game?: { modules?: { get(id: string): object | undefined } } }
-  ).game?.modules?.get(MODULE_ID);
   helper.call = startHelperCall(
     hooks,
     globals as HelperGlobals,
     async (path, body) => client.tell(path, body),
-    entry,
+    ownModule(globals),
     storeCampaigns,
     () => [
       ...(partyListBehind(settings, (globals as { game?: FoundryGame }).game)
         ? [PARTY_LIST_WORK]
         : []),
       ...(client.pending > 0 ? [POSTS_WORK] : []),
+      ...rolls.work(),
     ],
     storeExtra,
     storeOwners,
     (key) => {
       client.useVisitKey(key);
+      rolls.catchUp();
     }
   );
-  /* A skill check or Treat Wounds the GM asks for outside Foundry (2026-12-28): off per world. See src/coorolls. */
-  startCooRolls(settings, globals, entry);
+  startCooRolls(settings, globals);
   /* 🫁 Each No-Limit Stamina breather, told to the character's campaign's combat topic (2026-11-02). */
   startBreatherPosts(hooks, globals, client);
   /* Encounter sync: off per world; its settings exist only if init built the client. */

@@ -1,6 +1,6 @@
 import { hasFeat, isImmune, treatFormula } from './treatRules.js';
 import type { TreatWoundsJob } from './rollJob.js';
-import { RollRefused } from './rollTypes.js';
+import { DEGREES, RollRefused, damageRoll } from './rollTypes.js';
 import type { RollActor, RollGlobals, Rolled } from './rollTypes.js';
 import { idsOf, rollSkill, skillOf } from './skillCheck.js';
 import { RANK_FOR_DC } from './treatRules.js';
@@ -16,12 +16,6 @@ import { RANK_FOR_DC } from './treatRules.js';
  */
 const IMMUNITY = 'Compendium.pf2e.feat-effects.Item.Lb4q2bBAgxamtix5';
 const TREAT = 'action:treat-wounds';
-const DEGREES: Readonly<Record<string, string>> = {
-  criticalSuccess: 'critical success',
-  success: 'success',
-  failure: 'failure',
-  criticalFailure: 'critical failure',
-};
 
 const hpOf = (actor: RollActor) => actor.system.attributes.hp.value;
 
@@ -74,11 +68,7 @@ export async function treatWounds(
   const cards = [check.message];
   if (formula !== null) {
     const hurts = outcome === 'criticalFailure';
-    const DamageRoll = globals.CONFIG.Dice.rolls.find(({ name }) => name === 'DamageRoll');
-    if (DamageRoll === undefined) {
-      throw new Error('PF2e has no DamageRoll here.');
-    }
-    const roll = await new DamageRoll(formula).evaluate();
+    const roll = await damageRoll(globals, formula).evaluate();
     cards.push(
       await roll.toMessage({
         speaker: globals.ChatMessage.getSpeaker({ actor: healer }),

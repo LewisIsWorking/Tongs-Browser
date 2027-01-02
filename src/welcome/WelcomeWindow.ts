@@ -24,6 +24,7 @@ const CSS = `
 #${ROOT_ID} input, #${ROOT_ID} select { width: 100%; box-sizing: border-box; margin: 0 0 1rem; padding: .55rem;
   border-radius: 6px; border: 1px solid #3a3a44; background: #111114; color: #e6e6ea; font-size: 1rem; }
 #${ROOT_ID} .tw-import-status { font-size: .85rem; color: #a8a8b3; }
+#${ROOT_ID} .tw-import-status a { color: #f0d27a; text-decoration: underline; }
 #${ROOT_ID} .tw-buttons { display: flex; gap: .6rem; justify-content: flex-end; flex-wrap: wrap; }
 #${ROOT_ID} button { padding: .55rem 1rem; border-radius: 6px; border: 1px solid #3a3a44; background: #26262c;
   color: #e6e6ea; font-size: .95rem; cursor: pointer; width: auto; }

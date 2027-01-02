@@ -28,9 +28,10 @@ function setup(overrides: Partial<HelperCallPorts> = {}) {
 }
 
 describe('what counts as queued work', () => {
-  it('is a sheet request or a pending card, and nothing else', () => {
+  it('is a sheet request, a pending card or a waiting roll, and nothing else', () => {
     expect(queuedSomething(request)).toBe(true);
     expect(queuedSomething(pendingCard)).toBe(true);
+    expect(queuedSomething({ flags: { 'tongs-browser': { rollWaiting: true } } })).toBe(true);
     expect(queuedSomething({ flags: { 'tongs-browser': { pending: false } } })).toBe(false);
     expect(queuedSomething({ flags: { 'tongs-browser': { sheetResult: {} } } })).toBe(false);
     expect(queuedSomething({ flags: { other: { pending: true } } })).toBe(false);

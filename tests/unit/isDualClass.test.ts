@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 import { dualClassOf, isDualClass } from '../../src/dualclass/landDualClass.js';
 import type { ClassLike } from '../../src/dualclass/landDualClass.js';
 import { dualClassSheet } from '../../src/dualclass/dualClassDocuments.js';
-import type { DualClassGame } from '../../src/dualclass/dualClassDocuments.js';
 
 /**
  * A dual class, whoever made it: Tongs' flag, or the community macro's roll option or name. 2026-10-20,
@@ -70,30 +69,25 @@ describe('telling a dual class', () => {
   });
 });
 
-describe('the GM’s view of the sheet', () => {
-  const game = (items?: ClassLike[]): DualClassGame => ({
-    user: { isGM: true },
-    actors: {
-      get: () => ({
-        name: 'Kibwe',
-        type: 'character',
-        ownership: { u1: 3 },
-        ...(items === undefined ? {} : { items: { contents: items } }),
-      }),
-    },
+describe('the sheet as the checks read it', () => {
+  const sheet = (items?: ClassLike[]) => ({
+    name: 'Kibwe',
+    type: 'character',
+    isOwner: true,
+    ...(items === undefined ? {} : { items: { contents: items } }),
   });
 
   it('names a dual class already on it, the macro’s included', () => {
-    expect(dualClassSheet(game([cls({ name: 'Fighter - Wizard' })]), 'A1', 'u1')).toEqual({
+    expect(dualClassSheet(sheet([cls({ name: 'Fighter - Wizard' })]))).toEqual({
       name: 'Kibwe',
       owned: true,
       dualClass: 'Fighter - Wizard',
     });
-    expect(dualClassSheet(game([cls({}, 'r1')]), 'A1', 'u1')?.dualClass).toBe('a dual class');
-    expect(dualClassSheet(game([cls({ name: 'Fighter' })]), 'A1', 'u1')).toEqual({
+    expect(dualClassSheet(sheet([cls({}, 'r1')]))?.dualClass).toBe('a dual class');
+    expect(dualClassSheet(sheet([cls({ name: 'Fighter' })]))).toEqual({
       name: 'Kibwe',
       owned: true,
     });
-    expect(dualClassSheet(game(), 'A1', 'u1')).toEqual({ name: 'Kibwe', owned: true });
+    expect(dualClassSheet(sheet())).toEqual({ name: 'Kibwe', owned: true });
   });
 });

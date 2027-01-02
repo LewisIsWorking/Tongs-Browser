@@ -8,13 +8,14 @@ So when a player's browser queues work with no GM online, it calls ComeOnOverUno
 signs its helper GM in from a hidden browser on the server; Tongs in that browser does the queued work as
 any GM's would, and COO posts what was done in the Foundry topic.
 
-| File                       | What it is                                                                |
-| -------------------------- | ------------------------------------------------------------------------- |
-| `startHelperCall.ts`       | The player side: call COO when this browser queued work and no GM is here |
-| `waitingWork.ts`           | The queued work in words, read by the helper before and after its visit   |
-| `automationsRelay.ts`      | Keeps another module's GM-only socket messages sent with no GM online     |
-| `replayRelays.ts`          | The designated GM replays them to that module's own socket listener       |
-| `startAutomationsRelay.ts` | Wires both: wraps `game.socket.emit`, starts the replay                   |
+| File                       | What it is                                                                  |
+| -------------------------- | --------------------------------------------------------------------------- |
+| `startHelperCall.ts`       | The player side: call COO when this browser queued work and no GM is here   |
+| `ownModule.ts`             | Tongs' own entry in Foundry's module list, where the helper finds its calls |
+| `waitingWork.ts`           | The queued work in words, read by the helper before and after its visit     |
+| `automationsRelay.ts`      | Keeps another module's GM-only socket messages sent with no GM online       |
+| `replayRelays.ts`          | The designated GM replays them to that module's own socket listener         |
+| `startAutomationsRelay.ts` | Wires both: wraps `game.socket.emit`, starts the replay                     |
 
 - **The call trusts nothing it sends.** It carries only the world id. The helper acts on the flags it finds
   in the world, so a forged call can at most start one visit, and COO limits how often.
@@ -25,9 +26,10 @@ any GM's would, and COO posts what was done in the Foundry topic.
   shared no party list, so the welcome closed and nothing was queued. `HelperCall.summon()` now also answers
   the welcome finding no list, and `helper.waiting()` lists "the party list new players choose from" first
   while the shared list is behind, so the visit lasts until it is shared.
-- ⚠️ **Dual class requests are waiting work too** (2026-10-20). The welcome writes one for a new sheet, often
-  with no GM online, and calls the helper; `helper.waiting()` lists "Lai's dual class" so the visit lasts
-  until Tongs has answered it.
+- 🎲 **Players' rolls are waiting work too** (2026-12-30, `src/rollposts`): one made with no GM on is marked, and the
+  helper's browser posts it to the combat topic.
+- **Dual classes were waiting work from 2026-10-20 to 2026-12-30.** The player's own browser builds them now
+  (`src/dualclass`), so nothing about one waits for a GM or the helper.
 - 🎯 **PF2e Automations' GM-only work is waiting work too** (2026-12-01). That module applies crit effects
   (crushing rune) and rolls crit specialization saves (flail, sling) in the attacker's browser, and when a
   player hits an NPC it sends the job to the active GM over `module.pf2e-automations`. With no GM connected

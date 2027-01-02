@@ -36,8 +36,9 @@ The module itself. Everything shipped in `dist/tongs-browser.js` comes from here
 | `welcome/`      | New players: a sheet, then a checklist      |
 | `coorolls/`     | Rolls the GM asks for outside Foundry       |
 | `cootab/`       | The Coo tab on character sheets             |
-| `dualclass/`    | A player's two classes, built by a GM       |
+| `dualclass/`    | Two classes on one character, given at once |
 | `rollpad/`      | A player's rolls as big buttons, for phones |
+| `rollposts/`    | Players' rolls, posted to the combat topic  |
 | `smite/`        | Channel Smite as Clerics+ changes it        |
 | `helper/`       | Queued work done with no GM on the world    |
 | `facing/`       | New tokens mirrored both ways, free to turn |

@@ -114,6 +114,21 @@ describe('not landing it', () => {
     expect(actor.createEmbeddedDocuments).not.toHaveBeenCalled();
   });
 
+  it('keeps a dual class somebody added while the request waited', async () => {
+    const macros = { ...classItem('BYHAND'), name: 'Rogue - Bard' };
+    for (const [other, which] of [
+      [macros, 'Rogue - Bard'],
+      [classItem('LATER', 'r2'), 'a dual class'],
+    ] as const) {
+      const { actor, contents } = sheet([other]);
+      expect(await landDualClass(actor, RESULT)).toEqual({
+        kind: 'failed',
+        reason: `Kibwe already has a dual class (${which}), so Tongs did not add another.`,
+      });
+      expect(contents).toEqual([other]);
+    }
+  });
+
   it('says so when PF2e would not add the class', async () => {
     const { actor } = sheet([classItem('OLD')], { refuses: true });
     expect(await landDualClass(actor, RESULT)).toEqual({

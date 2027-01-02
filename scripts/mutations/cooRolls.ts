@@ -30,4 +30,11 @@ export const COO_ROLL_MUTATIONS: readonly RecordedMutation[] = [
     defect: 'a field Tongs does not understand is ignored instead of refusing the job',
     tests: ['tests/unit/cooRollJob.test.ts'],
   },
+  {
+    file: 'src/coorolls/rollJob.ts',
+    find: '  dice: wholeUpTo(20),',
+    replace: '  dice: () => true,',
+    defect: 'a save can ask for any number of damage dice',
+    tests: ['tests/unit/cooRollJob.test.ts'],
+  },
 ];

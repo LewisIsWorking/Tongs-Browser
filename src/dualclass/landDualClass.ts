@@ -4,11 +4,11 @@ import { DUAL_FOR_FLAG } from './dualClassRequest.js';
 import type { DualClassResult } from './dualClassRequest.js';
 
 /**
- * Putting the GM's dual class item on the player's sheet, in the PLAYER's browser. Added 2026-10-12.
+ * Putting the dual class item on the sheet, in the browser of whoever asked for it. Added 2026-10-12.
  *
  * ⭐ Why the player's browser and not the GM's: PF2e asks a class's choices (the Fighter's skill, the
  *    Wizard's school) on the screen of whoever adds the class, as the welcome measured live (see
- *    `welcome/README.md`, "An import is applied in the PLAYER's browser"). Added by the GM's browser,
+ *    `welcome/README.md`, "An import is applied in the PLAYER's browser"). Added by a GM's browser,
  *    the GM would be asked the player's choices mid-session, and ComeOnOverUno's hidden helper GM would
  *    wait on a dialog nobody can see, holding up every request after it. A player may add items to a
  *    sheet they own, so nothing here needs a GM's permission; Foundry's server still refuses a sheet
@@ -29,7 +29,7 @@ export interface LandingItem {
 export interface LandingActor {
   readonly name: string | null;
   readonly isOwner?: boolean;
-  readonly items: { readonly contents: readonly LandingItem[] };
+  readonly items: { readonly contents: readonly ClassLike[] };
   createEmbeddedDocuments(type: 'Item', data: readonly object[]): Promise<unknown>;
   deleteEmbeddedDocuments(type: 'Item', ids: readonly string[]): Promise<unknown>;
 }
@@ -52,6 +52,15 @@ export async function landDualClass(
     item.type === 'class' && item.getFlag?.(MODULE_ID, DUAL_FOR_FLAG) === result.requestId;
   const already = actor.items.contents.some(ours);
   if (!already) {
+    /* 2026-12-30: one given by hand while this waited is kept, never replaced by the older ask. */
+    const other = dualClassOf(actor.items.contents);
+    if (other !== undefined) {
+      const which = other.name ?? 'a dual class';
+      return {
+        kind: 'failed',
+        reason: `${actorName} already has a dual class (${which}), so Tongs did not add another.`,
+      };
+    }
     await actor.createEmbeddedDocuments('Item', [result.item]);
     if (!actor.items.contents.some(ours)) {
       return {
@@ -115,7 +124,7 @@ export function isDualClass(item: ClassLike): boolean {
 
 /**
  * The dual class on a sheet, if any (`isDualClass`). Added 2026-10-20: the welcome ticks its checklist step
- * on it and never asks for a second, and the GM's side refuses a second dual class on the same sheet.
+ * on it and never asks for a second, and a second dual class on the same sheet is refused.
  */
 export function dualClassOf<T extends ClassLike>(items: readonly T[] | undefined): T | undefined {
   return (items ?? []).find(isDualClass);

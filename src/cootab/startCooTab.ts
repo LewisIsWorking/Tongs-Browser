@@ -5,7 +5,7 @@ import { logger } from '../core/Logger.js';
 import type { FoundryGame } from '../foundry/PartyAccess.js';
 import { dualClassOf } from '../dualclass/landDualClass.js';
 import type { ClassLike } from '../dualclass/landDualClass.js';
-import { DUAL_CLASS_EVENT } from '../dualclass/startDualClassPlayer.js';
+import { DUAL_CLASS_EVENT } from '../dualclass/startDualClassWindow.js';
 import { COO_TAB, injectCooTab } from './cooTab.js';
 import type { CooTabAction, CooTabContent } from './cooTab.js';
 import { campaignNote } from './cooTabCampaign.js';

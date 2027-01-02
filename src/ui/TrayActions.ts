@@ -74,9 +74,9 @@ export interface TrayActionHandlers {
   readonly openRollPad: () => void;
   /** Players only: a GM has the roll deck in the same slot, and rolls NPCs from their sheets. */
   readonly canUseRollPad: () => boolean;
-  /** Opens the player's "Dual class…" window. See `dualclass/startDualClassPlayer.ts`. Added 2026-10-12. */
+  /** Opens the "Dual class…" window. See `dualclass/startDualClassWindow.ts`. Added 2026-10-12. */
   readonly openDualClass: () => void;
-  /** Players only: a GM's own requests are never served, and a GM can build the item by hand. */
+  /** Everyone: a player for their own sheets, a GM for any (2026-12-08). */
   readonly canDualClass: () => boolean;
 }
 

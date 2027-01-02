@@ -7,31 +7,12 @@ import {
   ensureDualClassMacro,
 } from '../../src/dualclass/dualClassMacro.js';
 import type { DualClassMacroGlobals } from '../../src/dualclass/dualClassMacro.js';
-import { gmSheets } from '../../src/dualclass/dualClassDocuments.js';
-import { DUAL_CLASS_EVENT } from '../../src/dualclass/startDualClassPlayer.js';
+import { DUAL_CLASS_EVENT } from '../../src/dualclass/startDualClassWindow.js';
 
 /**
- * The GM's own "Dual class…" and the Macro Directory entry. Written 2026-12-08, after Lewis, as GM in C05, had
+ * The Macro Directory entry. Written 2026-12-08, after Lewis, as GM in C05, had
  * no way into dual class: the tray button was players only and the world had no macro.
  */
-const actor = (id: string, name: string, type = 'character') => ({
-  id,
-  uuid: `Actor.${id}`,
-  name,
-  type,
-});
-
-describe('gmSheets', () => {
-  it('offers the GM every character sheet, and a player nothing', () => {
-    const actors = {
-      contents: [actor('A1', 'Cyrus'), actor('N1', 'Bird', 'npc')],
-      get: () => undefined,
-    };
-    expect(gmSheets({ user: { isGM: true }, actors })).toEqual([{ id: 'A1', name: 'Cyrus' }]);
-    expect(gmSheets({ user: { isGM: false }, actors })).toEqual([]);
-  });
-});
-
 describe('the Dual class macro', () => {
   const gm = { id: 'gm', role: 4 };
   const globalsWith = (found: object | undefined, system = 'pf2e') => {

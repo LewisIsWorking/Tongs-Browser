@@ -35,6 +35,7 @@ export interface RollActor {
   readonly type: string;
   readonly items: Iterable<RollItem>;
   readonly skills: Readonly<Record<string, RollSkill | undefined>>;
+  readonly saves: Readonly<Record<'fortitude' | 'reflex' | 'will', RollSkill>>;
   readonly system: {
     readonly details: { readonly level: { readonly value: number } };
     readonly attributes: { readonly hp: { readonly value: number; readonly max: number } };
@@ -42,20 +43,24 @@ export interface RollActor {
   getActiveTokens(linked: boolean, document: boolean): readonly object[];
   getTokenDocument(): Promise<object>;
   applyDamage(options: object): Promise<unknown>;
+  getCondition(slug: string): { readonly value: number | null } | null;
+  increaseCondition(slug: string, options: { value: number }): Promise<unknown>;
   decreaseCondition(slug: string, options: { forceRemove: boolean }): Promise<unknown>;
   createEmbeddedDocuments(type: string, data: readonly object[]): Promise<unknown>;
 }
 
-export interface HealingRoll {
+/** PF2e's DamageRoll, healing included. `alter` keeps the damage types and rounds as PF2e's own buttons do. */
+export interface AmountRoll {
   readonly total: number;
-  evaluate(): Promise<HealingRoll>;
+  evaluate(): Promise<AmountRoll>;
   toMessage(data: object): Promise<RollMessage>;
+  alter(multiplier: number, addend: number): AmountRoll;
 }
 
-type HealingRollClass = new (formula: string) => HealingRoll;
+type AmountRollClass = new (formula: string) => AmountRoll;
 
 export interface RollGlobals {
-  readonly CONFIG: { readonly Dice: { readonly rolls: readonly HealingRollClass[] } };
+  readonly CONFIG: { readonly Dice: { readonly rolls: readonly AmountRollClass[] } };
   readonly ChatMessage: {
     getSpeaker(options: object): object;
     create(data: object): Promise<RollMessage>;
@@ -65,6 +70,21 @@ export interface RollGlobals {
 
 /** Why a job was not rolled, in words for whoever asked. Anything else thrown is a fault. */
 export class RollRefused extends Error {}
+
+export function damageRoll(globals: RollGlobals, formula: string): AmountRoll {
+  const DamageRoll = globals.CONFIG.Dice.rolls.find(({ name }) => name === 'DamageRoll');
+  if (DamageRoll === undefined) {
+    throw new Error('PF2e has no DamageRoll here.');
+  }
+  return new DamageRoll(formula);
+}
+
+export const DEGREES: Readonly<Record<string, string>> = {
+  criticalSuccess: 'critical success',
+  success: 'success',
+  failure: 'failure',
+  criticalFailure: 'critical failure',
+};
 
 /** What one job came to. */
 export interface Rolled {

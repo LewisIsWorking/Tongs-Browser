@@ -59,7 +59,7 @@ describe('asking', () => {
     const { ask } = open();
     select('sheet').value = 'A2';
     select('first').value = 'Compendium.pf2e.classes.Item.K';
-    press('Ask for this dual class');
+    press('Give both classes');
     expect(ask).toHaveBeenCalledExactlyOnceWith(
       'A2',
       'Compendium.pf2e.classes.Item.K',
@@ -69,7 +69,7 @@ describe('asking', () => {
 
   it('refuses the same class twice before sending anything', () => {
     const { ask } = open();
-    press('Ask for this dual class');
+    press('Give both classes');
     expect(ask).not.toHaveBeenCalled();
     expect(text()).toContain(SAME_CLASS);
   });
@@ -83,7 +83,7 @@ describe('asking', () => {
       ],
     });
     select('second').value = 'Compendium.b.classes.Item.F';
-    press('Ask for this dual class');
+    press('Give both classes');
     expect(ask).not.toHaveBeenCalled();
   });
 
@@ -94,6 +94,12 @@ describe('asking', () => {
     expect(text()).toContain("This world has PF2e's Dual Class variant rule switched off.");
   });
 
+  it('draws one window at a time', () => {
+    const { window } = open();
+    window.show(ASK);
+    expect(document.querySelectorAll('#tongs-dual-class')).toHaveLength(1);
+  });
+
   it('closes on Cancel', () => {
     open();
     press('Cancel');
@@ -101,15 +107,7 @@ describe('asking', () => {
   });
 });
 
-describe('the other faces', () => {
-  it('says it is on its way, sooner with a GM online', () => {
-    const { window } = open({ kind: 'waiting', gmOnline: true });
-    expect(text()).toContain('A GM is online');
-    window.show({ kind: 'waiting', gmOnline: false });
-    expect(text()).toContain('the next time one is online');
-    expect(document.querySelectorAll('#tongs-dual-class')).toHaveLength(1);
-  });
-
+describe('the message face', () => {
   it('shows a message and closes on OK', () => {
     open({ kind: 'message', title: 'Dual class done', text: 'Kibwe is now a Fighter - Wizard.' });
     expect(text()).toContain('Kibwe is now a Fighter - Wizard.');

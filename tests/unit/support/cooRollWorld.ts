@@ -11,6 +11,7 @@ interface Being {
   feats?: string[];
   effects?: string[];
   token?: object | null;
+  fear?: number | null;
 }
 
 export function being(name: string, over: Being = {}) {
@@ -38,11 +39,15 @@ export function being(name: string, over: Being = {}) {
       medicine: { label: 'Medicine', rank: over.rank ?? 3, roll },
       'necromancy-lore': { label: 'Necromancy Lore', rank: 3, roll },
     },
+    saves: { will: { label: 'Will', roll } },
+    getCondition: () => (over.fear === undefined ? null : { value: over.fear }),
+    increaseCondition: vi.fn(() => Promise.resolve()),
     system: { details: { level: { value: 13 } }, attributes: { hp } },
     getActiveTokens: () => (over.token === null ? [] : [{ name }]),
     getTokenDocument: vi.fn(() => Promise.resolve({ name: `${name}'s prototype` })),
-    applyDamage: vi.fn(({ damage }: { damage: number }) => {
-      hp.value = Math.min(hp.max, hp.value - damage);
+    applyDamage: vi.fn(({ damage }: { damage: number | { total: number } }) => {
+      const amount = typeof damage === 'number' ? damage : damage.total;
+      hp.value = Math.min(hp.max, hp.value - amount);
       return Promise.resolve();
     }),
     decreaseCondition: vi.fn(() => Promise.resolve()),
@@ -73,6 +78,9 @@ export function cooRollWorld(over: { role?: number; on?: boolean; healing?: numb
     public readonly total = over.healing ?? 49;
     public constructor(formula: string) {
       formulas.push(formula);
+    }
+    public alter(times: number) {
+      return { total: Math.floor(this.total * times) };
     }
     public evaluate() {
       return Promise.resolve(this);

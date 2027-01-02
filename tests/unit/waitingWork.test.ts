@@ -47,10 +47,9 @@ const game = (isGM: boolean): WaitingGame => ({
 });
 
 describe('the waiting work', () => {
-  it('names each sheet request, dual class request and queued card for a GM', () => {
+  it('names each sheet request and queued card for a GM, and no dual class: a player finishes their own', () => {
     expect(waitingWork(game(true))).toEqual([
       `Terra's character sheet "Lai"`,
-      "Lai's dual class",
       "Kai's damage",
       "Oscar's spell saves",
     ]);

@@ -18,6 +18,7 @@ import { FACING_MUTATIONS } from './facing.ts';
 import { COO_ROLL_MUTATIONS } from './cooRolls.ts';
 import { SMITE_MUTATIONS } from './smite.ts';
 import { LEVEL_MUTATIONS } from './levels.ts';
+import { ROLL_POST_MUTATIONS } from './rollPosts.ts';
 import type { RecordedMutation } from './shape.ts';
 
 export type { RecordedMutation } from './shape.ts';
@@ -48,5 +49,6 @@ export const RECORDED: readonly RecordedMutation[] = [
   ...COO_ROLL_MUTATIONS,
   ...SMITE_MUTATIONS,
   ...LEVEL_MUTATIONS,
+  ...ROLL_POST_MUTATIONS,
   ...LOADING_MUTATIONS,
 ];
