@@ -15,6 +15,7 @@ import { WELCOME_MUTATIONS } from './welcome.ts';
 import { WELCOME_IMPORT_MUTATIONS } from './welcomeImport.ts';
 import { DUAL_CLASS_MUTATIONS } from './dualClass.ts';
 import { FACING_MUTATIONS } from './facing.ts';
+import { COO_ROLL_MUTATIONS } from './cooRolls.ts';
 import { SMITE_MUTATIONS } from './smite.ts';
 import { LEVEL_MUTATIONS } from './levels.ts';
 import { ROLL_POST_MUTATIONS } from './rollPosts.ts';
@@ -45,6 +46,7 @@ export const RECORDED: readonly RecordedMutation[] = [
   ...WELCOME_IMPORT_MUTATIONS,
   ...DUAL_CLASS_MUTATIONS,
   ...FACING_MUTATIONS,
+  ...COO_ROLL_MUTATIONS,
   ...SMITE_MUTATIONS,
   ...LEVEL_MUTATIONS,
   ...ROLL_POST_MUTATIONS,

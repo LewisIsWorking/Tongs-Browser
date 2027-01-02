@@ -8,13 +8,14 @@ So when a player's browser queues work with no GM online, it calls ComeOnOverUno
 signs its helper GM in from a hidden browser on the server; Tongs in that browser does the queued work as
 any GM's would, and COO posts what was done in the Foundry topic.
 
-| File                       | What it is                                                                |
-| -------------------------- | ------------------------------------------------------------------------- |
-| `startHelperCall.ts`       | The player side: call COO when this browser queued work and no GM is here |
-| `waitingWork.ts`           | The queued work in words, read by the helper before and after its visit   |
-| `automationsRelay.ts`      | Keeps another module's GM-only socket messages sent with no GM online     |
-| `replayRelays.ts`          | The designated GM replays them to that module's own socket listener       |
-| `startAutomationsRelay.ts` | Wires both: wraps `game.socket.emit`, starts the replay                   |
+| File                       | What it is                                                                  |
+| -------------------------- | --------------------------------------------------------------------------- |
+| `startHelperCall.ts`       | The player side: call COO when this browser queued work and no GM is here   |
+| `ownModule.ts`             | Tongs' own entry in Foundry's module list, where the helper finds its calls |
+| `waitingWork.ts`           | The queued work in words, read by the helper before and after its visit     |
+| `automationsRelay.ts`      | Keeps another module's GM-only socket messages sent with no GM online       |
+| `replayRelays.ts`          | The designated GM replays them to that module's own socket listener         |
+| `startAutomationsRelay.ts` | Wires both: wraps `game.socket.emit`, starts the replay                     |
 
 - **The call trusts nothing it sends.** It carries only the world id. The helper acts on the flags it finds
   in the world, so a forged call can at most start one visit, and COO limits how often.
